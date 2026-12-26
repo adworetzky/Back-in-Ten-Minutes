@@ -12,4 +12,6 @@ else(async()=>{const H=require('./h.js');let bad=0;for(const f of process.argv.s
  X.GAME.save();const stored=JSON.parse(g.w.localStorage.getItem('dwell-1'));
  const ok=!kept.length&&S.p>=want.p&&stored.p===S.p&&!g.errs.length;if(!ok)bad++;
  console.log(ok?'ok ':'BAD',f.split('/').pop(),'code',code.length,'pennies',Math.round(want.p),'>',Math.round(S.p),'differs:',kept.join(' ')||'none',g.errs.slice(0,1).join(''));if(f===process.argv[2])console.log('   opening taps:',taps.join(' / '))}
+ // and the pictures for wherever you were come with it
+ for(const f of process.argv.slice(2)){const g=await H({dpr:1}),D=JSON.parse(fs.readFileSync(f));delete D.t;D.t=Date.now();g.X.GAME.restore('DWELL1.'+Buffer.from(JSON.stringify(D)).toString('base64'));const G=g.X.GAME;for(let i=0;i<40&&!G.dbg.pics(G.scene.name).every(p=>G.art.IMG[p]);i++)await g.wait(50);const miss=G.dbg.pics(G.scene.name).filter(p=>!G.art.IMG[p]);if(miss.length)bad++;console.log(miss.length?'BAD':'ok ',f.split('/').pop(),'pictures for',G.scene.name,miss.join(' '))}
  process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});

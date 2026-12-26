@@ -251,7 +251,7 @@ function grids(){if(!drag)return;const s=spotFor(),[w,d]=size(drag.k),[COLS,ROWS
 const KEY='dwell-1',OLD='dwell-walk-1';let hold=false;
 GAME.save=()=>{if(!ready||hold)return;S.t=Date.now();S.at=[scene.name,Math.round(pl.x),Math.round(pl.y)];try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 GAME.code=()=>{S.at=[scene.name,Math.round(pl.x),Math.round(pl.y)];return'DWELL1.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))))};
-const reload=d=>{S=loadGame(d,Date.now());UI.shut(true);UI.sure=0;arranging=false;$('tray').hidden=true;begin(true)};
+const reload=d=>{S=loadGame(d,Date.now());UI.shut(true);UI.sure=0;arranging=false;$('tray').hidden=true;begin(true);for(const f of new Set([...pics(scene.name),...pics(landOf(scene.name))]))if(!IMG[f])load(f).catch(()=>{})};
 GAME.restore=c=>{try{const m=c.trim().match(/^DWELL1\.([A-Za-z0-9+/=]+)$/);if(!m)return false;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),q=>q.charCodeAt(0))));if(!d||d.v!==2)return false;reload(d);return true}catch{return false}};
 GAME.wipe=()=>reload(null);
 addEventListener('visibilitychange',()=>{if(document.hidden)GAME.save();else back_()});addEventListener('pagehide',()=>GAME.save());
