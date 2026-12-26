@@ -3,9 +3,9 @@ const H=require('./h.js'),fs=require('fs');
 const PHONES=[['SE in Safari',375,553,0,0],['SE on the Home Screen',375,667,0,0],['mini in Safari',375,629,0,0],['15 in Safari',393,659,0,0],['15 on the Home Screen',393,852,59,34],['Pro Max on the Home Screen',430,932,59,34],['small',320,568,0,0]];
 const only=process.argv[2]?PHONES.filter(p=>p[0].includes(process.argv[2])):PHONES;
 (async()=>{let bad=0,n=0;const no=(...a)=>{if(bad++<25)console.log('BAD',...a)};
-for(const[name,w,h,st,sb]of only)for(const f of['full.json','sa.json','fe.json','co_.json']){
+for(const[name,w,h,st,sb]of only)for(const f of['full.json','sa.json','fe.json','co_.json'])for(const pin of/Safari$/.test(name)&&w<393||w===430?[0]:[0,1]){
  const g=await H({noimg:1,w,h,save:JSON.parse(fs.readFileSync(__dirname+'/saves/'+f))}),{X,d}=g,D=X.GAME.dbg,ev=X.evalIn;X.UI.shut();d.getElementById('top').style.top=10+st+'px';d.getElementById('bottom').style.bottom=Math.max(20,sb)+'px';
- const T=st+108,B=h-Math.max(20,sb)-57;
+ if(pin)ev("S.pin={id:'m:till',n:1,was:PINS.m('till').was};GAME.fit()");const T=st+(pin?158:108),B=h-Math.max(20,sb)-57;
  const settle=()=>{g.w.dispatchEvent(new g.w.Event('resize'))};
  const see=(what,x,y0,y1)=>{n++;const a=D.toScreen(x,y0)[1],b=D.toScreen(x,y1)[1],X_=D.toScreen(x,y1)[0];if(b>B+.5||a<T-.5||X_<0||X_>w)no(name,f,what,'from',a|0,'to',b|0,'clear',T,B)};
  const go=s=>{D.go(s);for(let i=0;i<14;i++)g.run(.2,1/10);X.UI.shut();return X.GAME.scene.name===s};

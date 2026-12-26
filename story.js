@@ -57,6 +57,6 @@ function goalFor(id){const s=stepOf(id);if(!s)return null;const m=val(s.need)||{
 const waitq=id=>{const s=stepOf(id);return!!(s&&s.can&&s.wait&&!val(s.can))};
 // what the shop holds back, because somebody has asked for it
 const OLDNEED={osk:[1,'closer',4],loaf:[1,'governor',1],song:[1,'music',1],star:[1,'sight',1],una:[1,'music',1,2]};
-const keepBack=()=>{const L=[];HOLD={};for(const id in S.goal||{}){const o=OLDNEED[id];if(o&&S.q[id]===o[0]){L.push([o[1],o[2],o[3]||0]);if(id==='una')L.push(['mouse',1,2]);continue}const s=stepOf(id);if(s&&s.need){const m=val(s.need);for(const k in m)if(isGood(k))L.push([k,m[k],s.q||0]);else if(k!=='link')HOLD[k]=Math.max(HOLD[k]||0,m[k])}}KEEP=L};
+const keepBack=()=>{const L=[];HOLD={};for(const id in S.goal||{}){const o=OLDNEED[id];if(o&&S.q[id]===o[0]){L.push([o[1],o[2],o[3]||0]);if(id==='una')L.push(['mouse',1,2]);continue}const s=stepOf(id);if(s&&s.need){const m=val(s.need);for(const k in m)if(isGood(k))L.push([k,m[k],s.q||0]);else if(k!=='link')HOLD[k]=Math.max(HOLD[k]||0,m[k])}}const p=S.pin&&S.pin.keep&&pinned();if(p)for(const k in p.m)if(isGood(k))L.push([k,p.m[k],p.q||0]);else if(k!=='link')HOLD[k]=Math.max(HOLD[k]||0,p.m[k]);KEEP=L};
 // people with something new for you
 const openers=()=>ORDER.filter(id=>!S.q[id]&&(Q[id].place||'')===(S.place||'')&&Q[id].if()&&!Q[id].quiet);
