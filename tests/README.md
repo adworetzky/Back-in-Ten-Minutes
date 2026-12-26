@@ -13,6 +13,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `newplayer.js [seed]` | a new player who only does what the goal line says |
 | `carryover.js saves/*.json` | a backup code opens in a brand new game |
 | `clues.js` | the puzzles show the clues you've found and who is left to ask, on a save made halfway |
+| `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size |
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
 | `followgoal.js [seed]` | follows the goal line from the first piece on |
 | `everyjob.js [seed]` | tries every written job in any order |

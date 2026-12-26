@@ -113,12 +113,16 @@ GAME.rebuild=()=>{if(scene===town)buildTown();else if(scene.out)buildLand(scene.
 GAME.gust=()=>{gustT=6};
 
 // ---------- view
-const baseZ=()=>scene.out?Math.max(1.12,Math.min(1.95,Math.min(vw/318,vh/470))):arranging?Math.min(vw/scene.w,(vh-$('tray').offsetHeight)/(scene.h-44),2.7):Math.min(vw/RW,vh/(Math.min(scene.h,470)+16),2.7),allZ=()=>Math.min(1,Math.min(vw/scene.w,vh/(scene.h+16))/baseZ());
+// what the buttons cover, in pixels: money, notes and goal line at the top, the button row at the bottom, and the phone's own notch and bar
+const rim={t:112,b:86,n:0};
+function rims(){const f=(id,k,d)=>{const v=parseFloat(getComputedStyle($(id))[k]);return v>=0?v:d};rim.n=f('top','top',10)-10;rim.t=rim.n+112;rim.b=f('bottom','bottom',20)+66}
+const baseZ=()=>scene.out?Math.max(1.12,Math.min(1.95,Math.min(vw/318,vh/470))):arranging?Math.min(vw/scene.w,(vh-$('tray').offsetHeight-rim.n-58)/(scene.h-84),2.7):Math.min(vw/RW,vh/(Math.min(scene.h,470)+16),2.7),allZ=()=>Math.min(1,Math.min(vw/scene.w,(vh-rim.t-rim.b)/scene.h)/baseZ());
 const minZ=()=>(scene===town?Math.max(vw/scene.w,vh/scene.h,.2):Math.max(vw/scene.w,vh/scene.h*.72,.2))/baseZ();
-function fit(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2.5);const w=Math.round(vw*dpr),h=Math.round(vh*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}if(scene)Z=baseZ()*(scene.out?Math.max(S.z,minZ()):zr)}
+function fit(){vw=innerWidth;vh=innerHeight;rims();dpr=Math.min(devicePixelRatio||1,2.5);const w=Math.round(vw*dpr),h=Math.round(vh*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}if(scene)Z=baseZ()*(scene.out?Math.max(S.z,minZ()):zr)}
 function zoom(f,px,py){if(scene.out){S.z=clamp(S.z*f,minZ(),2.2)}else if(!arranging)zr=clamp(zr*f,allZ(),2.4);fit();if(f<1||1)cam=want()}
-function want(){if(!scene.out){if(arranging)return{x:scene.w/2,y:scene.h/2+$('tray').offsetHeight/2/Z};const hw=vw/2/Z,hh=vh/2/Z;return{x:hw*2>=scene.w-1?scene.w/2:clamp(pl.x,hw,scene.w-hw),y:hh*2>=scene.h?scene.h/2+Math.min(38,(hh*2-scene.h)*Z/2+26)/Z:clamp(pl.y-20,hh,scene.h-hh)}}
- const hw=vw/2/Z,hh=vh/2/Z;const w=scene.w,h=scene.h;return{x:hw*2>w?w/2:clamp(pl.x+look.x,hw,w-hw),y:hh*2>h?h/2:clamp(pl.y-18+look.y,hh,h-hh)}}
+// the far edges can be pulled clear of the buttons, inside and out
+function want(){const hw=vw/2/Z,hh=vh/2/Z,w=scene.w,h=scene.h;if(!scene.out&&arranging){const T=$('tray').offsetHeight,n=rim.n+58;return{x:w/2,y:(h+40)/2+(T-n)/2/Z}}
+ const lo=hh-rim.t/Z-(scene.out?24:0),hi=h+rim.b/Z-hh;return{x:hw*2>=w-1?w/2:clamp(pl.x+(scene.out?look.x:0),hw,w-hw),y:lo>=hi?(lo+hi)/2:clamp(pl.y+(scene.out?look.y-18:-20),lo,hi)}}
 const snap=()=>{look={x:0,y:0};cam=want()},toWorld=(x,y)=>({x:(x-vw/2)/Z+cam.x,y:(y-vh/2)/Z+cam.y}),toScreen=(x,y)=>[(x-cam.x)*Z+vw/2,(y-cam.y)*Z+vh/2];
 addEventListener('resize',()=>{fit();snap()});
 $('zin').onclick=()=>zoom(1.35);$('zout').onclick=()=>zoom(1/1.35);
@@ -205,8 +209,10 @@ function spr(n,x,y,a=1,shear=0){const q=SPR[n];if(!q)return;const[k,sx,sy,sw,sh,
 const walker=(n,o)=>`${n}_${o.d}${o.mv?Math.floor(o.ph*8)%8:''}`;
 function text(s,x,y,z,c=INK,halo=PAP){cx.font=`700 ${z*dpr}px "Zilla Slab",Rockwell,serif`;cx.textAlign='center';cx.lineJoin='round';cx.lineWidth=z*dpr*.34;cx.strokeStyle=halo;cx.strokeText(s,x,y);cx.fillStyle=c;cx.fillText(s,x,y)}
 const breeze=()=>S.windback?(calm?.25:1)*(1+gustT*.6):0;
+// past the edge of the land, the picture folds back on itself
+function fold(y){const W=cv.width,top=y>0&&y<cv.height/2,H=top?y:Math.min(cv.height-y,y);if(H<1||y<1)return;cx.save();cx.setTransform(1,0,0,-1,0,2*y);cx.drawImage(cv,0,top?y:y-H,W,H,0,top?y:y-H,W,H);cx.restore()}
 function draw(){ox=Math.round(cam.x*Z*dpr-cv.width/2);oy=Math.round(cam.y*Z*dpr-cv.height/2);cx.imageSmoothingQuality='high';cx.fillStyle=scene.bg||'#262125';cx.fillRect(0,0,cv.width,cv.height);const far=Z<.72;
- if(scene.out){if(IMG[scene.far])cx.drawImage(IMG[scene.far],P(0)-ox,P(0)-oy,P(scene.w),P(scene.h));if(Z*dpr>1.05)for(let r=Math.max(0,Math.floor((oy/dpr/Z)/400));r<Math.ceil(scene.h/400)&&r*400*Z*dpr<oy+cv.height;r++)for(let q=Math.max(0,Math.floor((ox/dpr/Z)/400));q<Math.ceil(scene.w/400)&&q*400*Z*dpr<ox+cv.width;q++){const im=tile(r,q);if(im)cx.drawImage(im,P(q*400)-ox,P(r*400)-oy,im.width/3*Z*dpr,im.height/3*Z*dpr)}if(GROUND[scene.name])GROUND[scene.name](cx,P,ox,oy)}
+ if(scene.out){if(IMG[scene.far])cx.drawImage(IMG[scene.far],P(0)-ox,P(0)-oy,P(scene.w),P(scene.h));if(Z*dpr>1.05)for(let r=Math.max(0,Math.floor((oy/dpr/Z)/400));r<Math.ceil(scene.h/400)&&r*400*Z*dpr<oy+cv.height;r++)for(let q=Math.max(0,Math.floor((ox/dpr/Z)/400));q<Math.ceil(scene.w/400)&&q*400*Z*dpr<ox+cv.width;q++){const im=tile(r,q);if(im)cx.drawImage(im,P(q*400)-ox,P(r*400)-oy,im.width/3*Z*dpr,im.height/3*Z*dpr)}if(GROUND[scene.name])GROUND[scene.name](cx,P,ox,oy);if(scene.h*Z>=vh){fold(-oy);fold(Math.round(P(scene.h))-oy)}}
  else if(IMG[scene.pic])cx.drawImage(IMG[scene.pic],P(0)-ox,P(0)-oy,P(scene.w),P(scene.h));
  const L=[...scene.spr],b=breeze();
  L.push({k:walker('you',pl),x:pl.x,y:pl.y+2,me:1},{k:walker('tup',tu),x:tu.x,y:tu.y+3});for(const f of scene.out?here():guests)L.push({k:walker(f.k,f),x:f.x,y:f.y+2});for(const h of crewNow(scene))L.push({k:walker('h'+h.m[0].replace('s',h.m==='silver'?'v':'s'),h.at),x:h.at.x,y:h.at.y+2});
