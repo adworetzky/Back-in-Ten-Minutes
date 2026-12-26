@@ -58,3 +58,6 @@ details{border-top:3px solid var(--ink)}details>*{margin-bottom:6px}summary{padd
 @media(max-height:700px){.play:has(.dial) #gc{width:78%;justify-self:center}}
 .clues,.clues #body{touch-action:pan-y}.clues #gc{width:78%;justify-self:center}.clues #body{gap:8px}.clues .n,.clues .tip{font-size:16px;line-height:1.3}
 @media(max-height:700px){.clues #gc{width:62%}}
+#file{position:fixed;left:-9999px;width:1px;height:1px;opacity:0}
+#warn{position:fixed;left:calc(10px + var(--sl));top:calc(110px + var(--st));max-width:calc(100vw - 76px - var(--sl) - var(--sr));min-height:44px;padding:6px 12px;background:var(--red);color:var(--paper);border-color:var(--paper);font-size:16px;text-align:left}
+.kept small{display:block;font-size:15px;line-height:1.25}.kept>div:first-child{border-top:0}.kept button{flex:none}.codes>*,.over>*{width:100%}.over{margin-top:26px}

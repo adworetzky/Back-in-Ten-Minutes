@@ -52,7 +52,7 @@ What happened that evening is yours to find out.
 
 **On an iPhone,** open the game in Safari, tap Share, then Add to Home Screen. It gets its own icon and the whole screen.
 
-**Your game is kept on your own device,** with no account. To move it to another one, open Notes, then Save, and copy the code.
+**Your game is kept on your own device,** with no account. It keeps earlier copies by itself, and you can go back to one. To hold on to it, or move it to another phone, open Notes, then Save, and save a file.
 
 ## Under the lid
 

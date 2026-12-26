@@ -21,6 +21,8 @@
 <canvas id="c" tabindex="0" aria-label="The village of Dwell from above. Push to walk, or use the arrow keys. Space uses what is near. Plus and minus zoom."></canvas>
 <div id="top"><button id="money" aria-label="Pennies, and what is for sale"></button><button id="bag" aria-label="Your bag"></button><button id="book" aria-label="Your notes"><i></i>Notes</button></div>
 <button id="goal" hidden></button>
+<button id="warn" hidden>This game isn't being kept. Tap here.</button>
+<input id="file" type="file" aria-label="A saved game" tabindex="-1">
 <div id="place" role="status"></div>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="map">Map</button></div>
 <div id="toasts" role="status"></div>
@@ -50,6 +52,7 @@
 <script src="cor.js"></script>
 <script src="extra.js"></script>
 <script src="look.js"></script>
+<script src="save.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

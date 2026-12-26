@@ -11,6 +11,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `images.js` | every picture the game asks for is in `img/`, and nothing extra |
 | `opening.js` | plays the first jobs |
 | `newplayer.js [seed]` | a new player who only does what the goal line says |
+| `saves.js` | earlier copies, going back, files, damaged saves, a full phone, two windows |
 | `carryover.js saves/*.json` | a backup code opens in a brand new game |
 | `clues.js` | the puzzles show the clues you've found and who is left to ask, on a save made halfway |
 | `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size |

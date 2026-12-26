@@ -4,7 +4,7 @@ module.exports=async(o={})=>{const v=new VirtualConsole(),errs=[];v.on('jsdomErr
 const html=fs.readFileSync(D+'index.html','utf8').replace(/<script src[^>]*><\/script>/g,'').replace(/<link[^>]*>/g,'');
 const dom=new JSDOM(html,{url:'https://x.test/',runScripts:'dangerously',virtualConsole:v,pretendToBeVisual:false});const w=dom.window;NOIMG=!!o.noimg;
 let q=[],T0=Date.now(),now=0;w.requestAnimationFrame=f=>{q.push(f);return 1};w.innerWidth=o.w||393;w.innerHeight=o.h||760;w.devicePixelRatio=o.dpr||1.5;w.matchMedia=()=>({matches:false});w.Date.now=()=>T0+now;
-if(o.save)w.localStorage.setItem(o.key||'dwell-1',JSON.stringify(o.save));w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.Uint8Array=Uint8Array;
+if(o.save)w.localStorage.setItem(o.key||'dwell-1',JSON.stringify(o.save));for(const k in o.raw||{})w.localStorage.setItem(k,o.raw[k]);const idb=o.idb;if(idb){const later=(v,r={})=>{r.result=v;setTimeout(()=>r.onsuccess&&r.onsuccess(),0);return r};w.indexedDB={open:()=>later({transaction:()=>({objectStore:()=>({get:k=>later(idb[k]),put:(v,k)=>{idb[k]=v;return later(k)}})})})}}w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.Uint8Array=Uint8Array;
 const real=new Map();const get=el=>{let c=real.get(el);if(!c||c.width!==el.width||c.height!==el.height){c=nc.createCanvas(el.width,el.height);real.set(el,c)}return c};
 proto.__get=get;w.HTMLCanvasElement.prototype.getContext=function(){const el=this;return new Proxy({},{get:(_,k)=>{const x=get(el).getContext('2d');return typeof x[k]==='function'?x[k].bind(x):x[k]},set:(_,k,val)=>{get(el).getContext('2d')[k]=val;return true}})};
 Object.defineProperty(w.HTMLElement.prototype,'offsetHeight',{get(){return this.id==='tray'?170:0}});
@@ -21,4 +21,4 @@ const btns=()=>[...d.querySelectorAll('#sheet button')].filter(b=>b.id!=='close'
 const say=re=>{const b=btns().find(b=>re.test(b.textContent));if(!b)throw Error('no option '+re+' in: '+btns().map(b=>b.textContent).join(' | ')+' :: '+d.getElementById('body').textContent.slice(0,200));click(b)};
 const text=()=>d.getElementById('body').textContent;
 const shot=(f,id='c')=>fs.writeFileSync(f,get(d.getElementById(id)).toBuffer('image/png'));
-return{w,d,X,errs,run,ev,tap,shot,click,say,btns,text,adv(ms){now+=ms},wait:ms=>new Promise(r=>setTimeout(r,ms)),get now(){return now}}};
+return{w,d,X,errs,idb,run,ev,tap,shot,click,say,btns,text,adv(ms){now+=ms},wait:ms=>new Promise(r=>setTimeout(r,ms)),get now(){return now}}};

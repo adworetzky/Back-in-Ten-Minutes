@@ -177,7 +177,7 @@ let leftGate=true,dt_=0;function tickFrame(dt){t+=dt;dt_=dt;if(bt>0&&(bt-=dt)<=0
  simT+=dt;if(simT>=.5){keepBack();tick(simT,Date.now(),s=>{const inn=isShop(scene.name);youOut=!scene.hall;if(inn&&guests.length<2&&!arranging)guest(s);else if(!s)return;else if(inn)float(137,scene.h-60,`${ITEM[s[0]][0]}, ${s[2]}p`);else if(scene===home()){const q=portOf(homeShop());float(q[1],q[2]-60,`${s[2]}p`)}if(s){UI.hud();GAME.step('sold')}});S.t=Date.now();simT=0;
   if(S.part.click&&!S.once.fin&&!UI.open&&!fadeTo&&!S.place){if(++endT>5){endT=0;if(S.over)S.once.fin=1;else ending1()}}else endT=0}
  const W=S.work;if(W&&scene.hall){const R=REC[W.r];W.pr+=dt/(R.t/9)*(G('maker',2,1)?2:1);if(W.pr>=1){const x=craft(W.r,null);W.pr=0;W.n--;GAME.made(x);if(!x||W.n<=0){S.work=null;if(x)UI.toast(`${nameOf(x.k)} done`)}}}
- liveT+=dt;if(liveT>.4){liveT=0;goalLine();UI.live();if(!UI.open)UI.hud()}saveT+=dt;if(saveT>8){saveT=0;GAME.save()}
+ liveT+=dt;if(liveT>.4){liveT=0;goalLine();UI.live();if(!UI.open)UI.hud()}saveT+=dt;playT+=dt;if(saveT>8){saveT=0;GAME.save()}
  if(fadeTo){fade=Math.min(1,fade+dt*(calm?9:4.6));if(fade>=1&&!wait4){const f=fadeTo;fadeTo=null;enter(f)}return}else fade=Math.max(0,fade-dt*4.2);
  if(gath){gath.p+=dt/gath.dur;const h=Math.floor(gath.p*3);if(h>gath.hit){gath.hit=h;tickSound(420+h*60,.05)}if(gath.p>=1)gathered()}
  // you
@@ -254,14 +254,23 @@ function ringAt(i){const[X,Y]=npos(i),x=P(X)-ox,y=P(Y-22)-oy,r=P(26);cx.lineCap=
 function grids(){if(!drag)return;const s=spotFor(),[w,d]=size(drag.k),[COLS,ROWS]=dimOf(Zn());if(drag.sy>vh-$('tray').offsetHeight)return;const ok=fits(mine(),drag.k,s.c,s.r,0,[COLS,ROWS]),c=clamp(s.c,0,COLS-w),r=clamp(s.r,d-1,ROWS-1);cx.fillStyle=ok?'rgba(241,230,203,.78)':'rgba(184,60,40,.55)';cx.fillRect(P(FX+c*TL)-ox,P(FY+(r-d+1)*TL)-oy,P(w*TL),P(d*TL));cx.lineWidth=P(1.8);cx.strokeStyle=INK;cx.strokeRect(P(FX+c*TL+1.5)-ox,P(FY+(r-d+1)*TL+1.5)-oy,P(w*TL-3),P(d*TL-3))}
 
 // ---------- keeping the game
-const KEY='dwell-1',OLD='dwell-walk-1';let hold=false;
-GAME.save=()=>{if(!ready||hold)return;S.t=Date.now();S.at=[scene.name,Math.round(pl.x),Math.round(pl.y)];try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-GAME.code=()=>{S.at=[scene.name,Math.round(pl.x),Math.round(pl.y)];return'DWELL1.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))))};
-const reload=d=>{S=loadGame(d,Date.now());UI.shut(true);UI.sure=0;arranging=false;$('tray').hidden=true;begin(true);for(const f of new Set([...pics(scene.name),...pics(landOf(scene.name))]))if(!IMG[f])load(f).catch(()=>{})};
-GAME.restore=c=>{try{const m=c.trim().match(/^DWELL1\.([A-Za-z0-9+/=]+)$/);if(!m)return false;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),q=>q.charCodeAt(0))));if(!d||d.v!==2)return false;reload(d);return true}catch{return false}};
-GAME.wipe=()=>reload(null);
-addEventListener('visibilitychange',()=>{if(document.hidden)GAME.save();else back_()});addEventListener('pagehide',()=>GAME.save());
-function back_(){if(!ready)return;const gone=(Date.now()-S.t)/1000;if(gone<90)return;keepBack();const a=away(Date.now());if(a&&a.gone>600&&(a.sold||a.made||S.stat.made))UI.awayCard(a);UI.hud()}
+// hold: nothing is written while a damaged game waits for you to choose
+let hold=false,playT=0,aside=true,asked_=0;
+GAME.json=()=>{S.t=Date.now();S.play=Math.round(playT);S.at=[scene.name,Math.round(pl.x),Math.round(pl.y)];return JSON.stringify(S)};
+GAME.played=()=>playT;
+const fuss=on=>{if(on===!!GAME.trouble)return;GAME.trouble=on;$('warn').hidden=!on;if(!on)UI.toast('The game is being kept again.')};
+GAME.save=now=>{if(!ready||hold)return false;const ok=VAULT.write(GAME.json(),playT,now===true);fuss(!ok);if(ok&&playT>120&&!asked_){asked_=1;try{navigator.storage.persist().catch(()=>{})}catch{}}return ok};
+GAME.code=()=>VAULT.encode(GAME.json());
+const reload=d=>{GAME.settled=true;S=loadGame(d,Date.now());playT=S.play||0;UI.shut(true);UI.sure=0;UI.sel.kept=0;arranging=false;$('tray').hidden=true;begin(true);for(const f of new Set([...pics(scene.name),...pics(landOf(scene.name))]))if(!IMG[f])load(f).catch(()=>{});GAME.save(true)};
+// another game takes this one's place. this one is kept first, or nothing happens
+const spareMe=why=>hold||playT<60&&S.q.start!=='done'||VAULT.keep(GAME.json(),why);
+GAME.bring=(d,why)=>{if(!spareMe(why))return'full';if(aside)hold=false;else if(hold)fuss(true);reload(d);return true};
+GAME.restore=(x,why='code')=>{const d=VAULT.decode(x);if(!d)return false;try{loadGame(JSON.parse(JSON.stringify(d)),Date.now())}catch{return false}return GAME.bring(d,why)};
+GAME.wipe=()=>{if(!spareMe('fresh'))return false;reload(null);return true};
+GAME.unhold=()=>{if(aside)hold=false;else fuss(true);reload(null)};
+$('warn').onclick=()=>UI.book('save');
+addEventListener('visibilitychange',()=>{if(document.hidden)GAME.save(true);else back_()});addEventListener('pagehide',()=>GAME.save(true));
+function back_(){if(!ready||hold)return;const o=VAULT.elsewhere(S.t);if(o){reload(o);UI.toast('You played on in another window. Here it is.');return}const gone=(Date.now()-S.t)/1000;if(gone<90)return;keepBack();const a=away(Date.now());if(a&&a.gone>600&&(a.sold||a.made||S.stat.made))UI.awayCard(a);UI.hud()}
 $('goal').onclick=()=>UI.book('notes');
 let mapBack=0;$('map').onclick=()=>{if(S.z>minZ()*1.15){mapBack=S.z;zoom(minZ()/S.z)}else zoom((mapBack||1)/S.z)};
 cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -270,12 +279,16 @@ let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;reque
 function begin(again){ready=true;dress();const isNew=!S.at;buildTown();const at=S.at||['town',...O(446,1306)];
  if(ROOM[at[0]])scene=build(at[0]);else if(LAND[at[0]]&&at[0]!=='town')scene=buildLand(at[0]);else scene=town;if(free(scene.g,at[1],at[2])){pl.x=at[1];pl.y=at[2]}else if(scene.out){[pl.x,pl.y]=scene===town?O(446,1306):[VIL[scene.name]?[0,0,0,0,0,0,...VIL[scene.name].at]:WAY.find(w=>w[1]===scene.name)||[0,0,0,0,0,0,300,900]].map(w=>[w[6],w[7]])[0]}else{pl.x=137;pl.y=scene.h-28}
  pl.vx=pl.vy=0;pl.d='f';tu.x=pl.x-16;tu.y=pl.y+4;trail=[];path=[];zone='';fit();S.z=clamp(S.z||1,minZ(),2.2);fit();snap();chrome();UI.badge();
- if(isNew){GAME.step('begin');UI.talk('',pg('The coach sets you down in Dwell at ten to six in the evening.\n\nIt has been ten to six here for eleven years.',['Go on',()=>pg('You have a key, and a letter in a hand you know. "The shop is yours. Mend what is in front of you."\n\nOttoline Brack taught you everything. Then she put you on a coach, and that same evening she walked out of her shop and was never seen again.',['Go on',()=>pg('A small brass thing with one ear has come down to the yard to meet you. It seems to know who you are.',['Go on',()=>yearsPage(()=>{UI.you();setTimeout(()=>tip('Put your thumb down anywhere and push to walk. Or tap where you want to go. Pinch to zoom.',9),300);return undefined})])])]))}
+ if(isNew){GAME.step('begin');GAME.opening()}
  else if(!again){const a=away(Date.now());if(a&&a.gone>600&&(a.sold||a.made||S.stat.made))UI.awayCard(a);else if(S.q.start===0&&!S.goal)GAME.step('begin')}
  if(S.q.start!=='done'&&!(S.goal&&S.goal.start))GAME.step('begin')}
-async function start(h){let d=h&&h.S;if(!d)try{d=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD)||'null')}catch{}S=loadGame(d,Date.now());
+GAME.opening=()=>{UI.talk('',pg('The coach sets you down in Dwell at ten to six in the evening.\n\nIt has been ten to six here for eleven years.',['Go on',()=>pg('You have a key, and a letter in a hand you know. "The shop is yours. Mend what is in front of you."\n\nOttoline Brack taught you everything. Then she put you on a coach, and that same evening she walked out of her shop and was never seen again.',['Go on',()=>pg('A small brass thing with one ear has come down to the yard to meet you. It seems to know who you are.',['Go on',()=>yearsPage(()=>{UI.you();setTimeout(()=>tip('Put your thumb down anywhere and push to walk. Or tap where you want to go. Pinch to zoom.',9),300);return undefined})])])],['I have a game already',()=>{UI.bring();return undefined}]))};
+async function start(h){let d=h&&h.S,how='ok';if(!d){const r=await VAULT.start();d=r.d;how=r.state;aside=r.aside}try{S=loadGame(d,Date.now())}catch{how='broken';aside=VAULT.keep(JSON.stringify(d),'broken');S=loadGame(null,Date.now())}
+ playT=S.play||0;hold=how==='broken'||how==='gone';if(hold)S.at=['town',...O(446,1306)];
  let n=0;try{const at=S.at||['town'],first=[...files,...pics(at[0]),...(LAND[at[0]]?[]:pics(landOf(at[0])))];await Promise.all(first.map(async f=>{await load(f);$('bar').style.width=++n/first.length*100+'%'}))}catch{$('lt').textContent='Some pictures did not load. Close this and open it again.';return}
- begin();$('load').classList.add('off');requestAnimationFrame(loop)}
+ begin(hold);if(hold)UI.mishap(how);else if(how==='second')UI.toast('The saved game was damaged, so this is the second copy of it.');else remind();$('load').classList.add('off');requestAnimationFrame(loop)}
+// once in a long while, a word about keeping a file
+function remind(){const f=VAULT.filed(),at=Math.max(f.play||0,f.nagPlay||0),wait=f.t||f.nagT?[5*3600,7]:[2400,0];if(playT<at)return;if(playT-at<wait[0]||Date.now()-Math.max(f.t||0,f.nagT||0)<wait[1]*864e5)return;VAULT.file_({nagT:Date.now(),nagPlay:playT});setTimeout(()=>{if(!UI.open)tip('You have put some hours into this. To be sure of it, save a file: tap Notes, then Save.',10)},3500)}
 GAME.dbg={now,load,pics,get fadeTo(){return fadeTo},get way(){return way},guests:()=>guests,get pl(){return pl},get cam(){return cam},get Z(){return Z},get path(){return path},get near(){return near},get gath(){return gath},folk,town,rooms,send,toScreen,spots,use,go,zoom,tu,strike,get arranging(){return arranging}};
 const hot=window.claude&&window.claude.hot;try{hot&&hot.snapshot&&hot.snapshot(()=>({S}))}catch{}
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
