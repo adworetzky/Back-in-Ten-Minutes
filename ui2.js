@@ -106,4 +106,6 @@ ACT.benchask=i=>{const p=asks('bench')[i][1]();if(p)UI.talk('',p)};
 {const f=UI.callings;UI.callings=n=>{UI.max=n||Math.max(2,S.call.length);f();const d=UI.open.draw;UI.open.draw=()=>{const o=d();return{...o,b:o.b.replace('Pick two.',UI.max>2?'Pick three.':'Pick two.'),f:btn('cdone','That\'s me','',UI.pick.length!==UI.max)}};UI.redraw()}}
 ACT.cpick=c=>{const i=UI.pick.indexOf(c);if(i>=0)UI.pick.splice(i,1);else{UI.pick.push(c);if(UI.pick.length>UI.max)UI.pick.shift()}UI.redraw()};
 ACT.cdone=()=>{if(UI.pick.length!==UI.max)return;S.call=[...UI.pick];for(const g in S.gift)if(!S.call.includes(g.slice(0,-1)))delete S.gift[g];GAME.step('call');UI.book('call')};
-const caseBook=()=>{const L=S.notes.filter(n=>n[0]==='case');return L.length?`<details><summary>What happened to Ottoline (${L.length} clue${L.length>1?'s':''})</summary>${L.map(n=>`<p class="n">${esc(n[1])}</p>`).join('')}</details>`:''};
+const caseBook=()=>{const L=S.notes.filter(n=>n[0]==='case');return`${L.length?`<details><summary>What happened to Ottoline (${L.length} clue${L.length>1?'s':''})</summary>${L.map(n=>`<p class="n">${esc(n[1])}</p>`).join('')}</details>`:''}${drumBook()}`};
+// what Ottoline's voice has said out of Tuppence, one piece of the clock at a time
+const drumBook=()=>{const L=S.place?[]:Object.keys(S.part).filter(k=>DRUM[k]);return L.length?`<details><summary>What Tuppence's drum has said</summary>${L.map(k=>`<p class="n">${esc(DRUM[k])}</p>`).join('')}</details>`:''};
