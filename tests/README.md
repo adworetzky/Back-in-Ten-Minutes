@@ -14,6 +14,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `saves.js` | earlier copies, going back, files, damaged saves, a full phone, two windows |
 | `carryover.js saves/*.json` | a backup code opens in a brand new game |
 | `clues.js` | the puzzles show the clues you've found and who is left to ask, on a save made halfway |
+| `taught.js` | what you can't make yet says who teaches it and what comes next, in every save, and nothing is out of reach |
 | `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size |
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
 | `followgoal.js [seed]` | follows the goal line from the first piece on |

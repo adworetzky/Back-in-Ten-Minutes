@@ -7,6 +7,7 @@ const ITEM={
 delete ITEM.strike;
 const RAW=['scrap','wood','resin','copper','tin','sand','charcoal','steel','wool','wax','oil','clay','silver'],PART=['brass','gear','spring','case','glass','dial','casting'],GOOD=['mouse','closer','candle','timer','governor','kitchen','music','sight','mantel','weather','birdbox','watch','station','orrery','grand'];
 // at: where it is made. t: seconds for a machine. g: the hand work
+const BASIC=['charcoal','brass','alloy','glass','gear','spring','case'];
 const REC={
  charcoal:{at:'stove',in:{wood:2},out:3,t:16,g:[]},
  brass:{at:'stove',in:{scrap:2},out:1,t:16,g:[]},
@@ -194,7 +195,7 @@ function loadGame(d,now){if(d&&d.other&&typeof d.other==='object'){d.others={[d.
  if(d&&d.others&&typeof d.others==='object'){const O=d.others,R={};delete d.others;const r=loadGame(d,now);for(const p in O)if(O[p]&&typeof O[p]==='object'&&p!=='__proto__'&&p!==(r.place||'town')){delete O[p].others;delete O[p].other;R[p]=loadGame(O[p],now)}r.others=R;return r}const f=newGame(now);if(!d||typeof d!=='object')return f;
  if(d.v===1){ // the first walk: keep the finds and where they stood
   const ok=(Array.isArray(d.got)?d.got:[]).filter(k=>DECOR[k]);f.got=ok;for(const k of ok){const a=d.put&&d.put[k];if(Array.isArray(a)&&a.every(Number.isInteger))f.put.push({u:f.u++,k,c:a[0],r:a[1]});else f.box.push({u:f.u++,k})}f.put=settle(f);return f}
- if(d.v!==2)return f;const o={...f};for(const k in f)if(k in d&&d[k]!=null&&(f[k]===null||typeof d[k]===typeof f[k]&&Array.isArray(d[k])===Array.isArray(f[k])))o[k]=d[k];for(const k in d)if(!(k in f)&&k!=='__proto__')o[k]=d[k];if(o.windback)o.part.bob=1;if(o.q&&o.q.start==='done'&&!o.rec.includes('timer'))o.rec.push('timer');if(o.part.bob&&!o.rec.includes('mantel'))o.rec.push('mantel');if(!o.open)o.open={};if(o.want&&!ITEM[o.want.k])o.want=null;
+ if(d.v!==2)return f;const o={...f};for(const k in f)if(k in d&&d[k]!=null&&(f[k]===null||typeof d[k]===typeof f[k]&&Array.isArray(d[k])===Array.isArray(f[k])))o[k]=d[k];for(const k in d)if(!(k in f)&&k!=='__proto__')o[k]=d[k];if(o.windback)o.part.bob=1;if(o.q&&o.q.start==='done'&&!o.rec.includes('timer'))o.rec.push('timer');if(o.part.bob&&!o.rec.includes('mantel'))o.rec.push('mantel');if(o.pump&&!o.rec.includes('dial'))o.rec.push('dial');if(!o.open)o.open={};if(o.want&&!ITEM[o.want.k])o.want=null;
  for(const b of['bag','st'])for(const k in o[b])if(!ITEM[k]||!(o[b][k]>0))delete o[b][k];for(const k in o.goods)if(!ITEM[k]||!Array.isArray(o.goods[k]))delete o.goods[k];else o.goods[k]=[0,1,2,3].map(i=>Math.max(0,saneInt(o.goods[k][i])));
  o.p=Math.max(0,saneInt(o.p,15));o.wind=saneInt(o.wind);o.t=Math.min(saneInt(o.t,now),now);o.put=settle(o);return o}
 // how big the room is, in squares: across, down. The shop can be built bigger three times
