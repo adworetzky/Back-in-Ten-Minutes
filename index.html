@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Back in Ten Minutes</title>
+<meta name="description" content="A cozy open world crafting game set in a clockwork village. Walk the valley, make clocks and curiosities by hand, and build machines that run your shop.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e1a24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Ten Minutes">
+<link rel="icon" type="image/png" sizes="48x48" href="img/icon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The village of Dwell from above. Push to walk, or use the arrow keys. Space uses what is near. Plus and minus zoom."></canvas>
+<div id="top"><button id="money" aria-label="Pennies, and what is for sale"></button><button id="bag" aria-label="Your bag"></button><button id="book" aria-label="Your notes"><i></i>Notes</button></div>
+<button id="goal" hidden></button>
+<div id="place" role="status"></div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="map">Map</button></div>
+<div id="toasts" role="status"></div>
+<div id="tip" hidden></div>
+<div id="bottom"><button id="act" hidden></button><button id="build" hidden>Build</button><button id="arrange" hidden>Arrange</button></div>
+<div id="tray" hidden><div id="slots"></div><div class="foot"><p id="say"></p><button id="done">Done</button></div></div>
+<div id="veil" hidden></div>
+<div id="sheet" hidden role="dialog" aria-modal="true"><button id="close" aria-label="Close">&times;</button><h2 id="title"></h2><div id="body"></div><div id="foot"></div></div>
+<div id="load"><h1>Back in<br>Ten Minutes</h1><div><i id="bar"></i></div><p id="lt">Printing the valley</p></div>
+<script src="data.js"></script>
+<script src="sim.js"></script>
+<script src="world.js"></script>
+<script src="hands.js"></script>
+<script src="ui.js"></script>
+<script src="talk.js"></script>
+<script src="story.js"></script>
+<script src="parts.js"></script>
+<script src="chapters.js"></script>
+<script src="places.js"></script>
+<script src="puzzles.js"></script>
+<script src="ui2.js"></script>
+<script src="finale.js"></script>
+<script src="after.js"></script>
+<script src="village.js"></script>
+<script src="salt.js"></script>
+<script src="fen.js"></script>
+<script src="cor.js"></script>
+<script src="extra.js"></script>
+<script src="look.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

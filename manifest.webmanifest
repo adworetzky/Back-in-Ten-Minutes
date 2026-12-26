@@ -1,0 +1,15 @@
+{
+  "name": "Back in Ten Minutes",
+  "short_name": "Ten Minutes",
+  "description": "A cozy open world crafting game set in a clockwork village.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e1a24",
+  "theme_color": "#1e1a24",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

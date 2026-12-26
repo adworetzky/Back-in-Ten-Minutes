@@ -1,0 +1,23 @@
+# Tests
+
+These play the real game in a simulated page, with no browser. **They hold spoilers**, and so do the saves.
+
+    npm install
+    npm test
+
+| Script | What it does |
+| --- | --- |
+| `syntax.js` | every script parses, and no dashes got into the text |
+| `images.js` | every picture the game asks for is in `img/`, and nothing extra |
+| `opening.js` | plays the first jobs |
+| `newplayer.js [seed]` | a new player who only does what the goal line says |
+| `carryover.js saves/*.json` | a backup code opens in a brand new game |
+| `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
+| `followgoal.js [seed]` | follows the goal line from the first piece on |
+| `everyjob.js [seed]` | tries every written job in any order |
+| `month.js [seed] [days]` | weeks of play at real prices, for the pace (slow) |
+| `monkey.js 5 393 760` | taps at random on a screen of that size |
+| `looks.js`, `looks2.js` | opens everything you can look at |
+| `beam.js`, `tuning.js` | the puzzles can always be solved |
+
+Run them from this folder. `newplayer.js` waits on real time, so it can fail on a very busy machine.
