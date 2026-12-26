@@ -63,7 +63,7 @@ details{border-top:3px solid var(--ink)}details>*{margin-bottom:6px}summary{padd
 #warn{min-height:44px;padding:6px 12px;background:var(--red);color:var(--paper);border-color:var(--paper);font-size:16px;text-align:left}
 .kept small{display:block;font-size:15px;line-height:1.25}.kept>div:first-child{border-top:0}.kept button{flex:none}.codes>*,.over>*{width:100%}.over{margin-top:26px}
 #pin{display:flex;max-width:100%;border:3px solid var(--ink);background:var(--paper);border-radius:3px 6px 4px 7px/6px 3px 7px 4px}#pin button{border:0;background:none;color:var(--ink);min-height:36px}#pinb{display:flex;align-items:center;gap:9px;padding:2px 6px;font-size:16px;overflow:hidden;white-space:nowrap}#pinb span{display:inline-flex;align-items:center;gap:3px}#pin #pinf{flex:none;width:36px;padding:0;font-size:22px;border-left:2px solid var(--ink);border-radius:0}
-#pin.ok,#top #pinc.ok{background:var(--och)}#top #pinc{padding:3px 7px}.pinned #place{top:calc(172px + var(--st))}
+#pin.ok,#top #pinc.ok{background:var(--och)}#top #pinc{padding:3px 7px}.pinned #place{top:calc(172px + var(--st))}.pinned #place:not(.on){transform:translate(-50%,calc(-270px - var(--st)))}
 .hd{display:flex;gap:10px;align-items:center;justify-content:space-between}button.pinb{flex:none;min-height:38px;padding:4px 12px;font-size:16px;background:var(--paper);color:var(--ink)}button.pinb.on{background:var(--och)}.quest .pinb{justify-self:start;min-height:44px}
 .pins em{font-style:normal;font-size:20px;color:var(--teal)}.pins .got{color:var(--soft)}.pins>div{padding:6px 0}
 @media(max-height:480px){#hang{display:flex;flex-wrap:wrap}.pinned #place{top:12px}}
