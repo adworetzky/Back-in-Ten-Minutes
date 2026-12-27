@@ -85,7 +85,7 @@ function townGrid(){const g=grid(WW,WH);
 function bridgeGrid(g){const[x,y]=O(1064,536);rect(g,x,y,S.bridge?136:36,48,0);if(S.bridge)rect(g,x-20,y,176,48,0)}
 
 // ---------- rooms: 9 tiles wide
-const FX=20,FY=96,FW=234,RW=274,tileXY=(c,r)=>[FX+c*TL,FY+(r+1)*TL-3];
+const FX=20,FY=96,FW=234,RW=274,tileXY=(c,r)=>r<0?[FX+c*TL-(c>2&&c<7?6:c?0:2),FY-7+(r+1)*27]:[FX+c*TL,FY+(r+1)*TL-3];
 const ROOM={shop:{rows:11,fix:[],who:[]},
  bakery:{rows:9,fix:[['oven',5,0],['counter',0,2],['scales',3,2],['plates',5,6]],who:[['bettany',72,146,[72,190]]]},
  inn:{rows:9,fix:[['bar',0,1],['stove_hot',5,0],['mugs',0,6],['mugs',6,4],['chair',5,2],['fern',8,2]],who:[['salome',74,118,[74,164]],['ivo',206,196]]},
