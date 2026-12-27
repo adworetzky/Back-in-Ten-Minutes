@@ -8,7 +8,7 @@ const PINS={
  r:k=>{if(!REC[k]||ITEM[outOf(k)][1]==='kit'&&kitN(k))return null;return{t:recName(k),ic:z=>ic(outOf(k),z),m:REC[k].in,out:REC[k].out,many:ITEM[outOf(k)][1]!=='kit',at:REC[k].at,rec:k,ready:known(k)?'Ready to make':'You have what it takes'}},
  m:k=>{const b=z=>thing(k,z);if(k==='vane')return S.vane?null:{t:VANE.n,ic:b,m:VANE.m,c:VANE.c,was:0,ready:'Ready to build'};if(k==='ext'){const e=extNext();return e?{t:e.n,ic:EXTIC,m:e.m,c:e.c,was:extN(),ready:'Ready to build'}:null}
   return MACH[k]?{t:MACH[k].n,ic:b,m:MACH[k].m,c:buyCost(k),was:count(k)+boxN(k),ready:'Ready to build'}:null},
- u:u=>{const m=S.put.find(o=>o.u==u),c=m&&MACH[m.k]&&MACH[m.k].make&&(m.l||1)<maxL()?upCost(m):null;return c?{t:'A faster '+MACH[m.k].n.toLowerCase(),ic:z=>thing(m.k,z),...c,was:m.l||1,ready:'Ready to improve'}:null},
+ u:u=>{const m=S.put.find(o=>o.u==u),c=m&&MACH[m.k]&&MACH[m.k].make&&(m.l||1)<maxL()?upCost(m):null;return c?{t:'A faster '+MACH[m.k].n.toLowerCase(),ic:z=>thing(m.k,z,(m.l||1)+1),...c,was:m.l||1,ready:'Ready to improve'}:null},
  h:m=>METAL[m]&&S.help.length<8?{t:`A ${m} helper`,ic:z=>ic('helper',z),m:helpMat(m),c:helpCost().c,was:S.help.length,ready:'Ready to build'}:null,
  t:k=>S.tool[k]&&S.tool[k]<3?{t:'A better '+k,ic:z=>ic(k,z),...toolCost(k),was:S.tool[k],ready:'Ready. Una can make it'}:null,
  p:k=>PROJ[k]&&!S.proj[k]?{t:PROJ[k].n,ic:z=>thing('notice',z),m:PROJ[k].m,c:PROJ[k].c,was:0,ready:'Ready, at the notice board'}:null,
