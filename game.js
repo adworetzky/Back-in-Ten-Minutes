@@ -178,7 +178,7 @@ let leftGate=true,dt_=0;function tickFrame(dt){t+=dt;dt_=dt;if(bt>0&&(bt-=dt)<=0
  simT+=dt;if(simT>=.5){keepBack();tick(simT,Date.now(),s=>{const inn=isShop(scene.name);youOut=!scene.hall;if(inn&&guests.length<2&&!arranging)guest(s);else if(!s)return;else if(inn)float(137,scene.h-60,`${ITEM[s[0]][0]}, ${s[2]}p`);else if(scene===home()){const q=portOf(homeShop());float(q[1],q[2]-60,`${s[2]}p`)}if(s){UI.hud();GAME.step('sold')}});S.t=Date.now();simT=0;
   if(S.part.click&&!S.once.fin&&!UI.open&&!fadeTo&&!S.place){if(++endT>5){endT=0;if(S.over)S.once.fin=1;else ending1()}}else endT=0}
  const W=S.work;if(W&&scene.hall){const R=REC[W.r];W.pr+=dt/(R.t/9)*(G('maker',2,1)?2:1);if(W.pr>=1){const x=craft(W.r,null);W.pr=0;W.n--;GAME.made(x);if(!x||W.n<=0){S.work=null;if(x)UI.toast(`${nameOf(x.k)} done`)}}}
- liveT+=dt;if(liveT>.4){liveT=0;goalLine();UI.live();if(!UI.open)UI.hud()}saveT+=dt;playT+=dt;if(saveT>8){saveT=0;GAME.save()}
+ liveT+=dt;if(liveT>.4){liveT=0;freed();goalLine();UI.live();if(!UI.open)UI.hud()}saveT+=dt;playT+=dt;if(saveT>8){saveT=0;GAME.save()}
  if(fadeTo){fade=Math.min(1,fade+dt*(calm?9:4.6));if(fade>=1&&!wait4){const f=fadeTo;fadeTo=null;enter(f)}return}else fade=Math.max(0,fade-dt*4.2);
  if(gath){gath.p+=dt/gath.dur;const h=Math.floor(gath.p*3);if(h>gath.hit){gath.hit=h;tickSound(420+h*60,.05)}if(gath.p>=1)gathered()}
  // you

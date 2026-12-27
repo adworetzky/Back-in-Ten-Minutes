@@ -1,6 +1,6 @@
 // Dwell: keeping the game. The game itself, earlier copies of it, a second copy somewhere else, and a file you can hold on to.
 // A saved game is one JSON object. v is the format, t when it was saved, play how many seconds it has been played, seed which game it is.
-const VER='2026-12-27.2'; // change this when the game changes, and a copy is taken before the new one touches anything
+const VER='2026-12-27.3'; // change this when the game changes, and a copy is taken before the new one touches anything
 const VAULT=(()=>{
 const KEY='dwell-1',OLD='dwell-walk-1',PRE='dwell-keep-',FILE='dwell-file';let last=null,otherT=0,seen={},idbT=0,idb=null,keptPlay=0;
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}},drop=k=>{try{localStorage.removeItem(k)}catch{}};

@@ -1,0 +1,23 @@
+// Jobs that have to wait: the notes and the goal line say for what, the arrow leaves them alone, and they come back when they can go on.
+const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
+const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
+(async()=>{let g=await H({noimg:1,save:load('f1.json'),w:320,h:568});const{X}=g,ev=X.evalIn;X.UI.fast=1;X.UI.shut();const body=()=>g.text().replace(/\s+/g,' ').trim(),say=()=>JSON.stringify(ev('GAME.dbg&&goalFor(tracked())'));
+ const all=ev(`(()=>{const L=[];for(const id of ORDER)Q[id].s.forEach((s,i)=>{if(s.can&&s.wait&&/P\\(\\)|partsN|ready_/.test(String(s.can))&&!s.hold&&!s.settle&&!/left_/.test(String(Q[id].s[i-1].g)))L.push(id+i);if(s.can&&!s.wait&&/P\\(\\)|partsN/.test(String(s.can))&&!s.hold)L.push(id+i)});return L})()`);as(!all.length,'no job waits without saying so '+all);
+ const set=s=>ev(`{S.q={start:'done',loaf:'done',clock:'done',bells:'done'};S.goal={};S.track=null;S.held=null;S.timer={};S.pages={};S.part={bob:1,hammer:1};S.windback=1;S.open={};S.st={};S.met={osk:1,ivo:1,mara:1,salome:1,gudrun:1,una:1};${s}}`);
+ const drawer="S.q.drawer212=1;S.goal.drawer212=Q.drawer212.s[0].g;";
+ set(drawer);X.UI.book('notes');console.log('  ',body().slice(0,260));as(/Waits until five pieces of the great clock are back\. It has two\./.test(body()),'the drawer says what it waits for');X.UI.shut();
+ as(ev("waitq('drawer212')"),'and it is a job to leave for now');set(drawer+"S.q.wool=0;S.q.painting=1;S.goal.painting=val(Q.painting.s[0].g)");as(ev("GAME.tracked()")==='painting','something else comes first');
+ set(drawer+"S.track='drawer212'");let n=ev("goalFor('drawer212')");console.log('  ',n.t);as(/^Waits for five clock pieces\. First: \w/.test(n.t)&&!/undefined|null/.test(n.t),'followed, it leads to the next piece');as(!n.spot||n.spot!=='clicks','and not to the drawer');
+ ev("freed()");as(ev("S.held.drawer212"),'it is known to be waiting');ev("S.part.moon=S.part.dial=S.part.wheel=1;UI.toast=t=>{window.said=t};freed()");as(/drawer of little teeth: you can go on/i.test(g.w?g.w.said:ev('window.said')),'and says so when it can go on: '+ev('window.said'));n=ev("goalFor('drawer212')");as(/bottom of Ottoline/.test(n.t)&&!ev("waits_('drawer212')")&&!ev("S.held.drawer212"),'then it reads as it did: '+n.t);
+ X.UI.book('notes');as(!/Waits until/.test(body()),'and in the notes');X.UI.shut();
+ // the last of five walls
+ set("S.q.hark=3;S.goal.hark='x';S.pages={inn:1,bakery:1,post:1}");as(!ev("waits_('hark')")&&/doctor/.test(ev("goalT('hark')")),'a wall still to try');ev("S.pages.doctor=1;S.part.moon=1");as(/five pieces/.test(ev("waits_('hark')")[0])&&!/clock tower/.test(ev("goalT('hark')")),'the last one waits: '+ev("goalT('hark')"));
+ ev("S.part.dial=S.part.wheel=1");as(!ev("waits_('hark')")&&/clock tower/.test(ev("goalT('hark')")),'and then it doesn\'t');
+ // time: the clock settling, the stone fish
+ set("S.q.peal=3;S.goal.peal='x';wait('settle',3)");X.UI.book('notes');console.log('  ',body().slice(0,220));as(/still settling\. 3 h/i.test(body())&&/Hang the striking hammer/.test(body()),'a piece in hand while the clock settles');X.UI.shut();as(!ev("goalFor('peal')").p&&!ev("goalFor('peal')").spot,'no arrow up the tower');
+ set("S.open.under=1;S.q.stonefish=1;S.goal.stonefish='x';wait('fish',10)");as(/10 h/i.test(ev("goalFor('stonefish')").t)&&!ev("goalFor('stonefish')").p,ev("goalFor('stonefish')").t);
+ // a thing past a gate that is still shut
+ set("S.q.painting=1;S.goal.painting='x'");n=ev("goalFor('painting')");console.log('  ',n.t);as(/Clock oil: 0 of 1\. .*white gate/.test(n.t)&&(n.p||n.spot),'oil: go and see about the gate');X.UI.book('notes');as(/white gate/.test(body()),'and in the notes');X.UI.shut();ev("S.open.orchard=1");as(!/gate/.test(ev("goalFor('painting')").t),'not once it is open');
+ // every step of every job, in every save we have
+ for(const f of fs.readdirSync(__dirname+'/saves')){g=await H({noimg:1,save:load(f)});const e=g.X.evalIn;const bad=e(`(()=>{S.goal=S.goal||{};const L=[],pl=S.place||'';for(const id of ORDER){if((Q[id].place||'')!==pl)continue;const was=S.q[id],g0=S.goal[id];for(let i=1;i<Q[id].s.length;i++){S.q[id]=i;S.goal[id]='x';const t=jobSays(id)+' '+((goalFor(id)||{}).t||'none')+' '+(waits_(id)||[''])[0];if(/undefined|null|NaN|\\$\\{|\\.\\.(?!\\.)/.test(t.replace(/\\.\\.\\./g,'')))L.push(id+i+': '+t)}if(was===undefined)delete S.q[id];else S.q[id]=was;if(g0===undefined)delete S.goal[id];else S.goal[id]=g0}return L})()`);as(!bad.length,f+' '+bad.slice(0,3).join(' / '))}
+ process.exit()})()

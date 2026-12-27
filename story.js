@@ -1,4 +1,5 @@
 // Dwell: jobs written as steps. Q.id={n:name, w:who offers it, if:when, s:[steps], pay, xp:[calling,n], f:friend}
+// a step can also have hold: what it waits for while nothing you do for it would help, as words, or as how many clock pieces must be back
 // a step: w who or what you go to, l what you say, t what happens, y what you answer (first step only), g what to do next, need {thing:n}, q least quality, can extra test, fx, o choices [label, text, fx]
 const Q={},ORDER=[];
 const quest=(id,d)=>{Q[id]=d;QUEST[id]=d.n;ORDER.push(id)};
@@ -51,10 +52,20 @@ const aimWho=w=>{const f=GAME.dbg.folk.find(f=>f.k===w&&(!f.if||f.if()));const a
 // how to come by more of a thing
 function srcOf(k){const r=Object.keys(REC).find(r=>outOf(r)===k);if(r&&!(k==='charcoal'))return aim([homeShop(),0,0,REC[r].at]);if(k==='link')return aim([homeShop(),0,0,'bench']);const V=vil();
  if(V?V.stall[k]:k==='steel'||k==='wool')return aim(V?V.stall[k]:['town',...O(500,1272)]);let b=null,bd=1e9;NODES.forEach((d,i)=>{if(NODE[d[0]].give!==k||S.nodes[i]>Date.now())return;const L=nland(i);if(V?L!==S.place:VIL[L]||L!=='town'&&!S.open[L]||k==='clay'&&L==='town'&&!S.pump)return;const[X,Y]=npos(i),sc=GAME.scene,D=(sc.name===L?Math.hypot(X-GAME.dbg.pl.x,Y-GAME.dbg.pl.y):9000+(L==='town'?0:1000)+i)+(V&&V.hard&&V.hard(X,Y)?4000:0);if(D<bd){bd=D;b=[L,X,Y]}});return b?aim(b):null}
-function goalFor(id){const s=stepOf(id);if(!s)return null;const m=val(s.need)||{},miss=Object.keys(m).find(k=>(s.q&&isGood(k)?atLeast(k,s.q):have(k))<m[k]),g=val(T_(id).g).split(/(?<!\b[DM]rs?\.)(?<=[.!?]) /)[0].replace(/\.$/,'');if(miss){const L=lesson(miss),h=s.q&&isGood(miss)?atLeast(miss,s.q):have(miss),n=`${s.q?['','','Fine ','Masterpiece '][s.q]:''}${nice(miss,m[miss])}: ${fmt(h)} of ${fmt(m[miss])}`.replace(/^./,c=>c.toUpperCase());if(L){const s=L.last||(L.t||'').split(': "')[0].replace(/\.$/,'')||'Nobody has shown you how';return{q:id,p:L.p,spot:L.spot,t:`${n}. ${s}`,last:s,item:L.item||null}}return{q:id,t:n,...(srcOf(miss)||{}),item:REC[miss]?REC[miss].at:null}}
- const a=s.where?aim(val(s.where)):aimWho(s.w);if(s.settle&&!ready_('settle'))return{q:id,t:`The great clock is still settling. ${cap1(left_('settle'))} until it can take the next piece`};return{q:id,t:g,...(a||{})}}
-// a job that is only waiting for time to pass
-const waitq=id=>{const s=stepOf(id);return!!(s&&s.can&&s.wait&&!val(s.can))};
+let asking={};
+function goalFor(id){if(asking[id])return null;asking[id]=1;try{return goalFor_(id)}finally{delete asking[id]}}
+function goalFor_(id){const s=stepOf(id);if(!s)return null;const m=val(s.need)||{},miss=Object.keys(m).find(k=>(s.q&&isGood(k)?atLeast(k,s.q):have(k))<m[k]),g=val(T_(id).g).split(/(?<!\b[DM]rs?\.)(?<=[.!?]) /)[0].replace(/\.$/,'');if(miss){const L=lesson(miss),h=s.q&&isGood(miss)?atLeast(miss,s.q):have(miss),n=`${s.q?['','','Fine ','Masterpiece '][s.q]:''}${nice(miss,m[miss])}: ${fmt(h)} of ${fmt(m[miss])}`.replace(/^./,c=>c.toUpperCase());if(L){const s=L.last||(L.t||'').split(': "')[0].replace(/\.$/,'')||'Nobody has shown you how';return{q:id,p:L.p,spot:L.spot,t:`${n}. ${s}`,last:s,item:L.item||null}}const G_=srcOf(miss)?null:shutFor(miss);if(G_)return{q:id,t:`${n}. ${GATES[G_][1]}`,last:GATES[G_][1],...(aimWho(GATES[G_][0])||{})};return{q:id,t:n,...(srcOf(miss)||{}),item:REC[miss]?REC[miss].at:null}}
+ const a=s.where?aim(val(s.where)):aimWho(s.w);const h=waits_(id);if(h){const n=h[1]&&pieces(h[1],[id]);return n?{...n,q:id,t:`Waits for ${COUNT[h[1]]} clock pieces. First: ${n.t}`}:{q:id,t:h[0]}}return{q:id,t:g,...(waitq(id)||id==='seven'&&!enough(s)?{}:a||{})}}
+// what a job is waiting for, when there is nothing to do for it now: [what to say, how many pieces of the clock]
+const waits_=id=>{const s=stepOf(id);if(!s)return null;if(s.settle&&!ready_('settle'))return[`The great clock is still settling. ${cap1(left_('settle'))} until it can take the next piece`];const h=val(s.hold);if(!h)return null;return typeof h==='number'?h>P()?[`Waits until ${COUNT[h]} pieces of the great clock are back. It has ${COUNT[P()]}`,h]:null:[h]};
+// a job to leave for now: waiting, or wanting something you haven't got together yet
+const waitq=id=>{const s=stepOf(id);return!!(s&&(waits_(id)||s.can&&s.wait&&!val(s.can)))};
+// how a job reads in your notes: what it waits for first, if it waits
+const jobSays=q=>{const own=goalT(q)||'',h=waits_(q),g=h||!stepOf(q)||(Q[q].place||'')!==(S.place||'')?null:goalFor(q),dot=t=>/[.!?"]$/.test(t)?t:t+'.';return h?`<p><b>${esc(dot(h[0]))}</b></p>${own.startsWith(h[0])?'':`<p class="tip">${esc(own)}</p>`}`:`<p><b>${esc(own)}</b></p>${g&&g.last?`<p class="tip">${esc(dot(g.t))}</p>`:''}`};
+// say so when one of them can go on
+const freed=()=>{const W=S.held||{};for(const id in S.goal||{}){const h=!!waits_(id);if(h)(S.held=S.held||{})[id]=1;else if(W[id]){delete W[id];if(stepOf(id))UI.toast(`${QUEST[id]}: you can go on with it now.`)}}for(const id in W)if(!(S.goal||{})[id])delete W[id]};
+// something only found past a gate that is still shut: which gate
+const shutFor=k=>{if(S.place)return null;const L=[...new Set(NODES.map((d,i)=>NODE[d[0]].give===k?nland(i):0))].filter(l=>l&&!VIL[l]);return L.length&&L.every(l=>l!=='town'&&!S.open[l])?L.find(l=>GATES[l])||null:null};
 // what the shop holds back, because somebody has asked for it
 const OLDNEED={osk:[1,'closer',4],loaf:[1,'governor',1],song:[1,'music',1],star:[1,'sight',1],una:[1,'music',1,2]};
 const keepBack=()=>{const L=[];HOLD={};for(const id in S.goal||{}){const o=OLDNEED[id];if(o&&S.q[id]===o[0]){L.push([o[1],o[2],o[3]||0]);if(id==='una')L.push(['mouse',1,2]);continue}const s=stepOf(id);if(s&&s.need){const m=val(s.need);for(const k in m)if(isGood(k))L.push([k,m[k],s.q||0]);else if(k!=='link')HOLD[k]=Math.max(HOLD[k]||0,m[k])}}const p=S.pin&&S.pin.keep&&pinned();if(p)for(const k in p.m)if(isGood(k))L.push([k,p.m[k],p.q||0]);else if(k!=='link')HOLD[k]=Math.max(HOLD[k]||0,p.m[k]);KEEP=L};
