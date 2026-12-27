@@ -1,7 +1,7 @@
 // Dwell: putting two of a kind together, so that they stand where one did. Nothing is lost by it, and they come apart again. The counting is in sim.js.
 const JOINS=['drive','till','shelf','crate','cabinet'],canJoin=o=>!!MACH[o.k]&&(!!MACH[o.k].make||JOINS.includes(o.k));
 const everyone=()=>[...S.put,...S.box],byU=u=>everyone().find(o=>o.u==u);
-const partners=m=>canJoin(m)?everyone().filter(o=>o!==m&&o.k===m.k&&inOne(o)+inOne(m)<=MOST).sort((a,b)=>(zOf(a)!==zOf(m))-(zOf(b)!==zOf(m))||S.box.includes(a)-S.box.includes(b)||(b.l||1)-(a.l||1)):[];
+const partners=m=>canJoin(m)?everyone().filter(o=>o!==m&&o.k===m.k&&inOne(o)+inOne(m)<=mostIn()).sort((a,b)=>(zOf(a)!==zOf(m))-(zOf(b)!==zOf(m))||S.box.includes(a)-S.box.includes(b)||(b.l||1)-(a.l||1)):[];
 const orWords_=L=>L.join(', ').replace(/, ([^,]*)$/,' and $1');
 const joinBtn=m=>(partners(m).length?btn('join:'+m.u,'Put two together','q'):'')+(m.j?btn('part:'+m.u,'Take apart','q'):'');
 // the next improvement goes to whichever of them is furthest behind

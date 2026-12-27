@@ -34,7 +34,7 @@ const load=f=>({...JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),t:Date.now
  e("S.put=S.put.filter(o=>o.k==='bench'||o.k==='stove');S.box=[];S.put.push({u:820,k:'pot',c:4,r:6,l:2},{u:821,k:'pot',c:8,r:6})");const D=X.GAME.dbg;D.go('shop');for(let i=0;i<40&&(D.fadeTo||i<6||X.GAME.scene.name!=='shop');i++){g.run(.3,1/10);await g.wait(40)}
  // the save survives being closed, and odd ones are put right
  e("ACT.joindo(820,821)");as(e("inOne(byU(820))")===2,'joined on the floor');X.UI.shut(true);const s=JSON.parse(e('JSON.stringify(S)'));s.t=Date.now();const h=await H({noimg:1,save:s});as(h.X.evalIn("byU(820).j.join()")==='1'&&!h.errs.length,'closed and opened, still two in one');
- s.put.push({u:830,k:'saw',c:12,r:6,j:'x'},{u:831,k:'saw',c:12,r:9,j:[0,99,3,2,2,2,2]});const q=await H({noimg:1,save:s});as(q.X.evalIn("byU(830).j===undefined&&byU(831).j.join()")==='3,2,2'&&!q.errs.length,'a spoiled one is put right');
+ s.put.push({u:830,k:'saw',c:12,r:6,j:'x'},{u:831,k:'saw',c:12,r:9,j:[0,99,3,2,2,2,2,2]});const q=await H({noimg:1,save:s});as(q.X.evalIn("byU(830).j===undefined&&byU(831).j.join()")==='3,2,2,2,2'&&!q.errs.length,'a spoiled one is put right');
  X.UI.sel.stat='mach';X.UI.sel.money='stats';X.UI.sales();as(/x2/.test(g.text()),'Stats counts both');X.UI.shut();e("S.pin='u:820'");as(!!e("PINS.u('820')")&&!g.errs.length,'pinned and drawn, no errors '+g.errs.slice(0,2).join());
  for(const f of['f1.json','sa.json','fe.json','full.json']){const s={...load(f)},h=await H({noimg:1,save:s});const lv=a=>JSON.stringify(a.map(m=>[m.u,m.k,m.c,m.r,m.l||1,m.j]));as(lv(h.X.S.put)===lv(s.put)&&!h.errs.length,f+': as it was')}
  process.exit()})();
