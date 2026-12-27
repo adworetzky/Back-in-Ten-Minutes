@@ -2,7 +2,7 @@
 // and it stays on. Everything is drawn over the machine's own picture, once, and kept.
 // 2 a riveted sill, 3 a dial, 4 a governor, 5 straps, 6 a better sill, 7 a better dial, 8 a better governor, 9 a new coat, 10, 11, 12 the best of each.
 const LVL_TOP=12,LVL_WORDS=['','','a riveted sill','a dial','a governor on top','a pair of straps','a second step under it','a bigger dial','a lamp on top','a new coat of color','feet, and a cut pattern','a second dial','a sun on top'];
-let grownPic=()=>null,grownCss=()=>'',WOOD=null;
+let grownPic=()=>null,grownCss=()=>'',pilePic=()=>null,WOOD=null;
 {
 const C={r:'#c14830',o:'#dd9934',t:'#34756a',p:'#f0e6cb',i:'#221c22'},SIDE=10,DOWN=3;
 // where each part goes on each machine, in shop units: x from its left edge, y up from the floor.
@@ -55,7 +55,12 @@ grownPic=(k,l)=>{l=Math.min(l||1,LVL_TOP);const A=AT[k];if(!A||l<2)return null;c
  c.globalCompositeOperation='destination-over';const rim=document.createElement('canvas');rim.width=W;rim.height=H;const m=rim.getContext('2d');for(let i=0;i<16;i++)m.drawImage(lay,Math.cos(i/16*TAU)*1.5*K,Math.sin(i/16*TAU)*1.5*K);m.globalCompositeOperation='source-in';m.fillStyle=C.p;m.fillRect(0,0,W,H);c.drawImage(rim,0,0);c.globalCompositeOperation='source-over';c.drawImage(lay,0,0);
  return made[id]={c:cv,w:W,h:H,ax:X,ay:Y,K}};
 // the same picture for the panels: one rule in the page's style for each machine and number, so a panel can be drawn again and again for nothing
-grownCss=(k,l)=>{const g=grownPic(k,l);if(!g)return'';const id=k+Math.min(l,LVL_TOP);if(!cls[id])try{const st=document.createElement('style');st.textContent=`.lv-${id}{background:url(${g.c.toDataURL()}) 0 0/100% 100% no-repeat}`;document.head.append(st);cls[id]=g}catch{return''}return'lv-'+id};
+grownCss=(k,l,n=1)=>{const g=n>1?pilePic(k,l,n):grownPic(k,l);if(!g)return'';const id=k+Math.max(1,Math.min(l||1,LVL_TOP))+(n>1?'n'+n:'');if(!cls[id])try{const st=document.createElement('style');st.textContent=`.lv-${id}{background:url(${g.c.toDataURL()}) 0 0/100% 100% no-repeat}`;document.head.append(st);cls[id]=g}catch{return''}return'lv-'+id};
+// several in one: the others stand close behind, a little higher each, and a small plate says how many
+pilePic=(k,l,n)=>{l=Math.max(1,Math.min(l||1,LVL_TOP));if(!(n>1)||!MACH[k])return null;const id=k+l+'n'+n;if(made[id])return made[id];const{IMG,SPR}=GAME.art,q=SPR[k];if(!q||!IMG[q[0]])return null;const up=grownPic(k,l),K=up?up.K:q[7],w=up?up.w:q[3],h=up?up.h:q[4],ax=up?up.ax:q[5],ay=up?up.ay:q[6],DX=k==='crate'?1.4:2.6,DY=k==='crate'?10:7.5,m=n-1,W=Math.round(w+DX*m*K),H=Math.round(h+DY*m*K),mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},cv=mk(),c=cv.getContext('2d'),X=ax,Y=ay+DY*m;
+ for(let i=m;i>=0;i--){const x=DX*i*K,y=DY*(m-i)*K;if(up&&!i)c.drawImage(up.c,x,y,w,h);else c.drawImage(IMG[q[0]],q[1],q[2],q[3],q[4],x+(ax-q[5])*K,y+(ay-q[6])*K,q[3],q[4]);if(i){c.globalCompositeOperation='source-atop';c.globalAlpha=.16*i;c.fillStyle=C.i;c.fillRect(0,0,W,H);c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
+ const lay=mk(),g=lay.getContext('2d'),r=4.2+n*2.2;g.setTransform(K,0,0,K,(X+ (MACH[k].w*24-4)/2)*K,(Y-2)*K);rnd=k.length*311+n;form(g,box(-r,-4.4,r*2,8.4),'o',1.5,.8);for(let i=0;i<n;i++)stroke(g,[[-r+4.2+i*(r*2-8.4)/(n-1),-2],[-r+4.2+i*(r*2-8.4)/(n-1),2]],1.9);c.drawImage(lay,0,0);
+ return made[id]={c:cv,w:W,h:H,ax:X,ay:Y,K}};
 // the same knife, for whoever else needs it
 WOOD={C,cut,oval,box,form,stroke,dot,dial,seed:n=>{rnd=n},grain(g,W,H){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';rnd=4242;for(let i=0;i<W*H/260;i++){const x=(R()+.5)*W,y=(R()+.5)*H;g.globalAlpha=.1+(R()+.5)*.16;g.fillStyle=i%3?C.p:C.i;g.fillRect(x,y,5+(R()+.5)*22,1)}g.globalAlpha=1;g.globalCompositeOperation='source-over'},
  rim(c,lay,r){const m=document.createElement('canvas');m.width=lay.width;m.height=lay.height;const g=m.getContext('2d');for(let i=0;i<16;i++)g.drawImage(lay,Math.cos(i/16*TAU)*r,Math.sin(i/16*TAU)*r);g.globalCompositeOperation='source-in';g.fillStyle=C.p;g.fillRect(0,0,m.width,m.height);c.drawImage(m,0,0)}};

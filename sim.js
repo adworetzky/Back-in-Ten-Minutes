@@ -79,7 +79,9 @@ const START=[['stove',4,0],['bench',1,3],['crate',8,8]];
 const newGame=now=>({v:2,pin:null,led:null,p:15,bag:{},st:{steel:3,charcoal:2,wood:2,scrap:4},goods:{},put:START.map(([k,c,r],i)=>({u:i+1,k,c,r})),u:9,box:[],q:{start:0},notes:[],met:{},rec:['mouse','closer'],tool:{axe:1,pick:1},nodes:{},xp:{},gift:{},call:[],wind:0,want:null,orders:[],stat:{made:0,sold:0,earn:0,hand:0,order:0},part:{},kit:{},help:[],hire:{},best:{},clue:{},truth:{},proj:{},links:0,mend:null,seed:Math.floor(now%1e6)+1,got:[],friend:{},once:{},sale:{},t:now,z:1,at:null,play:0,open:{},letters:null,ext:0,fetched:0});
 const n0=(o,k)=>o[k]||0;
 const G=(c,r,i)=>S.gift[c+r]===i;
-const count=k=>{let n=0;for(const o of S.put)if(o.k===k)n++;return n},boxN=k=>S.box.filter(o=>o.k===k).length;
+// machines put together keep the numbers of the others in j: {l:5,j:[3,1]} is three in one. Counting, prices and power all go by how many there are
+const inOne=o=>1+(o.j?o.j.length:0),MOST=4,lowL=m=>Math.min(m.l||1,...(m.j||[])),turns=m=>[m.l||1,...(m.j||[])].reduce((a,l)=>a+1+.5*(l-1),0);
+const count=k=>{let n=0;for(const o of S.put)if(o.k===k)n+=inOne(o);return n},boxN=k=>S.box.reduce((a,o)=>a+(o.k===k?inOne(o):0),0);
 const stow=k=>{S.box.push({u:S.u++,k})};
 const isGood=k=>!!ITEM[k]&&ITEM[k][1]==='good';
 const PLU={mouse:'wind-up mice',music:'music boxes',sight:'sighting glasses',weather:'weather glasses',watch:'pocket watches',orrery:'table orreries',grand:'grand orreries'},many=(k,n=2)=>n===1?ITEM[k][0].toLowerCase():PLU[k]||(ITEM[k][1]==='good'?ITEM[k][0].toLowerCase()+'s':ITEM[k][0].toLowerCase());
@@ -123,8 +125,8 @@ const feeds=(a,b)=>{const outs=k=>MACH[k]&&MACH[k].make?MACH[k].make.map(outOf):
 const cellsOf=o=>{const[w,d]=size(o.k),s=[];for(let i=0;i<w;i++)for(let j=0;j<d;j++)s.push([o.c+i,o.r-j]);return s};
 const zOf=o=>o.z||'shop',inZ=(z,L=S.put)=>L.filter(o=>zOf(o)===z);
 const beside=(a,b)=>zOf(a)===zOf(b)&&cellsOf(a).some(([x,y])=>cellsOf(b).some(([X,Y])=>Math.max(Math.abs(x-X),Math.abs(y-Y)/2)<=1));
-const linked=m=>S.put.some(o=>o!==m&&MACH[o.k]&&MACH[o.k].make&&beside(o,m)&&(feeds(o,m)||feeds(m,o)));
-const speed=m=>(1+.5*((m.l||1)-1))*(linked(m)?1+BONUS*(G('engineer',2,0)?2:1):1)*(G('engineer',1,0)?1.2:1)*(G('neighbor',2,0)?1+.03*friends():1)*(G('engineer',3,0)?1.33:1)*(m.k==='table'&&S.hire.nora?1.25:1)*(m.k==='table'&&S.tobin?1.25:1)*(S.put.some(o=>o.k==='bigpress'&&zOf(o)===zOf(m))?2:1)*roomHelp(m)*pow();
+const linked=m=>!!m.j&&feeds(m,m)||S.put.some(o=>o!==m&&MACH[o.k]&&MACH[o.k].make&&beside(o,m)&&(feeds(o,m)||feeds(m,o)));
+const speed=m=>turns(m)*(linked(m)?1+BONUS*(G('engineer',2,0)?2:1):1)*(G('engineer',1,0)?1.2:1)*(G('neighbor',2,0)?1+.03*friends():1)*(G('engineer',3,0)?1.33:1)*(m.k==='table'&&S.hire.nora?1.25:1)*(m.k==='table'&&S.tobin?1.25:1)*(S.put.some(o=>o.k==='bigpress'&&zOf(o)===zOf(m))?2:1)*roomHelp(m)*pow();
 const recOf=m=>m.rec||MACH[m.k].make[0];
 // what turns the machines: the weights, the wind on the roof, the river, or steam
 const power=()=>S.power==='river'&&S.river?'river':S.power==='steam'&&count('boiler')&&n0(S.st,'charcoal')>0?'steam':S.vane&&S.power!=='weights'?'wind':'weights';
@@ -133,7 +135,7 @@ let clockNow=0;const gustiness=()=>1+.28*Math.sin(clockNow/54e4)+.12*Math.sin(cl
 const pow=()=>({river:S.ending==='keep'?2:1.35,steam:1.8,wind:gustiness(),weights:1})[power()];
 const roomHelp=m=>{let f=1;for(const h of S.help){if(knows(h,'tinker')&&zOf(m)==='shop')f+=.05;for(const[j,p]of inside.get(h)||[])if(j.where===zOf(m)){if(j.do==='carry')f+=.08*(1+.25*hlv(h))*p;if(j.do==='stoke'&&['pot','kiln','muffle','pit'].includes(m.k))f+=(.25+.05*hlv(h))*p}}return f};
 const windFull=()=>14400*Math.max(1,count('drive'))*(G('engineer',1,1)?2:1);
-const upCost=m=>{const M=MACH[m.k],l=m.l||1,f=G('engineer',2,1)?.67:1;return{c:Math.round(M.c*1.5*Math.pow(3,l)*f/5)*5,m:{gear:Math.min(120,4*l*l),brass:Math.min(60,3*l)}}};
+const upCost=m=>{const M=MACH[m.k],l=lowL(m),f=G('engineer',2,1)?.67:1;return{c:Math.round(M.c*1.5*Math.pow(3,l)*f/5)*5,m:{gear:Math.min(120,4*l*l),brass:Math.min(60,3*l)}}};
 const buyCost=k=>{const n=count(k)+boxN(k),f=G('engineer',2,1)?.67:1;return Math.round(MACH[k].c*Math.pow(k==='shelf'||k==='crate'?1.5:2.1,k==='crate'?Math.max(0,n-1):n)*f/5)*5};
 const fame=()=>(1+.09*partsN()+(S.over?.5:0))*(S.ending==='share'?1+.03*friends():1),maxL=()=>S.over?12:Math.max(5,partsN()+1);
 const priceOf=(k,q)=>ITEM[k][2]*fame()*(S.sign==='fine'&&q>1?1.4:S.sign==='many'?.9:1)*(q>1&&G('merchant',3,1)?1.33:1)*QV[q]*finX(k)*(S.want&&S.want.k===k?1.6:1)*(G('merchant',1,0)?1.15:1)*(G('sleuth',1,1)?1.1:1)*(G('neighbor',2,1)?1+.03*friends():1);
@@ -193,10 +195,12 @@ function tick(dt,now,ev){ // dt in seconds
  S.play+=0;clockNow=now;if((asideT+=dt)>=60){asideT=0;keepBack()}LEDGER.tick(dt);const on=powered(),pw=power();if(S.wind>0&&pw==='weights')S.wind=Math.max(0,S.wind-dt);if(pw==='steam'){S.fire=n0(S,'fire')+dt/45;while(S.fire>=1){S.fire--;if(n0(S.st,'charcoal')>0)LEDGER.flow('charcoal',0,1);S.st.charcoal=Math.max(0,n0(S.st,'charcoal')-1)}}
  const lim=cap();
  for(const m of S.put){const M=MACH[m.k];if(!M||!M.make)continue;const idle=why=>LEDGER.mach(m.u,dt,why);if(m.off){idle('off');continue}const r=recOf(m),R=REC[r],o=outOf(r);
-  if(!m.busy){if(!on){m.why='wind';idle('wind');continue}if(isGood(o)?goodsN()>=shelfCap():o!=='link'&&n0(S.st,o)>=Math.min(lim,m.max||lim)){m.why='full';idle('full');continue}
-   const miss=Object.keys(R.in).find(k=>n0(S.st,k)<R.in[k]);if(miss){m.why=miss;m.kept=0;idle(miss);continue}const kp=Object.keys(R.in).find(k=>n0(S.st,k)-R.in[k]<held(k,o));if(kp){m.why=kp;m.kept=1;idle('kept');continue}for(const k in R.in){S.st[k]-=R.in[k];LEDGER.flow(k,0,R.in[k])}m.busy=r;m.pr=0;m.why=''}
-  if(!on){m.why='wind';idle('wind');continue}idle('');m.pr+=dt*speed(m)/REC[m.busy].t;
-  if(m.pr>=1){const b=m.busy,oo=outOf(b);give(oo,REC[b].out,isGood(oo)?machQ(oo):1);if(isGood(oo)){finish(oo,1);LEDGER.made(oo,REC[b].out);S.stat.made++;S.once['made_'+oo]=1}m.n=n0(m,'n')+REC[b].out;LEDGER.mach(m.u,0,'',REC[b].out);addXp('engineer',isGood(oo)?1:.25);m.busy=0;m.pr=0}}
+  // several in one: each of them has its own work in hand (the others' is in q), so that they do just what they did apart
+  const all=inOne(m),L=turns(m),run=speed(m)/L;for(let i=0;i<all;i++){const w=i?(m.q=m.q||[])[i-1]||(m.q[i-1]={busy:0,pr:0}):m,l=i?m.j[i-1]:m.l||1,part=dt/all,stop=(why,kept,what)=>{if(!i){m.why=why;m.kept=kept}LEDGER.mach(m.u,part,what)};
+  if(!w.busy){if(!on){stop('wind',m.kept,'wind');continue}if(isGood(o)?goodsN()>=shelfCap():o!=='link'&&n0(S.st,o)>=Math.min(lim,m.max||lim)){stop('full',m.kept,'full');continue}
+   const miss=Object.keys(R.in).find(k=>n0(S.st,k)<R.in[k]);if(miss){stop(miss,0,miss);continue}const kp=Object.keys(R.in).find(k=>n0(S.st,k)-R.in[k]<held(k,o));if(kp){stop(kp,1,'kept');continue}for(const k in R.in){S.st[k]-=R.in[k];LEDGER.flow(k,0,R.in[k])}w.busy=r;w.pr=0;if(!i)m.why=''}
+  if(!on){stop('wind',m.kept,'wind');continue}LEDGER.mach(m.u,part,'');w.pr+=dt*run*(1+.5*(l-1))/REC[w.busy].t;
+  if(w.pr>=1){const b=w.busy,oo=outOf(b);give(oo,REC[b].out,isGood(oo)?machQ(oo):1);if(isGood(oo)){finish(oo,1);LEDGER.made(oo,REC[b].out);S.stat.made++;S.once['made_'+oo]=1}m.n=n0(m,'n')+REC[b].out;LEDGER.mach(m.u,0,'',REC[b].out);addXp('engineer',isGood(oo)?1:.25);w.busy=0;w.pr=0}}}
  helpTick(dt,now,ev);
  S.cust=n0(S,'cust')+dt*custRate();while(S.cust>=1){S.cust-=1;const s=sellOne();LEDGER.look(!!s);if(ev)ev(s||null)}
  if(!S.want||now>S.want.t){const K=GOOD.filter(k=>S.rec.includes(k)&&(!S.want||S.want.k!==k));S.want={k:K[Math.floor(RND()*K.length)]||'mouse',t:now+20*60e3};if(finAny()&&RND()<.5){const F=Object.keys(FIN).filter(finOk);S.want.f=F[Math.floor(RND()*F.length)]}}}
@@ -225,5 +229,6 @@ function loadGame(d,now){if(d&&d.other&&typeof d.other==='object'){d.others={[d.
 const EXT=[{d:[9,11]},{d:[9,14],n:'Move the front wall',c:500,m:{wood:24,steel:6},t:'Three more rows of floor. Everything stays where you put it.'},{d:[9,17],n:'Move the front wall again',c:30000,m:{wood:80,steel:20,glass:6},t:'Three more rows, and a longer walk to the door. Everything stays where you put it.'},{d:[13,17],n:'Knock through to next door',c:500000,m:{wood:120,steel:40,casting:6},t:'A whole new strip down the right-hand side. Everything stays where you put it.'}];
 const extN=(s=S)=>Math.max(0,Math.min(3,Math.floor(+(s&&s.ext)||0))),dimOf=(z,s=S)=>z==='hall'?EXT[0].d:EXT[extN(s)].d;
 function fits(list,k,c,r,u,[COLS,ROWS]=dimOf('shop')){const[w,d,flat]=size(k);for(let i=0;i<w;i++)for(let j=0;j<d;j++){const x=c+i,y=r-j;if(x<0||x>=COLS||y<0||y>=ROWS)return false;if(!flat&&y===ROWS-1&&x>2&&x<6)return false;for(const o of list)if(o.u!==u&&!!size(o.k)[2]===!!flat&&cellsOf(o).some(q=>q[0]===x&&q[1]===y))return false}return true}
-function settle(o){const L=[];for(const p of o.put||[]){if(!p||!(MACH[p.k]||DECOR[p.k]))continue;if(Number.isInteger(p.c)&&Number.isInteger(p.r)&&fits(L.filter(q=>zOf(q)===zOf(p)),p.k,p.c,p.r,p.u,dimOf(zOf(p),o)))L.push(p);else{delete p.z;o.box.push(p)}}o.box=o.box.filter(p=>p&&(MACH[p.k]||DECOR[p.k]));for(const[k]of START)if(k!=='crate'&&!L.some(p=>p.k===k)&&!o.box.some(p=>p.k===k))o.box.push({u:o.u++,k});return L}
+const joinSane=p=>{if('q'in p&&!(p.j&&Array.isArray(p.q)&&p.q.length<MOST&&p.q.every(w=>w&&(!w.busy||REC[w.busy])&&w.pr>=0)))delete p.q;if(!('j'in p))return;const j=(Array.isArray(p.j)?p.j:[]).filter(l=>Number.isInteger(l)&&l>0&&l<13).slice(0,MOST-1);if(j.length&&MACH[p.k])p.j=j;else delete p.j};
+function settle(o){for(const p of[...(o.put||[]),...(o.box||[])])if(p)joinSane(p);const L=[];for(const p of o.put||[]){if(!p||!(MACH[p.k]||DECOR[p.k]))continue;if(Number.isInteger(p.c)&&Number.isInteger(p.r)&&fits(L.filter(q=>zOf(q)===zOf(p)),p.k,p.c,p.r,p.u,dimOf(zOf(p),o)))L.push(p);else{delete p.z;o.box.push(p)}}o.box=o.box.filter(p=>p&&(MACH[p.k]||DECOR[p.k]));for(const[k]of START)if(k!=='crate'&&!L.some(p=>p.k===k)&&!o.box.some(p=>p.k===k))o.box.push({u:o.u++,k});return L}
 if(typeof module!=='undefined')module.exports={ITEM,RAW,PART,GOOD,REC,MACH,DECOR,CALL,newGame,loadGame,craft,tick,away,orders,fillOrder,give,take,have,maxMake,buyCost,upCost,payFor,canPay,fits,priceOf,custRate,cap,shelfCap,goodsN,windFull,addXp,partsN,helpCost,power,speed,machQ,get S(){return S},set S(v){S=v},set rnd(f){RND=f}};

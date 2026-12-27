@@ -25,6 +25,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `crew.js` | how helpers grow: skills, parts, orders that count and follow, stories, and older helpers left as they were |
 | `main.js` | which jobs lead to the clock: marked, listed first, and where the next one starts |
 | `levels.js` | an improved machine looks different at every number, by shape and not only color, everywhere it shows, and keeps to its place |
+| `join.js` | two of a kind put together do just what they did apart, here and while you are away, and come apart as they were |
 | `map.js` | the map: everything found and nothing that is not, names clear of each other on five phones, tapping, and the arrow it sends you after |
 | `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size, with the pin open and without |
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
