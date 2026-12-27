@@ -257,11 +257,12 @@ function grids(){if(!drag)return;const s=spotFor(),[w,d]=size(drag.k),[COLS,ROWS
 // ---------- keeping the game
 // hold: nothing is written while a damaged game waits for you to choose
 let hold=false,playT=0,aside=true,asked_=0;
-GAME.json=()=>{S.t=Date.now();S.play=Math.round(playT);S.at=[scene.name,Math.round(pl.x),Math.round(pl.y)];return JSON.stringify(S)};
+GAME.json=()=>{LEDGER.tidy();S.t=Date.now();S.play=Math.round(playT);S.at=[scene.name,Math.round(pl.x),Math.round(pl.y)];return JSON.stringify(S)};
 GAME.played=()=>playT;
 const fuss=on=>{if(on===!!GAME.trouble)return;GAME.trouble=on;$('warn').hidden=!on;if(!on)UI.toast('The game is being kept again.')};
 GAME.save=now=>{if(!ready||hold)return false;const ok=VAULT.write(GAME.json(),playT,now===true);fuss(!ok);if(ok&&playT>120&&!asked_){asked_=1;try{navigator.storage.persist().catch(()=>{})}catch{}}return ok};
-GAME.code=()=>VAULT.encode(GAME.json());
+// a code is for copying by hand, so it goes without the ledger
+GAME.code=()=>VAULT.encode(JSON.stringify(JSON.parse(GAME.json()),(k,v)=>k==='led'?undefined:v));
 const reload=d=>{GAME.settled=true;S=loadGame(d,Date.now());playT=S.play||0;UI.shut(true);UI.sure=0;UI.sel.kept=0;arranging=false;$('tray').hidden=true;begin(true);for(const f of new Set([...pics(scene.name),...pics(landOf(scene.name))]))if(!IMG[f])load(f).catch(()=>{});GAME.save(true)};
 // another game takes this one's place. this one is kept first, or nothing happens
 const spareMe=why=>hold||playT<60&&S.q.start!=='done'||VAULT.keep(GAME.json(),why);

@@ -86,8 +86,8 @@ Object.assign(ACT,{
  buy(k){if(k==='vane'){const m={brass:10,wood:16,gear:12};if(S.p<600||!canPay(m))return;S.p-=600;payFor(m);S.vane=1;if(S.goal)delete S.goal.wind;S.q.wind='done';addXp('engineer',40);GAME.rebuild();UI.toast('The vane is up. Everything turns.');UI.sel.build='cutter';UI.redraw();UI.hud();return}
   const c=buyCost(k);if(S.p<c||!canPay(MACH[k].m))return;S.p-=c;payFor(MACH[k].m);stow(k);addXp('engineer',8);UI.toast(`${MACH[k].n} built. Find it a place.`);UI.shut(true);GAME.arrange(true);UI.hud()},
  hold(k){S.hold=S.hold||{};S.hold[k]=(n0(S.hold,k)+1)%3;UI.redraw()},get(k,c,n){c=+c;if(S.p<c)return;S.p-=c;give(k,+n);UI.redraw();UI.hud()},get10(c){c=+c;if(S.p<c)return;S.p-=c;give('steel',10);UI.redraw();UI.hud()},
- junk(k){if(have(k)<5)return;take(k,5);S.p+=junkP(k);UI.redraw();UI.hud()},
- quick(k,q){if(!S.goods[k][q])return;const p=Math.round(priceOf(k,+q)*(G('merchant',2,1)?1:.7));out1(k,+q);S.p+=p;S.stat.sold++;S.stat.earn+=p;addXp('merchant',1);UI.redraw();UI.hud();GAME.step('sold')},
+ junk(k){if(have(k)<5)return;take(k,5);S.p+=junkP(k);LEDGER.sold('',5,junkP(k),'spare');UI.redraw();UI.hud()},
+ quick(k,q){if(!S.goods[k][q])return;const p=Math.round(priceOf(k,+q)*(G('merchant',2,1)?1:.7));out1(k,+q);S.p+=p;S.stat.sold++;S.stat.earn+=p;LEDGER.sold(k,1,p,'stall');addXp('merchant',1);UI.redraw();UI.hud();GAME.step('sold')},
  tool(k,p){p=+p;const l=S.tool[k],m={steel:l*5,brass:l*3};if(S.p<p||!canPay(m)||l>2)return;S.p-=p;payFor(m);S.tool[k]++;UI.toast('It has a good edge on it.');UI.redraw();UI.hud()},
  fill(i){const p=fillOrder(+i,Date.now());if(p)UI.toast(`Sent. ${p} pennies.`);UI.redraw();UI.hud()},skip(i){S.orders[i]={...S.orders[i],t:Date.now()+90e3};UI.redraw()},
  gift(c,r,j){S.gift[c+r]=+j;UI.redraw()},recall(){if(S.p<200)return;S.p-=200;UI.pick=[...S.call];UI.callings();UI.hud()},choose(){UI.pick=[];UI.callings()},

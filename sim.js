@@ -76,13 +76,13 @@ const RANK=[0,40,140,420,1500];
 
 let S=null,RND=Math.random;
 const START=[['stove',4,0],['bench',1,3],['crate',8,8]];
-const newGame=now=>({v:2,pin:null,p:15,bag:{},st:{steel:3,charcoal:2,wood:2,scrap:4},goods:{},put:START.map(([k,c,r],i)=>({u:i+1,k,c,r})),u:9,box:[],q:{start:0},notes:[],met:{},rec:['mouse','closer'],tool:{axe:1,pick:1},nodes:{},xp:{},gift:{},call:[],wind:0,want:null,orders:[],stat:{made:0,sold:0,earn:0,hand:0,order:0},part:{},kit:{},help:[],hire:{},best:{},clue:{},truth:{},proj:{},links:0,mend:null,seed:Math.floor(now%1e6)+1,got:[],friend:{},once:{},sale:{},t:now,z:1,at:null,play:0,open:{},letters:null,ext:0,fetched:0});
+const newGame=now=>({v:2,pin:null,led:null,p:15,bag:{},st:{steel:3,charcoal:2,wood:2,scrap:4},goods:{},put:START.map(([k,c,r],i)=>({u:i+1,k,c,r})),u:9,box:[],q:{start:0},notes:[],met:{},rec:['mouse','closer'],tool:{axe:1,pick:1},nodes:{},xp:{},gift:{},call:[],wind:0,want:null,orders:[],stat:{made:0,sold:0,earn:0,hand:0,order:0},part:{},kit:{},help:[],hire:{},best:{},clue:{},truth:{},proj:{},links:0,mend:null,seed:Math.floor(now%1e6)+1,got:[],friend:{},once:{},sale:{},t:now,z:1,at:null,play:0,open:{},letters:null,ext:0,fetched:0});
 const n0=(o,k)=>o[k]||0;
 const G=(c,r,i)=>S.gift[c+r]===i;
 const count=k=>{let n=0;for(const o of S.put)if(o.k===k)n++;return n},boxN=k=>S.box.filter(o=>o.k===k).length;
 const stow=k=>{S.box.push({u:S.u++,k})};
 const isGood=k=>!!ITEM[k]&&ITEM[k][1]==='good';
-const PLU={mouse:'wind-up mice',music:'music boxes',sight:'sighting glasses'},many=(k,n=2)=>n===1?ITEM[k][0].toLowerCase():PLU[k]||(ITEM[k][1]==='good'?ITEM[k][0].toLowerCase()+'s':ITEM[k][0].toLowerCase());
+const PLU={mouse:'wind-up mice',music:'music boxes',sight:'sighting glasses',weather:'weather glasses',watch:'pocket watches',orrery:'table orreries',grand:'grand orreries'},many=(k,n=2)=>n===1?ITEM[k][0].toLowerCase():PLU[k]||(ITEM[k][1]==='good'?ITEM[k][0].toLowerCase()+'s':ITEM[k][0].toLowerCase());
 const have=k=>k==='link'?S.links||0:ITEM[k]&&ITEM[k][1]==='kit'?kitN(k):isGood(k)?(S.goods[k]||[0,0,0,0]).reduce((a,b)=>a+b,0):n0(S.st,k)+n0(S.bag,k);
 const cap=()=>40+25*count('crate')+(S.hall?60:0),shelfCap=()=>12+10*count('shelf')+30*count('cabinet');
 const kitN=k=>S.kit&&S.kit[k]?1:0,partsN=()=>{let n=0;for(const k in S.part)if(S.part[k])n++;return n};
@@ -92,17 +92,17 @@ const finOk=f=>f==='wax'?!!(S.place||S.open.orchard||have('wax')||S.rec.includes
 const finAny=()=>['wax','enamel','engrave'].some(finOk),finOn=(k,f)=>(S.finN&&S.finN[k]&&S.finN[k][f])||0;
 const finFade=(k,left,was)=>{const F=S.finN&&S.finN[k];if(!F||!was)return;for(const f in F){F[f]*=left/was;if(!(F[f]>.01))delete F[f]}};
 const out1=(k,q)=>{const w=have(k);S.goods[k][q]--;finFade(k,w-1,w)};
-function finish(k,keep){const f=S.fin&&S.fin[k];if(!f||!finOk(f))return;const m=FIN[f][1],h=keep?held(m):0;if(n0(S.st,m)-1<h){return}S.st[m]--;S.finN=S.finN||{};const F=S.finN[k]=S.finN[k]||{};F[f]=(F[f]||0)+1}
+function finish(k,keep){const f=S.fin&&S.fin[k];if(!f||!finOk(f))return;const m=FIN[f][1],h=keep?held(m):0;if(n0(S.st,m)-1<h){return}S.st[m]--;LEDGER.flow(m,0,1);S.finN=S.finN||{};const F=S.finN[k]=S.finN[k]||{};F[f]=(F[f]||0)+1}
 // what a finish is worth: a little on anything, more where it suits, most where people are asking for it
 const finX=k=>{const h=have(k),F=S.finN&&S.finN[k];let x=1;const wf=S.want&&S.want.k===k?S.want.f:0;if(F&&h)for(const f in F){const u=Math.min(1,F[f]/h);x+=u*(FINFOR[ITEM[k][3]]===f?.24:.08);if(wf===f)x*=1+.35*u}return x};
 const goodsN=()=>GOOD.reduce((a,k)=>a+have(k),0);
 const bagCap=()=>(S.cart?70:24)*(G('wanderer',2,1)?2:1),bagN=()=>RAW.reduce((a,k)=>a+n0(S.bag,k),0);
 const canPay=m=>Object.keys(m).every(k=>have(k)>=m[k]);
-function take(k,n,q){if(k==='link'){S.links-=n;return} // for finished things, the plainest go first unless a least quality is asked for
+function take(k,n,q){if(k==='link'){S.links-=n;LEDGER.flow(k,0,n);return} // for finished things, the plainest go first unless a least quality is asked for
  if(isGood(k)){const g=S.goods[k]||(S.goods[k]=[0,0,0,0]),w=have(k);for(let i=q||0;i<4&&n;i++){const x=Math.min(n,g[i]);g[i]-=x;n-=x}finFade(k,have(k),w);return}
- const a=Math.min(n0(S.st,k),n);S.st[k]=n0(S.st,k)-a;S.bag[k]=n0(S.bag,k)-(n-a)}
+ const a=Math.min(n0(S.st,k),n);S.st[k]=n0(S.st,k)-a;LEDGER.flow(k,0,a);S.bag[k]=n0(S.bag,k)-(n-a)}
 const payFor=m=>{for(const k in m)take(k,m[k])};
-function give(k,n,q=1){if(k==='link'){S.links=(S.links||0)+n;return n}if(ITEM[k][1]==='kit'){S.kit[k]=1;return 1}if(isGood(k)){(S.goods[k]||(S.goods[k]=[0,0,0,0]))[q]+=n;return n}const r=Math.max(0,Math.min(n,cap()-n0(S.st,k)));S.st[k]=n0(S.st,k)+r;return r}
+function give(k,n,q=1){if(k==='link'){S.links=(S.links||0)+n;LEDGER.flow(k,n,0);return n}if(ITEM[k][1]==='kit'){S.kit[k]=1;return 1}if(isGood(k)){(S.goods[k]||(S.goods[k]=[0,0,0,0]))[q]+=n;return n}const r=Math.max(0,Math.min(n,cap()-n0(S.st,k)));S.st[k]=n0(S.st,k)+r;LEDGER.flow(k,r,0);return r}
 const unload=()=>{let left=0;for(const k in S.bag){const a=S.bag[k];if(!a)continue;const r=give(k,a);S.bag[k]=a-r;left+=a-r}return left};
 const atLeast=(k,q)=>(S.goods[k]||[]).slice(q).reduce((a,b)=>a+b,0);
 const outOf=r=>REC[r].of||r,recName=r=>REC[r].n||ITEM[r][0];
@@ -115,7 +115,7 @@ const friends=()=>Object.keys(S.friend).length;
 function craft(r,score){const R=REC[r],o=outOf(r);if(maxMake(r)<1)return null;
  if(!(score!=null&&G('maker',1,1)&&RND()<.25))payFor(R.in);
  let n=R.out,q=1;if(score!=null){addXp('maker',isGood(o)?6:2);S.stat.hand++;if(isGood(o)){const m=score>.9?(G('maker',2,0)?.8:.4):0;q=score<.4?0:score<.68?1:RND()<m?3:2}else if(score>.8)n+=Math.max(1,Math.round(R.out*.5))}
- give(o,n,q);if(isGood(o)){finish(o);if(score!=null)S.best[o]=Math.max(n0(S.best,o),q);S.stat.made++;S.once['made_'+o]=1}return{k:o,n,q}}
+ give(o,n,q);if(isGood(o)){finish(o);LEDGER.made(o,n);if(score!=null)S.best[o]=Math.max(n0(S.best,o),q);S.stat.made++;S.once['made_'+o]=1}return{k:o,n,q}}
 
 // ---------- the shop on its own
 const BONUS=.25;
@@ -142,7 +142,7 @@ let KEEP=[],HOLD={};const held=k=>Math.max(Math.min(HOLD[k]||0,Math.floor(cap()*
 const canSell=(k,q)=>S.goods[k]&&S.goods[k][q]>0&&!KEEP.some(r=>r[0]===k&&q>=(r[2]||0)&&atLeast(k,r[2]||0)-1<r[1]);
 function sellOne(){ // somebody comes in and picks one thing, dearest things a little less often
  const L=[];for(const k of GOOD){if(S.sale[k]===0)continue;const g=S.goods[k];if(g)for(let q=0;q<4;q++)if(canSell(k,q))L.push([k,q,1/Math.sqrt(ITEM[k][2])*(S.want&&S.want.k===k?4:1)])}
- if(!L.length)return 0;let x=RND()*L.reduce((a,l)=>a+l[2],0);for(const[k,q,w]of L){x-=w;if(x<=0){const p=Math.round(priceOf(k,q));out1(k,q);S.p+=p-wages(p);S.stat.sold++;S.stat.earn+=p;addXp('merchant',1+p/40);return[k,q,p]}}return 0}
+ if(!L.length)return 0;let x=RND()*L.reduce((a,l)=>a+l[2],0);for(const[k,q,w]of L){x-=w;if(x<=0){const p=Math.round(priceOf(k,q));out1(k,q);S.p+=p-wages(p);LEDGER.sold(k,1,p,'shop');LEDGER.wage(wages(p));S.stat.sold++;S.stat.earn+=p;addXp('merchant',1+p/40);return[k,q,p]}}return 0}
 const wages=p=>Math.round(p*.05*Object.keys(S.hire).length);
 function machQ(k){let q=count('drum')||G('maker',3,1)?2:1;if(count('arm'))q=Math.max(q,n0(S.best,k));if(q<3&&(count('rack')&&RND()<.17||S.help.some(h=>h.now&&h.now.do==='fix')&&RND()<.1))q++;return q}
 // ---------- helpers: small brass people with orders. The first order whose When is true is the one they do
@@ -163,19 +163,19 @@ function helpTick(dt,now,ev){const f=G('engineer',3,1)?1.33:1,lr=G('neighbor',3,
   h.pr=n0(h,'pr')+dt*v/({fetch:75,buy:60,sell:40,post:90})[o.do];if(h.pr<1)continue;h.pr=0;let ok=0;const n=Math.max(1,Math.round((3+hlv(h))*M[3]));
   if(o.do==='fetch'){const k=lowest(fetchList(o.where));ok=give(k,k==='silver'?Math.ceil(n/3):n)}
   if(o.do==='buy'){const k=lowest(HWHERE.stall[1]),p={steel:10,charcoal:4}[k];const q=Math.min(n,Math.floor(S.p/p));if(q>0&&n0(S.st,k)<cap()){S.p-=p*q;ok=give(k,q)}}
-  if(o.do==='sell'){for(let i=0;i<Math.ceil(n/3);i++){const k=GOOD.filter(k=>S.sale[k]!==0&&[0,1,2,3].some(q=>canSell(k,q))).pop();if(!k)break;const q=[0,1,2,3].find(i=>canSell(k,i)),p=Math.round(priceOf(k,q)*.85);out1(k,q);S.p+=p;S.stat.sold++;S.stat.earn+=p;ok=1}}
+  if(o.do==='sell'){for(let i=0;i<Math.ceil(n/3);i++){const k=GOOD.filter(k=>S.sale[k]!==0&&[0,1,2,3].some(q=>canSell(k,q))).pop();if(!k)break;const q=[0,1,2,3].find(i=>canSell(k,i)),p=Math.round(priceOf(k,q)*.85);out1(k,q);S.p+=p;S.stat.sold++;S.stat.earn+=p;LEDGER.sold(k,1,p,'help');ok=1}}
   if(o.do==='post'){for(let i=0;i<S.orders.length;i++)if(fillOrder(i,now)){ok=1;break}}
-  if(ok){h.trips=n0(h,'trips')+1;h.xp+=2*M[4]*lr;if(h.trips===25&&!h.habit&&!h.cured)h.ask=1}else h.xp+=.2}}
+  if(ok){LEDGER.trip(h.id);h.trips=n0(h,'trips')+1;h.xp+=2*M[4]*lr;if(h.trips===25&&!h.habit&&!h.cured)h.ask=1}else h.xp+=.2}}
 function tick(dt,now,ev){ // dt in seconds
- S.play+=0;clockNow=now;const on=powered(),pw=power();if(S.wind>0&&pw==='weights')S.wind=Math.max(0,S.wind-dt);if(pw==='steam'){S.fire=n0(S,'fire')+dt/45;while(S.fire>=1){S.fire--;S.st.charcoal=Math.max(0,n0(S.st,'charcoal')-1)}}
+ S.play+=0;clockNow=now;LEDGER.tick(dt);const on=powered(),pw=power();if(S.wind>0&&pw==='weights')S.wind=Math.max(0,S.wind-dt);if(pw==='steam'){S.fire=n0(S,'fire')+dt/45;while(S.fire>=1){S.fire--;if(n0(S.st,'charcoal')>0)LEDGER.flow('charcoal',0,1);S.st.charcoal=Math.max(0,n0(S.st,'charcoal')-1)}}
  const lim=cap();
- for(const m of S.put){const M=MACH[m.k];if(!M||!M.make||m.off)continue;const r=recOf(m),R=REC[r],o=outOf(r);
-  if(!m.busy){if(!on){m.why='wind';continue}if(isGood(o)?goodsN()>=shelfCap():o!=='link'&&n0(S.st,o)>=Math.min(lim,m.max||lim)){m.why='full';continue}
-   const miss=Object.keys(R.in).find(k=>n0(S.st,k)<R.in[k]);if(miss){m.why=miss;m.kept=0;continue}const kp=Object.keys(R.in).find(k=>n0(S.st,k)-R.in[k]<held(k));if(kp){m.why=kp;m.kept=1;continue}for(const k in R.in)S.st[k]-=R.in[k];m.busy=r;m.pr=0;m.why=''}
-  if(!on){m.why='wind';continue}m.pr+=dt*speed(m)/REC[m.busy].t;
-  if(m.pr>=1){const b=m.busy,oo=outOf(b);give(oo,REC[b].out,isGood(oo)?machQ(oo):1);if(isGood(oo)){finish(oo,1);S.stat.made++;S.once['made_'+oo]=1}m.n=n0(m,'n')+REC[b].out;addXp('engineer',isGood(oo)?1:.25);m.busy=0;m.pr=0}}
+ for(const m of S.put){const M=MACH[m.k];if(!M||!M.make)continue;const idle=why=>LEDGER.mach(m.u,dt,why);if(m.off){idle('off');continue}const r=recOf(m),R=REC[r],o=outOf(r);
+  if(!m.busy){if(!on){m.why='wind';idle('wind');continue}if(isGood(o)?goodsN()>=shelfCap():o!=='link'&&n0(S.st,o)>=Math.min(lim,m.max||lim)){m.why='full';idle('full');continue}
+   const miss=Object.keys(R.in).find(k=>n0(S.st,k)<R.in[k]);if(miss){m.why=miss;m.kept=0;idle(miss);continue}const kp=Object.keys(R.in).find(k=>n0(S.st,k)-R.in[k]<held(k));if(kp){m.why=kp;m.kept=1;idle('kept');continue}for(const k in R.in){S.st[k]-=R.in[k];LEDGER.flow(k,0,R.in[k])}m.busy=r;m.pr=0;m.why=''}
+  if(!on){m.why='wind';idle('wind');continue}idle('');m.pr+=dt*speed(m)/REC[m.busy].t;
+  if(m.pr>=1){const b=m.busy,oo=outOf(b);give(oo,REC[b].out,isGood(oo)?machQ(oo):1);if(isGood(oo)){finish(oo,1);LEDGER.made(oo,REC[b].out);S.stat.made++;S.once['made_'+oo]=1}m.n=n0(m,'n')+REC[b].out;LEDGER.mach(m.u,0,'',REC[b].out);addXp('engineer',isGood(oo)?1:.25);m.busy=0;m.pr=0}}
  helpTick(dt,now,ev);
- S.cust=n0(S,'cust')+dt*custRate();while(S.cust>=1){S.cust-=1;const s=sellOne();if(ev)ev(s||null)}
+ S.cust=n0(S,'cust')+dt*custRate();while(S.cust>=1){S.cust-=1;const s=sellOne();LEDGER.look(!!s);if(ev)ev(s||null)}
  if(!S.want||now>S.want.t){const K=GOOD.filter(k=>S.rec.includes(k)&&(!S.want||S.want.k!==k));S.want={k:K[Math.floor(RND()*K.length)]||'mouse',t:now+20*60e3};if(finAny()&&RND()<.5){const F=Object.keys(FIN).filter(finOk);S.want.f=F[Math.floor(RND()*F.length)]}}}
 function away(now){ // what happened while you were out: up to 8 hours
  const gone=Math.max(0,(now-S.t)/1000),most=S.over?168:partsN()>=5?72:partsN()>=2?24:8,lim=Math.min(gone,most*3600);if(gone<60){S.t=now;return null}
@@ -187,7 +187,7 @@ const WHO=['A school in Lower Marrow','The harbor master at Saltry','Mrs. Quill,
 function newOrder(now){const K=GOOD.filter(k=>S.rec.includes(k)&&k!=='grand'&&(S.once['made_'+k]||k==='mouse'||k==='closer'));const k=K[Math.floor(RND()*K.length)],v=ITEM[k][2],n=v<30?3+Math.floor(RND()*4):v<100?2+Math.floor(RND()*3):1+Math.floor(RND()*2),q=RND()<.3?2:0,big=S.over?6:S.rail==='yes'?3:S.rail==='deal'?2:1,N=n*big,pay=Math.round(v*N*(q?2.3:1.6)*fame()/5)*5,x=RND(),bonus=x<.3?['steel',4]:x<.5?['glass',2]:x<.65?['wool',3]:null;return{k,n:N,q,pay,bonus,who:WHO[Math.floor(RND()*WHO.length)],t:0}}
 function orders(now){while(S.orders.length<3)S.orders.push(newOrder(now));S.orders=S.orders.map(o=>o.t&&now>=o.t?newOrder(now):o);return S.orders}
 const orderPay=o=>Math.round(o.pay*(G('merchant',2,0)?1.5:1));
-function fillOrder(i,now){const o=S.orders[i];if(!o||o.t||atLeast(o.k,o.q)<o.n)return 0;take(o.k,o.n,o.q);const p=orderPay(o);S.p+=p;S.stat.earn+=p;S.stat.order++;if(o.bonus)give(...o.bonus);addXp('merchant',8);S.orders[i]={...o,t:now+(G('merchant',3,0)?4:8)*60e3};return p}
+function fillOrder(i,now){const o=S.orders[i];if(!o||o.t||atLeast(o.k,o.q)<o.n)return 0;take(o.k,o.n,o.q);const p=orderPay(o);S.p+=p;S.stat.earn+=p;S.stat.order++;LEDGER.sold(o.k,o.n,p,'post');if(o.bonus)give(...o.bonus);addXp('merchant',8);S.orders[i]={...o,t:now+(G('merchant',3,0)?4:8)*60e3};return p}
 
 // ---------- keeping a game
 const saneInt=(x,d=0)=>Number.isFinite(x)?x:d;
@@ -195,7 +195,7 @@ function loadGame(d,now){if(d&&d.other&&typeof d.other==='object'){d.others={[d.
  if(d&&d.others&&typeof d.others==='object'){const O=d.others,R={};delete d.others;const r=loadGame(d,now);for(const p in O)if(O[p]&&typeof O[p]==='object'&&p!=='__proto__'&&p!==(r.place||'town')){delete O[p].others;delete O[p].other;R[p]=loadGame(O[p],now)}r.others=R;return r}const f=newGame(now);if(!d||typeof d!=='object')return f;
  if(d.v===1){ // the first walk: keep the finds and where they stood
   const ok=(Array.isArray(d.got)?d.got:[]).filter(k=>DECOR[k]);f.got=ok;for(const k of ok){const a=d.put&&d.put[k];if(Array.isArray(a)&&a.every(Number.isInteger))f.put.push({u:f.u++,k,c:a[0],r:a[1]});else f.box.push({u:f.u++,k})}f.put=settle(f);return f}
- if(d.v!==2)return f;const o={...f};for(const k in f)if(k in d&&d[k]!=null&&(f[k]===null||typeof d[k]===typeof f[k]&&Array.isArray(d[k])===Array.isArray(f[k])))o[k]=d[k];for(const k in d)if(!(k in f)&&k!=='__proto__')o[k]=d[k];if(o.windback)o.part.bob=1;if(o.q&&o.q.start==='done'&&!o.rec.includes('timer'))o.rec.push('timer');if(o.part.bob&&!o.rec.includes('mantel'))o.rec.push('mantel');if(o.pump&&!o.rec.includes('dial'))o.rec.push('dial');if(!o.open)o.open={};if(o.pin&&typeof o.pin.id!=='string')o.pin=null;if(o.want&&!ITEM[o.want.k])o.want=null;
+ if(d.v!==2)return f;const o={...f};for(const k in f)if(k in d&&d[k]!=null&&(f[k]===null||typeof d[k]===typeof f[k]&&Array.isArray(d[k])===Array.isArray(f[k])))o[k]=d[k];for(const k in d)if(!(k in f)&&k!=='__proto__')o[k]=d[k];if(o.windback)o.part.bob=1;if(o.q&&o.q.start==='done'&&!o.rec.includes('timer'))o.rec.push('timer');if(o.part.bob&&!o.rec.includes('mantel'))o.rec.push('mantel');if(o.pump&&!o.rec.includes('dial'))o.rec.push('dial');if(!o.open)o.open={};if(o.pin&&typeof o.pin.id!=='string')o.pin=null;o.led=LEDGER.read(o.led);if(o.want&&!ITEM[o.want.k])o.want=null;
  for(const b of['bag','st'])for(const k in o[b])if(!ITEM[k]||!(o[b][k]>0))delete o[b][k];for(const k in o.goods)if(!ITEM[k]||!Array.isArray(o.goods[k]))delete o.goods[k];else o.goods[k]=[0,1,2,3].map(i=>Math.max(0,saneInt(o.goods[k][i])));
  o.p=Math.max(0,saneInt(o.p,15));o.wind=saneInt(o.wind);o.t=Math.min(saneInt(o.t,now),now);o.put=settle(o);return o}
 // how big the room is, in squares: across, down. The shop can be built bigger three times

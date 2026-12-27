@@ -34,7 +34,7 @@ EXTRA.bettany=()=>st('downwell')===1?[['Is there another way down?',()=>pg('"The
 
 // ---------- the trader's cart
 UI.cart=()=>UI.sheet(()=>{const f=(S.once.zbest?.75:1),B=[['silver',3,Math.round(160*f)],['oil',6,Math.round(80*f)],['wax',6,Math.round(60*f)],['clay',10,Math.round(70*f)],['steel',10,Math.round(110*f)],...(S.rec.includes('link')?[['link',100,Math.round(1500*f)]]:[])],K=GOOD.filter(k=>have(k)&&k!=='grand');return{t:"Zofia's cart",b:`<h3>She has</h3><div class="tiles s3">${B.map(([k,n,c])=>btn(`get:${k}:${c}:${n}`,ic(k,32)+`<small>${n} ${nice(k,n)}</small><em>${fmt(c)}p</em>`,'tile',S.p<c||k!=='link'&&n0(S.st,k)>=cap())).join('')}</div><h3>She gives a bit over for</h3>${K.length?`<div class="tiles s3">${K.map(k=>{const q=[0,1,2,3].find(i=>S.goods[k][i]);return btn(`zsell:${k}:${q}`,ic(k,32)+`<small>${QUAL[q]}</small><em>${fmt(Math.round(priceOf(k,q)*1.15))}p</em>`,'tile')}).join('')}</div>`:'<p>You have nothing finished to sell her.</p>'}`}},{});
-ACT.zsell=(k,q)=>{if(!S.goods[k][q])return;const p=Math.round(priceOf(k,+q)*1.15);out1(k,+q);S.p+=p;S.stat.sold++;S.stat.earn+=p;UI.redraw();UI.hud()};
+ACT.zsell=(k,q)=>{if(!S.goods[k][q])return;const p=Math.round(priceOf(k,+q)*1.15);out1(k,+q);S.p+=p;S.stat.sold++;S.stat.earn+=p;LEDGER.sold(k,1,p,'stall');UI.redraw();UI.hud()};
 
 // ---------- power
 UI.power=()=>UI.sheet(()=>{const w=power(),row=(k,n,d,ok)=>`<div><span><b>${n}</b><br>${d}</span>${btn('pow:'+k,w===k?'In use':'Use it',w===k?'on':'q',!ok)}</div>`,L=[];
