@@ -44,13 +44,13 @@ details{border-top:3px solid var(--ink)}details>*{margin-bottom:6px}summary{padd
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pick button{text-align:left;font-weight:600;font-size:16px;line-height:1.25}
 .ask{flex:1 0 100%}textarea{width:100%;font:500 16px/1.3 ui-monospace,Menlo,monospace;border:2px solid var(--ink);background:#fff8e6;color:var(--ink);padding:8px;border-radius:0;resize:none;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 #tray{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:4px solid var(--ink);padding:10px max(10px,var(--sl),calc(50vw - 300px)) max(14px,var(--sb))}
-#slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;min-height:70px;max-height:216px;overflow:hidden;align-content:start}#slots button{height:68px;min-height:0;padding:2px;border:2px solid var(--ink);background:var(--deep);display:grid;place-items:center;touch-action:none;cursor:grab}
+#slots:empty{display:none}#slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:hidden;align-content:start}#slots button{height:68px;min-height:0;padding:2px;border:2px solid var(--ink);background:var(--deep);display:grid;place-items:center;touch-action:none;cursor:grab}
 .foot{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px 2px 0}.foot button{flex:none}.foot p{font-size:16px;line-height:1.25}
 #load{position:fixed;inset:0;background:var(--och);display:grid;place-content:center;justify-items:center;gap:16px;transition:opacity .4s;z-index:20;text-align:center}#load.off{opacity:0;pointer-events:none}#load h1{font-size:clamp(44px,13vw,76px);line-height:.98}#load div{width:220px;height:20px;border:3px solid var(--ink);background:var(--paper)}#bar{display:block;height:100%;width:0;background:var(--red)}
 @media(prefers-reduced-motion:reduce){#place,#load,#toasts p{transition:none}}
 @media(max-width:360px){#top button{padding:3px 7px;font-size:16px;gap:4px}.tabs{gap:3px}.tabs button{padding:4px 3px;font-size:14px}}
 @media(max-height:480px){#sheet{max-height:96dvh}.play #body{grid-template-columns:auto minmax(0,1fr)}.play #gc{width:auto;height:58dvh}#place{top:12px}}
-#myname{font:600 18px/1.2 inherit;font-family:inherit;font-size:18px;width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid var(--ink);border-radius:3px;background:#fff8e6;color:var(--ink)}canvas.coat{width:55px;height:75px}
+#myname,#layn{font:600 18px/1.2 inherit;font-family:inherit;font-size:18px;width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid var(--ink);border-radius:3px;background:#fff8e6;color:var(--ink)}canvas.coat{width:55px;height:75px}
 
 .leaf{border-left:4px solid #1e1a24;padding:2px 0 2px 14px;margin:4px 0 14px}.leaf h3{margin:0}.leaf .by{font-size:15px;opacity:.75;margin:2px 0 10px}.leaf p{margin:0 0 9px;white-space:pre-line}
 .dial{display:flex;align-items:center;gap:10px}.dial span{flex:1;font-size:17px;font-weight:600}.dial b{min-width:22px;text-align:center;font-size:19px}.dial button{width:64px;min-height:46px;padding:0;text-align:center;font-size:24px;flex:none}
@@ -78,3 +78,5 @@ details{border-top:3px solid var(--ink)}details>*{margin-bottom:6px}summary{padd
 .helper{gap:10px}.helper>div{flex:1;min-width:0}.tale{display:grid;gap:8px;background:var(--och);border:2px solid var(--ink);padding:9px 10px}.tale .two button{flex:1}.pick.one{grid-template-columns:minmax(0,1fr)}.pickone{border:0;padding-top:0}.like{margin:0;padding-left:20px;display:grid;gap:3px}
 .clkm{vertical-align:-3px;margin-right:6px;flex:none}.clk{display:grid;gap:7px;padding-bottom:10px}.clk>div{display:flex;gap:10px;align-items:center;justify-content:space-between}.clk>div>span{flex:1}.clk button{flex:none}#goal .clkm{vertical-align:-4px}
 .sum{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:6px 0}.sum>*{flex:none}.sum>b{font-size:24px;align-self:center}
+#say{font-size:16px;line-height:1.25;padding:8px 2px 0;min-height:48px}#slots:empty+#say{padding-top:0}#top.away{visibility:hidden}#more{color:var(--ink)}#atools{flex:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}#tray .foot button{min-height:44px;padding:6px 11px;font-size:16px}#more small{display:block;font-size:13px}
+.lays>div{align-items:center}.lays .two{margin-top:5px}.plan{flex:none}
