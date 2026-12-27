@@ -1,0 +1,22 @@
+// What a helper brings: whatever is lowest, as before, or the one thing you name. The sheet, its tile and Stats say what that is.
+const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
+const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
+(async()=>{let g=await H({noimg:1,save:load('f1.json'),w:375,h:667});let{X}=g,ev=X.evalIn;X.UI.shut();const body=()=>g.text().replace(/\s+/g,' ').trim(),has=q=>g.d.querySelector(`#sheet [data-a="${q}"]`),tap=q=>{if(!has(q))throw Error('no '+q+' in '+body());g.click(has(q))};
+ const set=(o,s='')=>ev(`{S.help=[{id:7,n:'Button',m:'brass',xp:0,o:[${o}]}];S.put=S.put.filter(p=>!MACH[p.k]||!MACH[p.k].make);S.goal={};S.pin=null;S.mend=null;S.fin={};S.stat.sold=10;S.open={moor:1};S.goods={};S.p=5000;for(const k in S.st)S.st[k]=0;${s};keepBack()}`),run=n=>ev(`for(let i=0;i<${n};i++)tick(1,Date.now(),null)`),st=k=>ev(`n0(S.st,'${k}')`);
+ // an order from an older game does what it did
+ set("{when:'always',do:'fetch',where:'moor'}","S.st.wool=3;S.st.silver=1");as(ev("nextUp(S.help[0].o[0])")==='silver','the lowest, as before');run(2000);as(st('silver')>1&&st('wool')>3,`some of each: ${st('silver')} silver, ${st('wool')} wool`);
+ set("{when:'always',do:'buy',where:'stall'}");run(1200);const p=ev('S.p');as(st('steel')>0&&st('charcoal')>0&&!st('resin')&&p===5000-st('steel')*10-st('charcoal')*4,`steel and charcoal, paid for: ${5000-p}`);
+ // told what to bring
+ set("{when:'always',do:'fetch',where:'moor',what:'silver'}","S.st.silver=9");run(3000);as(st('silver')>15&&!st('wool'),'silver and nothing else: '+st('silver'));run(9000);as(st('silver')===ev('cap()')&&ev('S.help[0].now')===null,'and it rests once there is no room');
+ set("{when:'low',do:'fetch',where:'moor',what:'silver'}","S.st.silver=25");run(900);as(st('silver')===25&&!st('wool'),'"We run low" looks at the silver, not the wool');ev('S.st.silver=3');run(900);as(st('silver')>3,'and goes when it is low');
+ set("{when:'always',do:'buy',where:'stall',what:'resin'}");run(900);as(st('resin')>0&&!st('steel')&&ev('S.p')===5000-st('resin')*7,'resin from the stall at 7 each');
+ set("{when:'always',do:'buy',where:'stall',what:'moon'}");run(300);as(st('steel')+st('charcoal')>0,'a thing that is not sold there is no order at all');
+ set("{when:'always',do:'fetch',where:'orchard',what:'oil'},{when:'always',do:'fetch',where:'scrap'}");run(300);as(st('scrap')>0&&!st('oil'),'a shut gate is still shut');
+ // the sheet
+ set("{when:'always',do:'fetch',where:'moor'}","S.st.wool=4");ev('UI.sel.newh=0;UI.sel.help=7;UI.sel.slot=0');X.UI.helpers();run(1);X.UI.redraw();console.log('  ',body());as(/silver or wool, whichever you have less of\. Next: silver/.test(body()),'it says what it picks from');as(/Button ?fetching silver/.test(body()),'and what it is bringing');
+ tap('hset:what:wool');run(1);X.UI.redraw();as(ev("S.help[0].o[0].what")==='wool'&&/Brings back wool and nothing else/.test(body())&&/fetching wool/.test(body()),'one tap for wool');tap('hset:do:buy');as(!ev("'what' in S.help[0].o[0]"),'another job forgets it');console.log('  ',body());as(/steel or charcoal/.test(body())&&/10p/.test(body())&&/It pays from your pennies/.test(body()),'what it buys, and the price of each');
+ tap('hset:what:steel');tap('hset:what:any');as(!ev("'what' in S.help[0].o[0]"),'and back to whatever is short');tap('hset:do:sell');as(!has('hset:what:any'),'no such row for selling');X.UI.shut();
+ set("{when:'always',do:'fetch',where:'moor',what:'silver'}","S.led=null");run(400);ev("UI.sel.money='stats';UI.sel.stat='mach'");X.UI.money();as(/Fetching silver: Stillmoor, 1 a trip/.test(body()),'Stats says so too');X.UI.shut();
+ // every village has its own list, with no thing twice, and every old order still means something
+ for(const f of fs.readdirSync(__dirname+'/saves')){g=await H({noimg:1,save:load(f)});const e=g.X.evalIn;const r=e(`(()=>{const L=stallSells().map(b=>b[0]),bad=[];if(new Set(L).size!==L.length)bad.push('twice '+L);for(const d in HDO)for(const w of HDO[d][1])for(const what of[undefined,...RAW]){const o={when:'low',do:d,where:w,what};try{whenOk(o);if(bringList(o).length){const k=nextUp(o);if(!ITEM[k])bad.push(d+w+k);if(/undefined/.test(bringSays(o)))bad.push(bringSays(o))}helpNow({now:o})}catch(x){bad.push(d+w+what+x)}}return[bad,L]})()`);as(!r[0].length,f+' '+r[0].slice(0,3)+' '+r[1])}
+ process.exit()})()

@@ -160,14 +160,20 @@ const hslots=h=>Math.min(4,1+(h.mem||0)+(h.m==='silver'?1:0));
 const canGo=w=>w==='moor'?S.open.moor:w==='orchard'?S.open.orchard:w==='hall'?S.hall:true;
 const fetchList=w=>HWHERE[w][1].filter(k=>k!=='clay'||S.pump);
 const lowest=L=>L.slice().sort((a,b)=>n0(S.st,a)-n0(S.st,b))[0];
+// what the stall sells, and for how much each. Not the later villages' two sides: a helper goes to both
+const stallSells=()=>[['steel',10],['charcoal',4],['resin',7],['wool',9],['wood',5],['scrap',5],...(S.stat.sold>=40||S.place&&vil().sells?[['sand',5]]:[]),...(S.place&&vil().sells||[])];
+// what a helper with this order could bring, what it was told to bring, and what it will bring next: that, or whatever there is least of
+const bringList=o=>o.do==='fetch'&&HWHERE[o.where]&&HWHERE[o.where][1]?fetchList(o.where):o.do==='buy'?stallSells().map(b=>b[0]):[];
+const toldTo=o=>o.what&&bringList(o).includes(o.what)?o.what:null,anyOf=o=>o.do==='buy'?HWHERE.stall[1]:bringList(o);
+const nextUp=o=>toldTo(o)||lowest(anyOf(o)),perTrip=(h,k)=>{const n=Math.max(1,Math.round((3+hlv(h))*(METAL[h.m]||METAL.brass)[3]));return k==='silver'?Math.ceil(n/3):n};
 let youOut=true;
-function whenOk(o){if(o.when==='always')return true;if(o.when==='full')return goodsN()>=shelfCap()*.7;if(o.when==='out')return youOut;const L=HWHERE[o.where][1];return L?Math.min(...fetchList(o.where).map(k=>n0(S.st,k)))<20:o.do==='sell'?S.p<200:true}
+function whenOk(o){const w=toldTo(o);if(w&&n0(S.st,w)>=cap())return false;if(o.when==='low'&&w)return n0(S.st,w)<20;if(o.when==='always')return true;if(o.when==='full')return goodsN()>=shelfCap()*.7;if(o.when==='out')return youOut;const L=HWHERE[o.where][1];return L?Math.min(...fetchList(o.where).map(k=>n0(S.st,k)))<20:o.do==='sell'?S.p<200:true}
 const helpCost=()=>{const n=S.help.length;return{c:Math.round(900*Math.pow(2.6,n)/50)*50,m:{casting:1+n,gear:12+8*n,spring:6+4*n}}};
 function helpTick(dt,now,ev){const f=G('engineer',3,1)?1.33:1,lr=G('neighbor',3,1)?2:1;for(const h of S.help){const M=METAL[h.m]||METAL.brass,o=(h.o||[]).find(o=>o&&o.do&&HDO[o.do]&&canGo(o.where)&&whenOk(o));h.now=o||null;const v=M[2]*(1+.2*hlv(h))*f*(h.habit===1?.92:1);
   if(!o){h.xp+=dt/400*M[4]*lr;continue}if(o.do==='carry'||o.do==='stoke'||o.do==='fix'){h.xp+=dt/150*M[4]*lr;continue}
   h.pr=n0(h,'pr')+dt*v/({fetch:75,buy:60,sell:40,post:90})[o.do];if(h.pr<1)continue;h.pr=0;let ok=0;const n=Math.max(1,Math.round((3+hlv(h))*M[3]));
-  if(o.do==='fetch'){const k=lowest(fetchList(o.where));ok=give(k,k==='silver'?Math.ceil(n/3):n)}
-  if(o.do==='buy'){const k=lowest(HWHERE.stall[1]),p={steel:10,charcoal:4}[k];const q=Math.min(n,Math.floor(S.p/p));if(q>0&&n0(S.st,k)<cap()){S.p-=p*q;ok=give(k,q)}}
+  if(o.do==='fetch'){const k=nextUp(o);ok=give(k,perTrip(h,k))}
+  if(o.do==='buy'){const k=nextUp(o),p=(stallSells().find(b=>b[0]===k)||[k,10])[1];const q=Math.min(n,Math.floor(S.p/p));if(q>0&&n0(S.st,k)<cap()){S.p-=p*q;ok=give(k,q)}}
   if(o.do==='sell'){for(let i=0;i<Math.ceil(n/3);i++){const k=GOOD.filter(k=>S.sale[k]!==0&&[0,1,2,3].some(q=>canSell(k,q))).pop();if(!k)break;const q=[0,1,2,3].find(i=>canSell(k,i)),p=Math.round(priceOf(k,q)*.85);out1(k,q);S.p+=p;S.stat.sold++;S.stat.earn+=p;LEDGER.sold(k,1,p,'help');ok=1}}
   if(o.do==='post'){for(let i=0;i<S.orders.length;i++)if(S.orders[i]&&!S.orders[i].t&&spare_(S.orders[i].k,S.orders[i].q||0,S.orders[i].n)&&fillOrder(i,now)){ok=1;break}}
   if(ok){LEDGER.trip(h.id);h.trips=n0(h,'trips')+1;h.xp+=2*M[4]*lr;if(h.trips===25&&!h.habit&&!h.cured)h.ask=1}else h.xp+=.2}}

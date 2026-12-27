@@ -20,6 +20,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `waits.js` | a job that has to wait says for what, in the notes and the goal line, and says when it can go on |
 | `aside.js` | what a pin and the jobs ask for is left alone by machines, helpers and customers, with a share for each job, and the shop keeps running |
 | `bring.js` | once you have what a job asks for, the notes and the goal line say who to take it to, and change back if it is gone |
+| `helpers.js` | a helper brings what is lowest, or the one thing you name, and the sheet and Stats say what |
 | `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size, with the pin open and without |
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
 | `followgoal.js [seed]` | follows the goal line from the first piece on |
