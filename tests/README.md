@@ -23,6 +23,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `bring.js` | once you have what a job asks for, the notes and the goal line say who to take it to, and change back if it is gone |
 | `helpers.js` | a helper brings what is lowest, or the one thing you name, and the sheet and Stats say what |
 | `levels.js` | an improved machine looks different at every number, by shape and not only color, everywhere it shows, and keeps to its place |
+| `map.js` | the map: everything found and nothing that is not, names clear of each other on five phones, tapping, and the arrow it sends you after |
 | `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size, with the pin open and without |
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
 | `followgoal.js [seed]` | follows the goal line from the first piece on |
