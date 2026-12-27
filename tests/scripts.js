@@ -1,0 +1,5 @@
+// The page loads its scripts one after another into one shared space, where a name may only be declared once. The other tests join them up, which hides that.
+const vm=require('vm'),fs=require('fs'),{JSDOM}=require('jsdom'),D=__dirname+'/../',html=fs.readFileSync(D+'index.html','utf8');
+const w=new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g,''),{runScripts:'outside-only',url:'https://x.test/',pretendToBeVisual:true});const pen=new Proxy({},{get:(t,k)=>k==='canvas'?{width:1,height:1}:()=>({addColorStop(){},width:1,data:[]}),set:()=>true});w.window.HTMLCanvasElement.prototype.getContext=()=>pen;w.window.matchMedia=()=>({matches:false,addEventListener(){}});
+const L=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);let bad=0;for(const f of L)try{vm.runInContext(fs.readFileSync(D+f,'utf8'),w.getInternalVMContext(),{filename:f})}catch(e){bad++;console.log('FAIL',f,e.name+': '+e.message)}
+const on=vm.runInContext("typeof GAME==='object'&&typeof UI==='object'",w.getInternalVMContext());if(!on){bad++;console.log('FAIL the game is not there')}console.log(bad?'':'ok '+L.length+' scripts load one after another');process.exit(bad?1:0);
