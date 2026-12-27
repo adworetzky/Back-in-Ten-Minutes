@@ -1,6 +1,9 @@
 // Which jobs lead to the great clock: marked and listed first, nothing said before the first piece, and a next step when there is none.
 const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
 const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
+// a tip said once while out gathering
+as(/S\.windback\?'Once two pieces of the great clock/.test(require('fs').readFileSync(__dirname+'/../game.js','utf8')),'the tip about helpers keeps quiet too');
+const nameD=(e,k)=>e(`MACH['${k}'].d`);
 (async()=>{let g=await H({noimg:1,save:load('full.json'),w:375,h:667}),{X}=g,ev=X.evalIn;const body=()=>g.text().replace(/\s+/g,' ').trim(),notes=()=>{X.UI.shut();X.UI.tab='notes';X.UI.book('notes');return body()};
  const set=(s='')=>ev(`{UI.shut();S.place='';S.over=0;S.q={start:'done',loaf:'done'};S.goal={};S.part={bob:1};S.windback=1;S.open={};S.lead=null;S.pin=null;S.track=null;S.met={osk:1,una:1,bettany:1,ivo:1,gudrun:1,salome:1};S.stat.made=20;S.stat.sold=20;S.friend={};S.notes=[];${s}}`);
  as(ev("[...MAINQ].sort().join()")==='bells,chain,door,gov,last,letters,loaf,moon,moorroad,osk,peal,plate,return,sale,seven,shadow,song,una,wheel','the jobs that lead there: '+ev("[...MAINQ].join()"));
@@ -17,5 +20,6 @@ const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
  // the map
  set();X.UI.shut();X.UI.map();let M=X.UI.mapDbg().M,who=M.P.flatMap(p=>p.who.map(w=>w.w+(w.main?'*':'')));as(who.includes('ivo*')&&who.includes('fenna')&&!who.includes('fenna*'),'on the map, a clock for some and a dot for others: '+who);as(M.P.some(p=>p.marks.includes('main'))&&M.P.some(p=>p.marks.includes('who')),'both marks are drawn');as(/For the great clock|has something to ask you/.test(body()),'and said');X.UI.shut();
  // every place in the story, and the later villages
+ {const g=await H({noimg:1}),e=g.X.evalIn,U=g.X.UI;U.shut();e("S.q.start='done';S.once.called=1;S.stat.sold=30;S.stat.made=30;S.p=1e6");const T=[];const see=()=>{T.push(g.text());U.shut()};const all=JSON.parse(e("JSON.stringify({rec:Object.keys(REC),mach:Object.keys(MACH),looks:Object.keys(LOOKS).flatMap(t=>Object.keys(LOOKS[t].L).map(k=>lookWhy(t,k))),sty:Object.values(STYLES).map(s=>s[1])})"));for(const k of all.rec){T.push(e(`lessonText('${k}')`))}T.push(...all.looks,...all.sty,...all.mach.map(k=>nameD(e,k)));U.build();see();U.looks();see();U.style();see();U.helpers();see();U.make('stove');see();U.make('bench');see();for(const k of all.rec.filter(k=>!e(`known('${k}')`))){U.lesson(k);see()}const bad=T.filter(t=>/great clock|(piece|part)s? (is|are)? ?back|(two|three|four|five|six|seven|eight) (pieces|parts)/i.test(t));as(!bad.length,`${T.length} pages in a new game, and the clock kept quiet on all of them ${bad.join(' / ').slice(0,300)}`)}
  for(const f of fs.readdirSync(__dirname+'/saves')){g=await H({noimg:1,save:load(f)});g.X.UI.shut();g.X.UI.tab='notes';g.X.UI.book('notes');const b=g.text(),pl=g.X.S.place;g.X.UI.shut();g.X.UI.map();g.run(.5);const m=g.d.querySelectorAll('.clkm').length;as(!g.errs.length&&!/undefined|\[object/.test(b)&&!(pl&&/great clock: /.test(b)),`${f} ${pl||'dwell'}: ${b.slice(0,90)} ${g.errs.slice(0,1)}`)}
  process.exit()})().catch(e=>{console.log('FAIL',e);process.exit(1)})
