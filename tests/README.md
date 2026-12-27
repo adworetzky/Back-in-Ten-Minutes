@@ -28,6 +28,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `join.js` | two of a kind put together do just what they did apart, here and while you are away, and come apart as they were |
 | `wall.js` | what hangs on the back wall, by button and by hand, clear of the windows, and still doing its work |
 | `arrange.js` | undo, kept layouts, tidying up and tapping things into place, with nothing ever lost |
+| `room.js` | every wallpaper, floor, curtain and lamp, with the machines, the windows and the door easy to see on all of them |
 | `map.js` | the map: everything found and nothing that is not, names clear of each other on five phones, tapping, and the arrow it sends you after |
 | `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size, with the pin open and without |
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |

@@ -119,12 +119,13 @@ GAME.gust=()=>{gustT=6};
 // what the buttons cover, in pixels: money, notes and goal line at the top, the button row at the bottom, and the phone's own notch and bar
 const rim={t:112,b:86,n:0};
 function rims(){const f=(id,k,d)=>{const v=parseFloat(getComputedStyle($(id))[k]);return v>=0?v:d};rim.n=f('top','top',10)-10;rim.t=rim.n+(pinOut()&&!(innerHeight<=480)?162:112);rim.b=f('bottom','bottom',20)+66}
-const baseZ=()=>scene.out?Math.max(1.12,Math.min(1.95,Math.min(vw/318,vh/470))):arranging?Math.min(vw/scene.w,(vh-$('tray').offsetHeight-rim.n-8)/(scene.h-40),2.7)*az:Math.min(vw/RW,vh/(Math.min(scene.h,470)+16),2.7),allZ=()=>Math.min(1,Math.min(vw/scene.w,(vh-rim.t-rim.b)/scene.h)/baseZ());
+const trayH=()=>UI.open&&UI.open.cls==='peek'?$('sheet').offsetHeight:$('tray').offsetHeight;
+const baseZ=()=>scene.out?Math.max(1.12,Math.min(1.95,Math.min(vw/318,vh/470))):arranging?Math.min(vw/scene.w,(vh-trayH()-rim.n-8)/(scene.h-40),2.7)*az:Math.min(vw/RW,vh/(Math.min(scene.h,470)+16),2.7),allZ=()=>Math.min(1,Math.min(vw/scene.w,(vh-rim.t-rim.b)/scene.h)/baseZ());
 const minZ=()=>(scene===town?Math.max(vw/scene.w,vh/scene.h,.2):Math.max(vw/scene.w,vh/scene.h*.72,.2))/baseZ();
 function fit(){vw=innerWidth;vh=innerHeight;rims();dpr=Math.min(devicePixelRatio||1,2.5);const w=Math.round(vw*dpr),h=Math.round(vh*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}if(scene)Z=baseZ()*(scene.out?Math.max(S.z,minZ()):zr)}
 function zoom(f,px,py){if(scene.out){S.z=clamp(S.z*f,minZ(),2.2)}else if(arranging)az=clamp(az*f,1,2.6);else zr=clamp(zr*f,allZ(),2.4);fit();if(f<1||1)cam=want()}
 // the far edges can be pulled clear of the buttons, inside and out
-function want(){const hw=vw/2/Z,hh=vh/2/Z,w=scene.w,h=scene.h;if(!scene.out&&arranging){const T=$('tray').offsetHeight,n=rim.n+8,X=Math.max(0,(w-vw/Z)/2),Y=Math.max(0,(h-40-(vh-T-n)/Z)/2);ap.x=clamp(ap.x,-X,X);ap.y=clamp(ap.y,-Y,Y);return{x:w/2+ap.x,y:(h+12)/2+(T-n)/2/Z+ap.y}}
+function want(){const hw=vw/2/Z,hh=vh/2/Z,w=scene.w,h=scene.h;if(!scene.out&&arranging){const T=trayH(),n=rim.n+8,X=Math.max(0,(w-vw/Z)/2),Y=Math.max(0,(h-40-(vh-T-n)/Z)/2);ap.x=clamp(ap.x,-X,X);ap.y=clamp(ap.y,-Y,Y);return{x:w/2+ap.x,y:(h+12)/2+(T-n)/2/Z+ap.y}}
  const lo=hh-rim.t/Z+(scene.out?-24:scene.hall?24:0),hi=h+rim.b/Z-hh;return{x:hw*2>=w-1?w/2:clamp(pl.x+(scene.out?look.x:0),hw,w-hw),y:lo>=hi?(lo+hi)/2:clamp(pl.y+(scene.out?look.y-18:scene.hall?-hh*.3:-20),lo,hi)}}
 const snap=()=>{look={x:0,y:0};cam=want()},toWorld=(x,y)=>({x:(x-vw/2)/Z+cam.x,y:(y-vh/2)/Z+cam.y}),toScreen=(x,y)=>[(x-cam.x)*Z+vw/2,(y-cam.y)*Z+vh/2];
 addEventListener('resize',()=>{fit();snap()});
@@ -178,7 +179,7 @@ function tray(){const B=S.box,n=B.length,many=n>PAGE,per=many?PAGE-1:PAGE,P_=man
  for(const b of $('slots').querySelectorAll('[data-u]')){const o=B.find(q=>q.u==b.dataset.u);b.onpointerdown=e=>{e.preventDefault();try{b.releasePointerCapture(e.pointerId)}catch{}ARR.sel=0;drag={o,k:o.k,ox:widthOf(o.k)*TL/2,oy:-10,sx:e.clientX,sy:e.clientY,x0:e.clientX,y0:e.clientY,tray:1,id:e.pointerId}};b.onclick=e=>{if(!e.detail)setDown(o.u)}}
  if(many)$('more').onclick=()=>{ARR.page++;tray()};said='';tools();fit()}
 // what can be done now: with the thing you picked, or with the room
-function tools(){const o=mine().find(o=>o.u===ARR.sel),z=Zn(),M=o&&MACH[o.k]&&MACH[o.k].make;if(!o)ARR.sel=0;const L=o?[...(o.k==='bench'||o.k==='stove'?[]:[['away','Put it away']]),...(WALL[o.k]?[['up',hung(o)?'Take it down':'Hang it up']]:[])]:[...(ARR.can(z)?[['undo','Undo']]:[]),['lays','Layouts'],...(ARR.pairs(mine()).length||mine().filter(o=>MACH[o.k]&&MACH[o.k].make).length>1?[['links',ARR.show?'Hide links':'Links']]:[])];
+function tools(){const o=mine().find(o=>o.u===ARR.sel),z=Zn(),M=o&&MACH[o.k]&&MACH[o.k].make;if(!o)ARR.sel=0;const L=o?[...(o.k==='bench'||o.k==='stove'?[]:[['away','Put it away']]),...(WALL[o.k]?[['up',hung(o)?'Take it down':'Hang it up']]:[])]:[...(ARR.can(z)?[['undo','Undo']]:[]),['lays','Room'],...(ARR.pairs(mine()).length||mine().filter(o=>MACH[o.k]&&MACH[o.k].make).length>1?[['links',ARR.show?'Hide links':'Links']]:[])];
  $('atools').innerHTML=L.map(([k,t])=>`<button class="q" data-t="${k}">${t}</button>`).join('');for(const b of $('atools').children)b.onclick=()=>TOOL[b.dataset.t]();
  const h=ARR.show&&!o?new Set(ARR.pairs(mine()).flat()).size:0;if(!said)$('say').textContent=o?`${nameOf(o.k)}: tap where it should go.${M&&ARR.kin(o,mine()).length?' The rings mark what it works with.':''}`:ARR.show?(h?`A line joins machines that help each other. Both run a quarter faster.`:'No machine helps another yet. Put one right beside a machine it feeds.'):S.box.length?'Tap a thing to put it in the room, or drag it to a spot.':'Drag things, or tap one and then a spot. Two fingers bring it closer.'}
 const TOOL={undo(){ARR.undo(Zn());build(scene.name);tray();GAME.save()},lays(){UI.layouts()},links(){ARR.show=!ARR.show;said='';tools()},
@@ -240,7 +241,7 @@ const breeze=()=>S.windback?(calm?.25:1)*(1+gustT*.6):0;
 function fold(y){const W=cv.width,top=y>0&&y<cv.height/2,H=top?y:Math.min(cv.height-y,y);if(H<1||y<1)return;cx.save();cx.setTransform(1,0,0,-1,0,2*y);cx.drawImage(cv,0,top?y:y-H,W,H,0,top?y:y-H,W,H);cx.restore()}
 function draw(){ox=Math.round(cam.x*Z*dpr-cv.width/2);oy=Math.round(cam.y*Z*dpr-cv.height/2);cx.imageSmoothingQuality='high';cx.fillStyle=scene.bg||'#262125';cx.fillRect(0,0,cv.width,cv.height);const far=Z<.72;
  if(scene.out){if(IMG[scene.far])cx.drawImage(IMG[scene.far],P(0)-ox,P(0)-oy,P(scene.w),P(scene.h));if(Z*dpr>1.05)for(let r=Math.max(0,Math.floor((oy/dpr/Z)/400));r<Math.ceil(scene.h/400)&&r*400*Z*dpr<oy+cv.height;r++)for(let q=Math.max(0,Math.floor((ox/dpr/Z)/400));q<Math.ceil(scene.w/400)&&q*400*Z*dpr<ox+cv.width;q++){const im=tile(r,q);if(im)cx.drawImage(im,P(q*400)-ox,P(r*400)-oy,im.width/3*Z*dpr,im.height/3*Z*dpr)}if(GROUND[scene.name])GROUND[scene.name](cx,P,ox,oy);if(scene.h*Z>=vh){fold(-oy);fold(Math.round(P(scene.h))-oy)}}
- else if(IMG[scene.pic])cx.drawImage(IMG[scene.pic],P(0)-ox,P(0)-oy,P(scene.w),P(scene.h));
+ else if(IMG[scene.pic])cx.drawImage(scene.hall&&roomArt(scene,Zn())||IMG[scene.pic],P(0)-ox,P(0)-oy,P(scene.w),P(scene.h));
  const L=[...scene.spr],b=breeze();
  L.push({k:walker('you',pl),x:pl.x,y:pl.y+2,me:1},{k:walker('tup',tu),x:tu.x,y:tu.y+3});for(const f of scene.out?here():guests)L.push({k:walker(f.k,f),x:f.x,y:f.y+2});for(const h of crewNow(scene)){const k=walker('h'+h.m[0].replace('s',h.m==='silver'?'v':'s'),h.at);L.push({k,x:h.at.x,y:h.at.y+2,art:helperArt(h.h,h.at.d,k.split('_')[1].slice(1))})}
  for(const s of L)if(s.flat)spr(s.k,s.x,s.y);
