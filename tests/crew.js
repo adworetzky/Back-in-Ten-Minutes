@@ -28,7 +28,7 @@ const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
  // things to wear
  set(one(W)+",{id:8,n:'Cog',m:'steel',xp:0,o:[]}","for(const k of[...RAW,...PART])if(k!=='link')S.st[k]=30");ev("UI.sel.help=7;UI.sel.hp='parts';UI.sel.fit='basket'");X.UI.helpers();const n0=ev("perTrip(S.help[0],'wood')");tap('hmake:basket:0');as(X.S.help[0].fit.back==='basket'&&st('wood')===18&&ev("perTrip(S.help[0],'wood')")===n0+2,'a basket, made and worn');tap('hfit:satchel');tap('hmake:satchel:0');as(X.S.help[0].fit.back==='satchel'&&X.S.fits.basket===1,'the old one is kept');
  tap('hfit:basket');tap('hsel:8');tap('hwear:basket');as(X.S.help[1].fit.back==='basket'&&!X.S.fits.basket,'and goes on another');tap('hbare:basket');as(!X.S.help[1].fit.back&&X.S.fits.basket===1,'and comes off');
- tap('hfit:heels');const w0=st('spring');X.UI.sel.fit='heels';tap('hmake:heels:1');as(st('spring')===w0&&g.d.getElementById('gc'),'by hand is the test of skill, and costs nothing till it is done');tap('quit_');as(/On its back/.test(body())&&st('spring')===w0,'leaving it costs nothing');
+ tap('hfit:heels');const w0=st('spring');X.UI.sel.fit='heels';tap('hmake:heels:1');as(st('spring')===w0&&g.d.getElementById('gc'),'by hand is the test of skill, and costs nothing till it is done');tap('quit_');as(/Big basket/.test(body())&&st('spring')===w0,'leaving it costs nothing');
  {const F=ev("FIT.heels");let done=0;ev("UI.hand_=UI.hand");X.UI.hand=(k,o)=>{done=1;o.done(.9)};tap('hmake:heels:1');X.UI.hand=X.UI.hand_;as(done&&X.S.help[1].fit.feet==='heelsf','made well, it is a fine one')}
  ev("UI.shut();S.pin={id:'f:cap',n:1,was:fitN('cap'),keep:1}");as(ev("pinned().t")==='Thinking cap','a part can be pinned');ev("S.fits.cap=1");as(!ev('pinned()'),'until it is made');
  // time away
