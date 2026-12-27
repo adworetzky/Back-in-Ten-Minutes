@@ -131,7 +131,7 @@ const power=()=>S.power==='river'&&S.river?'river':S.power==='steam'&&count('boi
 const powered=()=>power()!=='weights'||S.wind>0;
 let clockNow=0;const gustiness=()=>1+.28*Math.sin(clockNow/54e4)+.12*Math.sin(clockNow/17e4);
 const pow=()=>({river:S.ending==='keep'?2:1.35,steam:1.8,wind:gustiness(),weights:1})[power()];
-const roomHelp=m=>{let f=1;for(const h of S.help){const j=h.now;if(j&&j.where===zOf(m)){if(j.do==='carry')f+=.08*(1+.25*hlv(h));if(j.do==='stoke'&&['pot','kiln','muffle','pit'].includes(m.k))f+=.25+.05*hlv(h)}}return f};
+const roomHelp=m=>{let f=1;for(const h of S.help){if(knows(h,'tinker')&&zOf(m)==='shop')f+=.05;for(const[j,p]of inside.get(h)||[])if(j.where===zOf(m)){if(j.do==='carry')f+=.08*(1+.25*hlv(h))*p;if(j.do==='stoke'&&['pot','kiln','muffle','pit'].includes(m.k))f+=(.25+.05*hlv(h))*p}}return f};
 const windFull=()=>14400*Math.max(1,count('drive'))*(G('engineer',1,1)?2:1);
 const upCost=m=>{const M=MACH[m.k],l=m.l||1,f=G('engineer',2,1)?.67:1;return{c:Math.round(M.c*1.5*Math.pow(3,l)*f/5)*5,m:{gear:Math.min(120,4*l*l),brass:Math.min(60,3*l)}}};
 const buyCost=k=>{const n=count(k)+boxN(k),f=G('engineer',2,1)?.67:1;return Math.round(MACH[k].c*Math.pow(k==='shelf'||k==='crate'?1.5:2.1,k==='crate'?Math.max(0,n-1):n)*f/5)*5};
@@ -149,34 +149,46 @@ function sellOne(){ // somebody comes in and picks one thing, dearest things a l
  const L=[];for(const k of GOOD){if(S.sale[k]===0)continue;const g=S.goods[k];if(g)for(let q=0;q<4;q++)if(canSell(k,q))L.push([k,q,1/Math.sqrt(ITEM[k][2])*(S.want&&S.want.k===k?4:1)])}
  if(!L.length)return 0;let x=RND()*L.reduce((a,l)=>a+l[2],0);for(const[k,q,w]of L){x-=w;if(x<=0){const p=Math.round(priceOf(k,q));out1(k,q);S.p+=p-wages(p);LEDGER.sold(k,1,p,'shop');LEDGER.wage(wages(p));S.stat.sold++;S.stat.earn+=p;addXp('merchant',1+p/40);return[k,q,p]}}return 0}
 const wages=p=>Math.round(p*.05*Object.keys(S.hire).length);
-function machQ(k){let q=count('drum')||G('maker',3,1)?2:1;if(count('arm'))q=Math.max(q,n0(S.best,k));if(q<3&&(count('rack')&&RND()<.17||S.help.some(h=>h.now&&h.now.do==='fix')&&RND()<.1))q++;return q}
+// how often a helper on testing finds something to put right: one in ten, and the best of them counts
+const testers=()=>{let b=0;for(const h of S.help)for(const[j,p]of inside.get(h)||[])if(j.do==='fix')b=Math.max(b,.1*[1,2,3][wears(h,'lens')]*Math.min(2,p));return Math.min(.5,b)};
+function machQ(k){let q=count('drum')||G('maker',3,1)?2:1;if(count('arm'))q=Math.max(q,n0(S.best,k));if(q<3&&(count('rack')&&RND()<.17||testers()&&RND()<testers()))q++;return q}
 // ---------- helpers: small brass people with orders. The first order whose When is true is the one they do
 const METAL={brass:['Brass','Steady. Good at everything.',1,1,1],copper:['Copper','Quick, and carries less.',1.45,.75,1],steel:['Steel','Strong, and slow about it.',.8,2,1],silver:['Silver','Clever. Learns three times as fast, and can hold one more order.',1,1,3]};
 const HWHEN={always:'Any time',low:'We run low',full:'The shelves fill up',out:'You are out'};
-const HDO={fetch:['Fetch',['wood','cut','scrap','river','moor','orchard']],buy:['Buy',['stall']],sell:['Sell',['yard']],post:['Fill orders',['office']],carry:['Carry',['shop','hall']],stoke:['Stoke fires',['shop','hall']],fix:['Test and fix',['shop','hall']]};
-const HWHERE={wood:['Hush Wood',['wood','resin']],cut:['Copper Cut',['copper','tin','clay']],scrap:['Scrap ground',['scrap']],river:['The river',['sand']],moor:['Stillmoor',['silver','wool']],orchard:['The Orchard',['wax','oil']],stall:['The stall',['steel','charcoal']],yard:['Coach Yard'],office:['Post office'],shop:['Your shop'],hall:['The great hall']};
+const HDO={fetch:['Fetch',['wood','cut','scrap','river','moor','orchard','any']],buy:['Buy',['stall']],sell:['Sell',['yard']],post:['Fill orders',['office']],carry:['Carry',['shop','hall']],stoke:['Stoke fires',['shop','hall']],fix:['Test and fix',['shop','hall']],with:['Go along',[]]};
+const HWHERE={wood:['Hush Wood',['wood','resin']],cut:['Copper Cut',['copper','tin','clay']],scrap:['Scrap ground',['scrap']],river:['The river',['sand']],moor:['Stillmoor',['silver','wool']],orchard:['The Orchard',['wax','oil']],stall:['The stall',['steel','charcoal']],yard:['Coach Yard'],office:['Post office'],shop:['Your shop'],hall:['The great hall'],any:['Wherever',['wood','resin','copper','tin','clay','scrap','sand','silver','wool','wax','oil']]};
 const HLV=[0,40,140,360,900,2200],hlv=h=>{let l=0;while(l<5&&h.xp>=HLV[l+1])l++;return l};
 const hslots=h=>Math.min(4,1+(h.mem||0)+(h.m==='silver'?1:0));
-const canGo=w=>w==='moor'?S.open.moor:w==='orchard'?S.open.orchard:w==='hall'?S.hall:true;
-const fetchList=w=>HWHERE[w][1].filter(k=>k!=='clay'||S.pump);
+const canGo=w=>typeof w==='number'?S.help.some(h=>h.id===w):w==='moor'?S.open.moor:w==='orchard'?S.open.orchard:w==='hall'?S.hall:true;
+const fetchList=w=>w==='any'?HDO.fetch[1].filter(q=>q!=='any'&&canGo(q)).flatMap(fetchList):HWHERE[w][1].filter(k=>k!=='clay'||S.pump),placeOf=k=>HDO.fetch[1].find(w=>w!=='any'&&canGo(w)&&fetchList(w).includes(k));
 const lowest=L=>L.slice().sort((a,b)=>n0(S.st,a)-n0(S.st,b))[0];
 // what the stall sells, and for how much each. Not the later villages' two sides: a helper goes to both
 const stallSells=()=>[['steel',10],['charcoal',4],['resin',7],['wool',9],['wood',5],['scrap',5],...(S.stat.sold>=40||S.place&&vil().sells?[['sand',5]]:[]),...(S.place&&vil().sells||[])];
 // what a helper with this order could bring, what it was told to bring, and what it will bring next: that, or whatever there is least of
 const bringList=o=>o.do==='fetch'&&HWHERE[o.where]&&HWHERE[o.where][1]?fetchList(o.where):o.do==='buy'?stallSells().map(b=>b[0]):[];
 const toldTo=o=>o.what&&bringList(o).includes(o.what)?o.what:null,anyOf=o=>o.do==='buy'?HWHERE.stall[1]:bringList(o);
-const nextUp=o=>toldTo(o)||lowest(anyOf(o)),perTrip=(h,k)=>{const n=Math.max(1,Math.round((3+hlv(h))*(METAL[h.m]||METAL.brass)[3]));return k==='silver'?Math.ceil(n/3):n};
+const nextUp=o=>toldTo(o)||o.what==='jobs'&&jobShort(bringList(o))||lowest(anyOf(o)),perTrip=(h,k,o=h.now)=>{const n=Math.max(1,Math.round(crewLoad(h,o,3+hlv(h))*(METAL[h.m]||METAL.brass)[3]));return k==='silver'?Math.ceil(n/3):n};
 let youOut=true;
-function whenOk(o){const w=toldTo(o);if(w&&n0(S.st,w)>=cap())return false;if(o.when==='low'&&w)return n0(S.st,w)<20;if(o.when==='always')return true;if(o.when==='full')return goodsN()>=shelfCap()*.7;if(o.when==='out')return youOut;const L=HWHERE[o.where][1];return L?Math.min(...fetchList(o.where).map(k=>n0(S.st,k)))<20:o.do==='sell'?S.p<200:true}
+const fewer=o=>o.n>0?o.n:20;
+function whenOk(o){if(o.what==='jobs'&&!jobShort(bringList(o)))return false;const w=toldTo(o),lim=fewer(o);if(w&&n0(S.st,w)>=cap())return false;if(o.when==='low'&&w)return n0(S.st,w)<lim;if(o.when==='always')return true;if(o.when==='full')return goodsN()>=shelfCap()*.7;if(o.when==='out')return youOut;const L=HWHERE[o.where]&&HWHERE[o.where][1];return L?o.what==='jobs'||Math.min(...(o.do==='buy'?L:fetchList(o.where)).map(k=>n0(S.st,k)))<lim:o.do==='sell'?S.p<200:true}
 const helpCost=()=>{const n=S.help.length;return{c:Math.round(900*Math.pow(2.6,n)/50)*50,m:{casting:1+n,gear:12+8*n,spring:6+4*n}}};
-function helpTick(dt,now,ev){const f=G('engineer',3,1)?1.33:1,lr=G('neighbor',3,1)?2:1;for(const h of S.help){const M=METAL[h.m]||METAL.brass,o=(h.o||[]).find(o=>o&&o.do&&HDO[o.do]&&canGo(o.where)&&whenOk(o));h.now=o||null;const v=M[2]*(1+.2*hlv(h))*f*(h.habit===1?.92:1);
-  if(!o){h.xp+=dt/400*M[4]*lr;continue}if(o.do==='carry'||o.do==='stoke'||o.do==='fix'){h.xp+=dt/150*M[4]*lr;continue}
-  h.pr=n0(h,'pr')+dt*v/({fetch:75,buy:60,sell:40,post:90})[o.do];if(h.pr<1)continue;h.pr=0;let ok=0;const n=Math.max(1,Math.round((3+hlv(h))*M[3]));
-  if(o.do==='fetch'){const k=nextUp(o);ok=give(k,perTrip(h,k))}
-  if(o.do==='buy'){const k=nextUp(o),p=(stallSells().find(b=>b[0]===k)||[k,10])[1];const q=Math.min(n,Math.floor(S.p/p));if(q>0&&n0(S.st,k)<cap()){S.p-=p*q;ok=give(k,q)}}
-  if(o.do==='sell'){for(let i=0;i<Math.ceil(n/3);i++){const k=GOOD.filter(k=>S.sale[k]!==0&&[0,1,2,3].some(q=>canSell(k,q))).pop();if(!k)break;const q=[0,1,2,3].find(i=>canSell(k,i)),p=Math.round(priceOf(k,q)*.85);out1(k,q);S.p+=p;S.stat.sold++;S.stat.earn+=p;LEDGER.sold(k,1,p,'help');ok=1}}
-  if(o.do==='post'){for(let i=0;i<S.orders.length;i++)if(S.orders[i]&&!S.orders[i].t&&spare_(S.orders[i].k,S.orders[i].q||0,S.orders[i].n)&&fillOrder(i,now)){ok=1;break}}
-  if(ok){LEDGER.trip(h.id);h.trips=n0(h,'trips')+1;h.xp+=2*M[4]*lr;if(h.trips===25&&!h.habit&&!h.cured)h.ask=1}else h.xp+=.2}}
+// the first of a helper's own orders that fits, or the first few. "Wherever" becomes a real place here
+const fitting=(h,n,own)=>{const L=[];for(const o of h.o||[]){if(L.length>=n)break;if(!o||!o.do||!HDO[o.do])continue;if(o.do==='with'){if(own)continue;const q=followOf(o),j=q&&q!==h&&fitting(q,1,1)[0];if(j)L.push({...j,with:q.id});continue}if(!canGo(o.where)||!whenOk(o))continue;if(o.where==='any'){const k=nextUp(o),w=k&&placeOf(k);if(w)L.push({...o,where:w,what:k});continue}L.push(o)}return L};
+const IND={carry:1,stoke:1,fix:1},TRIP={fetch:75,buy:60,sell:40,post:90},inside=new WeakMap();
+// one trip of a helper's, done: 1 if anything came of it
+function errand(h,o,now){const n=Math.max(1,Math.round(crewLoad(h,o,3+hlv(h))*(METAL[h.m]||METAL.brass)[3])),bag=wears(h,'satchel');let ok=0;
+  if(o.do==='fetch'){const k=nextUp(o);ok=give(k,perTrip(h,k,o));if(ok&&knows(h,'eye'))give(alsoBring(o,k),1)}
+  if(o.do==='buy'){const k=nextUp(o),p=(stallSells().find(b=>b[0]===k)||[k,10])[1]*(knows(h,'tongue')?.75:1);const q=Math.min(n,Math.floor(S.p/p));if(q>0&&n0(S.st,k)<cap()){S.p-=Math.ceil(p*q);ok=give(k,q);if(ok&&knows(h,'eye'))give(alsoBring(o,k),1)}}
+  if(o.do==='sell'){for(let i=0;i<Math.ceil(n/3*[1,1.5,2][bag]);i++){const k=GOOD.filter(k=>S.sale[k]!==0&&[0,1,2,3].some(q=>canSell(k,q))).pop();if(!k)break;const q=[0,1,2,3].find(i=>canSell(k,i)),p=Math.round(priceOf(k,q)*(knows(h,'tongue')?1:.85));out1(k,q);S.p+=p;S.stat.sold++;S.stat.earn+=p;LEDGER.sold(k,1,p,'help');ok=1}}
+  if(o.do==='post'){let m=1+bag;for(let i=0;i<S.orders.length&&m;i++)if(S.orders[i]&&!S.orders[i].t&&spare_(S.orders[i].k,S.orders[i].q||0,S.orders[i].n)&&fillOrder(i,now)){ok=1;m--}}
+  return ok?1:0}
+function helpTick(dt,now,ev){const f=G('engineer',3,1)?1.33:1,lr=G('neighbor',3,1)?2:1,by={},jobs=new Map();
+ for(const h of S.help){let L=fitting(h,knows(h,'both')?2:1);if(!L.length&&knows(h,'init')){const i=ownIdea();if(i)L=[i]}h.now=L[0]||null;if(L[1])h.also=L[1];else delete h.also;jobs.set(h,L);for(const o of L)(by[IND[o.do]?'in:'+o.where:o.where]||(by[IND[o.do]?'in:'+o.where:o.where]=[])).push(h)}
+ for(const h of S.help){const M=METAL[h.m]||METAL.brass,L=jobs.get(h),lrn=M[4]*lr*crewWit(h),slow=L.length>1?.67:1;crewOwn(h,dt);if(!L.length){h.xp+=dt/400*lrn;inside.delete(h);continue}
+  const rate=[];L.forEach((o,i)=>{const pace=crewPace(h,o,by)*slow;if(IND[o.do]){rate.push([o,Math.min(3,pace)]);h.xp+=dt/150*lrn*slow;return}
+   const v=M[2]*(1+.2*hlv(h))*f*(h.habit===1?.92:1)*(1+.03*n0(h,'keen'))*pace,p=i?'pr2':'pr';h[p]=n0(h,p)+dt*v/TRIP[o.do];if(!i)TRIPV.set(h,v);
+   for(let m=0;h[p]>=1&&m<9;m++){const ok=errand(h,o,now);if(!ok){h[p]=0;h.xp+=.2;break}h[p]-=1;LEDGER.trip(h.id);h.trips=n0(h,'trips')+1;h.xp+=2*lrn;if(h.trips===25&&!h.habit&&!h.cured)h.ask=1;if(knows(h,'finds')&&h.trips%[30,20,15][wears(h,'lens')]===0)crewFinds(h)}});
+  if(rate.length)inside.set(h,rate);else inside.delete(h)}}
 function tick(dt,now,ev){ // dt in seconds
  S.play+=0;clockNow=now;if((asideT+=dt)>=60){asideT=0;keepBack()}LEDGER.tick(dt);const on=powered(),pw=power();if(S.wind>0&&pw==='weights')S.wind=Math.max(0,S.wind-dt);if(pw==='steam'){S.fire=n0(S,'fire')+dt/45;while(S.fire>=1){S.fire--;if(n0(S.st,'charcoal')>0)LEDGER.flow('charcoal',0,1);S.st.charcoal=Math.max(0,n0(S.st,'charcoal')-1)}}
  const lim=cap();
@@ -190,7 +202,7 @@ function tick(dt,now,ev){ // dt in seconds
  if(!S.want||now>S.want.t){const K=GOOD.filter(k=>S.rec.includes(k)&&(!S.want||S.want.k!==k));S.want={k:K[Math.floor(RND()*K.length)]||'mouse',t:now+20*60e3};if(finAny()&&RND()<.5){const F=Object.keys(FIN).filter(finOk);S.want.f=F[Math.floor(RND()*F.length)]}}}
 function away(now){ // what happened while you were out: up to 8 hours
  const gone=Math.max(0,(now-S.t)/1000),most=S.over?168:partsN()>=5?72:partsN()>=2?24:8,lim=Math.min(gone,most*3600);if(gone<60){S.t=now;return null}
- const p=S.p,sold=S.stat.sold,made=S.stat.made,ran=power()!=='weights'?lim:Math.min(lim,S.wind);let left=lim;const st=lim>9*3600?20:lim>3600?6:2;youOut=true;while(left>0){tick(Math.min(st,left),S.t+(lim-left)*1000,null);left-=st}
+ const p=S.p,sold=S.stat.sold,made=S.stat.made,ran=power()!=='weights'?lim:Math.min(lim,S.wind);let left=lim;const st=lim>9*3600?20:lim>3600?6:2;youOut=true;playing_=false;while(left>0){tick(Math.min(st,left),S.t+(lim-left)*1000,null);left-=st}playing_=true;
  S.t=now;S.want&&(S.want.t=Math.max(S.want.t,now+5*60e3));return{gone,p:S.p-p,sold:S.stat.sold-sold,made:S.stat.made-made,ran}}
 
 // ---------- orders by post
@@ -208,7 +220,7 @@ function loadGame(d,now){if(d&&d.other&&typeof d.other==='object'){d.others={[d.
   const ok=(Array.isArray(d.got)?d.got:[]).filter(k=>DECOR[k]);f.got=ok;for(const k of ok){const a=d.put&&d.put[k];if(Array.isArray(a)&&a.every(Number.isInteger))f.put.push({u:f.u++,k,c:a[0],r:a[1]});else f.box.push({u:f.u++,k})}f.put=settle(f);return f}
  if(d.v!==2)return f;const o={...f};for(const k in f)if(k in d&&d[k]!=null&&(f[k]===null||typeof d[k]===typeof f[k]&&Array.isArray(d[k])===Array.isArray(f[k])))o[k]=d[k];for(const k in d)if(!(k in f)&&k!=='__proto__')o[k]=d[k];if(o.windback)o.part.bob=1;if(o.q&&o.q.start==='done'&&!o.rec.includes('timer'))o.rec.push('timer');if(o.part.bob&&!o.rec.includes('mantel'))o.rec.push('mantel');if(o.pump&&!o.rec.includes('dial'))o.rec.push('dial');if(!o.open)o.open={};if(o.pin&&typeof o.pin.id!=='string')o.pin=null;o.led=LEDGER.read(o.led);if(o.want&&!ITEM[o.want.k])o.want=null;
  for(const b of['bag','st'])for(const k in o[b])if(!ITEM[k]||!(o[b][k]>0))delete o[b][k];for(const k in o.goods)if(!ITEM[k]||!Array.isArray(o.goods[k]))delete o.goods[k];else o.goods[k]=[0,1,2,3].map(i=>Math.max(0,saneInt(o.goods[k][i])));
- o.p=Math.max(0,saneInt(o.p,15));o.wind=saneInt(o.wind);o.t=Math.min(saneInt(o.t,now),now);o.put=settle(o);return o}
+ o.p=Math.max(0,saneInt(o.p,15));o.wind=saneInt(o.wind);o.t=Math.min(saneInt(o.t,now),now);o.put=settle(o);o.help=crewSane(o.help);return o}
 // how big the room is, in squares: across, down. The shop can be built bigger three times
 const EXT=[{d:[9,11]},{d:[9,14],n:'Move the front wall',c:500,m:{wood:24,steel:6},t:'Three more rows of floor. Everything stays where you put it.'},{d:[9,17],n:'Move the front wall again',c:30000,m:{wood:80,steel:20,glass:6},t:'Three more rows, and a longer walk to the door. Everything stays where you put it.'},{d:[13,17],n:'Knock through to next door',c:500000,m:{wood:120,steel:40,casting:6},t:'A whole new strip down the right-hand side. Everything stays where you put it.'}];
 const extN=(s=S)=>Math.max(0,Math.min(3,Math.floor(+(s&&s.ext)||0))),dimOf=(z,s=S)=>z==='hall'?EXT[0].d:EXT[extN(s)].d;

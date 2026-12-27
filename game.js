@@ -7,7 +7,7 @@ const ptr=new Map(),pl={x:0,y:0,vx:0,vy:0,d:'f',ph:0,mv:0},tu={x:0,y:0,d:'s',ph:
 
 // ---------- pictures. the far sheet is always there; the near ones come and go as you walk
 const IMG={},SPR={},TILE={};for(const k in ATLAS)for(const n in ATLAS[k])if(!SPR[n]||k==='items')SPR[n]=[k,...ATLAS[k][n]];
-GAME.art={IMG,SPR};
+GAME.art={IMG,SPR};hclockArt();
 SPR.oilpress=['lands',...ATLAS.lands.press];for(const[a,b]of[['doll','dollchair'],['sclock','gclock'],['map2','globe'],['gbolt','jar'],['cask','barrels'],['clicks','rack'],['trunk','crate'],['down','stairs'],['sbed','bed']])SPR[a]=SPR[b];
 const files=['people','items','outdoors','icons','faces','people2','more','lands','houses','icons2','faces2'],asked={},near2=n=>{const v=VIL[n]?n:vilOf(n);return v&&VIL[v].sheets||[]};
 const load=f=>asked[f]||(asked[f]=(async()=>{for(let n=0;;n++)try{const im=new Image();im.src=`img/${f}.webp`;await im.decode();IMG[f]=im;return}catch(e){if(n>2){delete asked[f];throw e}await new Promise(r=>setTimeout(r,700))}})());
@@ -171,14 +171,14 @@ $('arrange').onclick=()=>GAME.arrange(true);$('done').onclick=()=>GAME.arrange(f
 // ---------- each frame
 const face4=(o,dx,dy)=>{const v=o.d==='f'||o.d==='b';o.d=Math.abs(dy)>Math.abs(dx)*(v?.8:1.35)?(dy<0?'b':'f'):dx<0?'l':'s'};
 function step(o,dx,dy){const g=scene.g,l=Math.hypot(dx,dy);if(!l)return 0;for(const a of[0,.45,-.45,.9,-.9,1.3,-1.3]){const c=Math.cos(a),s=Math.sin(a),X=dx*c-dy*s,Y=dx*s+dy*c,k=Math.cos(a)*.55+.45;if(free(g,o.x+X*k,o.y+Y*k)&&free(g,o.x+X*k+Math.sign(X)*3,o.y+Y*k)){o.x+=X*k;o.y+=Y*k;return k}}return 0}
-let leftGate=true,dt_=0;function tickFrame(dt){t+=dt;dt_=dt;if(bt>0&&(bt-=dt)<=0)$('place').classList.remove('on');if(tt>0&&(tt-=dt)<=0)$('tip').hidden=true;if(mark)mark.t+=dt;gustT=Math.max(0,gustT-dt);
+let leftGate=true,dt_=0,newsT_=0;function tickFrame(dt){t+=dt;dt_=dt;if(bt>0&&(bt-=dt)<=0)$('place').classList.remove('on');if(tt>0&&(tt-=dt)<=0)$('tip').hidden=true;if(mark)mark.t+=dt;gustT=Math.max(0,gustT-dt);
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.7);
  if(UI.open&&UI.open.frame)UI.open.frame(dt);
  // the shop goes on
  simT+=dt;if(simT>=.5){keepBack();tick(simT,Date.now(),s=>{const inn=isShop(scene.name);youOut=!scene.hall;if(inn&&guests.length<2&&!arranging)guest(s);else if(!s)return;else if(inn)float(137,scene.h-60,`${ITEM[s[0]][0]}, ${s[2]}p`);else if(scene===home()){const q=portOf(homeShop());float(q[1],q[2]-60,`${s[2]}p`)}if(s){UI.hud();GAME.step('sold')}});S.t=Date.now();simT=0;
   if(S.part.click&&!S.once.fin&&!UI.open&&!fadeTo&&!S.place){if(++endT>5){endT=0;if(S.over)S.once.fin=1;else ending1()}}else endT=0}
  const W=S.work;if(W&&scene.hall){const R=REC[W.r];W.pr+=dt/(R.t/9)*(G('maker',2,1)?2:1);if(W.pr>=1){const x=craft(W.r,null);W.pr=0;W.n--;GAME.made(x);if(!x||W.n<=0){S.work=null;if(x)UI.toast(`${nameOf(x.k)} done`)}}}
- liveT+=dt;if(liveT>.4){liveT=0;freed();goalLine();UI.live();if(!UI.open)UI.hud()}saveT+=dt;playT+=dt;if(saveT>8){saveT=0;GAME.save()}
+ liveT+=dt;if(liveT>.4){liveT=0;freed();goalLine();UI.live();if(!UI.open){UI.hud();if((newsT_+=1)>20){newsT_=0;crewNews()}}}saveT+=dt;playT+=dt;if(saveT>8){saveT=0;GAME.save()}
  if(fadeTo){fade=Math.min(1,fade+dt*(calm?9:4.6));if(fade>=1&&!wait4){const f=fadeTo;fadeTo=null;enter(f)}return}else fade=Math.max(0,fade-dt*4.2);
  if(gath){gath.p+=dt/gath.dur;const h=Math.floor(gath.p*3);if(h>gath.hit){gath.hit=h;tickSound(420+h*60,.05)}if(gath.p>=1)gathered()}
  // you
@@ -206,7 +206,7 @@ let leftGate=true,dt_=0;function tickFrame(dt){t+=dt;dt_=dt;if(bt>0&&(bt-=dt)<=0
 function lead(dx,dy){if(!scene.out||dy>-40)return;for(const s of scene.spots)if(s.door&&s.id!=='tower'&&Math.abs(pl.x-s.door[0])<16&&pl.y<s.door[1]+15&&pl.y>s.door[1])go(s.id)}
 
 const P=v=>v*Z*dpr;let ox=0,oy=0;
-function spr(n,x,y,a=1,shear=0,l=0){const q=SPR[n];if(!q)return;const up=l>1&&grownPic(n,l);if(up){const z=Z*dpr/up.K,w=up.w*z,h=up.h*z,X=P(x-up.ax)-ox,Y=P(y-up.ay)-oy;if(X>cv.width||Y>cv.height||X+w<0||Y+h<0)return;cx.globalAlpha=a;cx.drawImage(up.c,X,Y,w,h);cx.globalAlpha=1;return}const[k,sx,sy,sw,sh,ax,ay,K]=q,z=Z*dpr,w=sw/K*z,h=sh/K*z,X=(x-ax)*z-ox,Y=(y-ay)*z-oy;if(X>cv.width+40||Y>cv.height||X+w<-40||Y+h<0)return;if(!IMG[k])return;cx.globalAlpha=a;if(shear){const by=y*z-oy;cx.setTransform(1,0,-shear,1,shear*by,0);cx.drawImage(IMG[k],sx,sy,sw,sh,X,Y,w,h);cx.setTransform(1,0,0,1,0,0)}else cx.drawImage(IMG[k],sx,sy,sw,sh,X,Y,w,h);cx.globalAlpha=1}
+function spr(n,x,y,a=1,shear=0,l=0){const q=SPR[n];if(!q)return;const up=l&&l.c?l:l>1&&grownPic(n,l);if(up){const z=Z*dpr/up.K,w=up.w*z,h=up.h*z,X=P(x-up.ax)-ox,Y=P(y-up.ay)-oy;if(X>cv.width||Y>cv.height||X+w<0||Y+h<0)return;cx.globalAlpha=a;cx.drawImage(up.c,X,Y,w,h);cx.globalAlpha=1;return}const[k,sx,sy,sw,sh,ax,ay,K]=q,z=Z*dpr,w=sw/K*z,h=sh/K*z,X=(x-ax)*z-ox,Y=(y-ay)*z-oy;if(X>cv.width+40||Y>cv.height||X+w<-40||Y+h<0)return;if(!IMG[k])return;cx.globalAlpha=a;if(shear){const by=y*z-oy;cx.setTransform(1,0,-shear,1,shear*by,0);cx.drawImage(IMG[k],sx,sy,sw,sh,X,Y,w,h);cx.setTransform(1,0,0,1,0,0)}else cx.drawImage(IMG[k],sx,sy,sw,sh,X,Y,w,h);cx.globalAlpha=1}
 const walker=(n,o)=>`${n}_${o.d}${o.mv?Math.floor(o.ph*8)%8:''}`;
 function text(s,x,y,z,c=INK,halo=PAP){cx.font=`700 ${z*dpr}px "Zilla Slab",Rockwell,serif`;cx.textAlign='center';cx.lineJoin='round';cx.lineWidth=z*dpr*.34;cx.strokeStyle=halo;cx.strokeText(s,x,y);cx.fillStyle=c;cx.fillText(s,x,y)}
 const breeze=()=>S.windback?(calm?.25:1)*(1+gustT*.6):0;
@@ -216,14 +216,14 @@ function draw(){ox=Math.round(cam.x*Z*dpr-cv.width/2);oy=Math.round(cam.y*Z*dpr-
  if(scene.out){if(IMG[scene.far])cx.drawImage(IMG[scene.far],P(0)-ox,P(0)-oy,P(scene.w),P(scene.h));if(Z*dpr>1.05)for(let r=Math.max(0,Math.floor((oy/dpr/Z)/400));r<Math.ceil(scene.h/400)&&r*400*Z*dpr<oy+cv.height;r++)for(let q=Math.max(0,Math.floor((ox/dpr/Z)/400));q<Math.ceil(scene.w/400)&&q*400*Z*dpr<ox+cv.width;q++){const im=tile(r,q);if(im)cx.drawImage(im,P(q*400)-ox,P(r*400)-oy,im.width/3*Z*dpr,im.height/3*Z*dpr)}if(GROUND[scene.name])GROUND[scene.name](cx,P,ox,oy);if(scene.h*Z>=vh){fold(-oy);fold(Math.round(P(scene.h))-oy)}}
  else if(IMG[scene.pic])cx.drawImage(IMG[scene.pic],P(0)-ox,P(0)-oy,P(scene.w),P(scene.h));
  const L=[...scene.spr],b=breeze();
- L.push({k:walker('you',pl),x:pl.x,y:pl.y+2,me:1},{k:walker('tup',tu),x:tu.x,y:tu.y+3});for(const f of scene.out?here():guests)L.push({k:walker(f.k,f),x:f.x,y:f.y+2});for(const h of crewNow(scene))L.push({k:walker('h'+h.m[0].replace('s',h.m==='silver'?'v':'s'),h.at),x:h.at.x,y:h.at.y+2});
+ L.push({k:walker('you',pl),x:pl.x,y:pl.y+2,me:1},{k:walker('tup',tu),x:tu.x,y:tu.y+3});for(const f of scene.out?here():guests)L.push({k:walker(f.k,f),x:f.x,y:f.y+2});for(const h of crewNow(scene)){const k=walker('h'+h.m[0].replace('s',h.m==='silver'?'v':'s'),h.at);L.push({k,x:h.at.x,y:h.at.y+2,art:helperArt(h.h,h.at.d,k.split('_')[1].slice(1))})}
  for(const s of L)if(s.flat)spr(s.k,s.x,s.y);
  if(arranging)grids();
  if(mark){const k=Math.min(1,mark.t*5),r=P(4+2.4*Math.sin(mark.t*5));cx.lineWidth=P(1.6);cx.strokeStyle=INK;cx.beginPath();cx.ellipse(P(mark.x)-ox,P(mark.y)-oy,r*k*1.5,r*k,0,0,TAU);cx.stroke()}
  for(const s of L.filter(s=>!s.flat).sort((p,q)=>p.y-q.y)){let k=s.k,a=1;if(s.node!=null&&!up(s.node))k=NODE[k].left;if(k==='none')continue;if(s.paint){s.paint(cx,P,ox,oy,t);continue}const q=SPR[k];if(!q)continue;
   if(s.tall){const w=q[3]/q[7],h=q[4]/q[7],id=s.k+s.x,hid=pl.y<s.y-4&&pl.y>s.y-h+6&&pl.x>s.x-q[5]-6&&pl.x<s.x-q[5]+w+6;dim[id]=(dim[id]??1)+((hid?.34:1)-(dim[id]??1))*.16;a=dim[id]}
   let sh=0;if(b&&s.sway)sh=(Math.sin(t*1.5+s.x*.012)*.035+.02+Math.sin(t*3.7+s.x*.05)*.012)*b;if(gath&&s.node===gath.i)sh+=Math.sin(t*34)*.03*(gath.p*3%1<.3?1:0);
-  spr(k==='stove'&&S.work&&REC[S.work.r].at==='stove'?'stove_hot':k,s.x,s.y,a,sh,s.obj&&s.obj.l);if(s.obj&&!far)works(s)}
+  spr(k==='stove'&&S.work&&REC[S.work.r].at==='stove'?'stove_hot':k,s.x,s.y,a,sh,s.art||s.obj&&s.obj.l);if(s.obj&&!far)works(s)}
  if(scene===town){if(S.vane)vane(...O(470,650));if(b)gusts(b)}
  if(gath)ringAt(gath.i);if(drag&&(!drag.tray||Math.hypot(drag.sx-drag.x0,drag.sy-drag.y0)>8)){const s=spotFor();spr(drag.k,s.x,s.y,.95,0,drag.o.l)}
  if(near&&near.node==null&&!UI.open&&scene===town&&!far){}

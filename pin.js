@@ -10,6 +10,7 @@ const PINS={
   return MACH[k]?{t:MACH[k].n,ic:b,m:MACH[k].m,c:buyCost(k),was:count(k)+boxN(k),ready:'Ready to build'}:null},
  u:u=>{const m=S.put.find(o=>o.u==u),c=m&&MACH[m.k]&&MACH[m.k].make&&(m.l||1)<maxL()?upCost(m):null;return c?{t:'A faster '+MACH[m.k].n.toLowerCase(),ic:z=>thing(m.k,z,(m.l||1)+1),...c,was:m.l||1,ready:'Ready to improve'}:null},
  h:m=>METAL[m]&&S.help.length<8?{t:`A ${m} helper`,ic:z=>ic('helper',z),m:helpMat(m),c:helpCost().c,was:S.help.length,ready:'Ready to build'}:null,
+ f:k=>FIT[k]?{t:FIT[k].n,ic:z=>fitPic(k,z),m:FIT[k].m,was:fitN(k),ready:'Ready. Make it on a helper\'s page'}:null,
  t:k=>S.tool[k]&&S.tool[k]<3?{t:'A better '+k,ic:z=>ic(k,z),...toolCost(k),was:S.tool[k],ready:'Ready. Una can make it'}:null,
  p:k=>PROJ[k]&&!S.proj[k]?{t:PROJ[k].n,ic:z=>thing('notice',z),m:PROJ[k].m,c:PROJ[k].c,was:0,ready:'Ready, at the notice board'}:null,
  d:i=>ROAD[i]&&n0(S,'roads')===+i?{t:'The road to '+low1(ROAD[i][0]),ic:z=>thing('coach',z),m:ROAD[i][3],c:ROAD[i][2],was:+i,ready:'Ready, at the coach'}:null,

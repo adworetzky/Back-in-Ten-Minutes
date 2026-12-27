@@ -22,6 +22,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `aside.js` | what a pin and the jobs ask for is left alone by machines, helpers and customers, with a share for each job, and the shop keeps running |
 | `bring.js` | once you have what a job asks for, the notes and the goal line say who to take it to, and change back if it is gone |
 | `helpers.js` | a helper brings what is lowest, or the one thing you name, and the sheet and Stats say what |
+- `crew.js`: how helpers grow: skills, parts, orders that count and follow, stories, and older helpers left as they were.
 | `levels.js` | an improved machine looks different at every number, by shape and not only color, everywhere it shows, and keeps to its place |
 | `map.js` | the map: everything found and nothing that is not, names clear of each other on five phones, tapping, and the arrow it sends you after |
 | `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size, with the pin open and without |
