@@ -92,7 +92,7 @@ const finOk=f=>f==='wax'?!!(S.place||S.open.orchard||have('wax')||S.rec.includes
 const finAny=()=>['wax','enamel','engrave'].some(finOk),finOn=(k,f)=>(S.finN&&S.finN[k]&&S.finN[k][f])||0;
 const finFade=(k,left,was)=>{const F=S.finN&&S.finN[k];if(!F||!was)return;for(const f in F){F[f]*=left/was;if(!(F[f]>.01))delete F[f]}};
 const out1=(k,q)=>{const w=have(k);S.goods[k][q]--;finFade(k,w-1,w)};
-function finish(k,keep){const f=S.fin&&S.fin[k];if(!f||!finOk(f))return;const m=FIN[f][1],h=keep?held(m):0;if(n0(S.st,m)-1<h){return}S.st[m]--;LEDGER.flow(m,0,1);S.finN=S.finN||{};const F=S.finN[k]=S.finN[k]||{};F[f]=(F[f]||0)+1}
+function finish(k,keep){const f=S.fin&&S.fin[k];if(!f||!finOk(f))return;const m=FIN[f][1],h=held(m);if(n0(S.st,m)-1<h){return}S.st[m]--;LEDGER.flow(m,0,1);S.finN=S.finN||{};const F=S.finN[k]=S.finN[k]||{};F[f]=(F[f]||0)+1}
 // what a finish is worth: a little on anything, more where it suits, most where people are asking for it
 const finX=k=>{const h=have(k),F=S.finN&&S.finN[k];let x=1;const wf=S.want&&S.want.k===k?S.want.f:0;if(F&&h)for(const f in F){const u=Math.min(1,F[f]/h);x+=u*(FINFOR[ITEM[k][3]]===f?.24:.08);if(wf===f)x*=1+.35*u}return x};
 const goodsN=()=>GOOD.reduce((a,k)=>a+have(k),0);
@@ -138,8 +138,13 @@ const buyCost=k=>{const n=count(k)+boxN(k),f=G('engineer',2,1)?.67:1;return Math
 const fame=()=>(1+.09*partsN()+(S.over?.5:0))*(S.ending==='share'?1+.03*friends():1),maxL=()=>S.over?12:Math.max(5,partsN()+1);
 const priceOf=(k,q)=>ITEM[k][2]*fame()*(S.sign==='fine'&&q>1?1.4:S.sign==='many'?.9:1)*(q>1&&G('merchant',3,1)?1.33:1)*QV[q]*finX(k)*(S.want&&S.want.k===k?1.6:1)*(G('merchant',1,0)?1.15:1)*(G('sleuth',1,1)?1.1:1)*(G('neighbor',2,1)?1+.03*friends():1);
 const custRate=()=>(S.stat.sold<3?1/22:1/55)*(1+Math.min(1.6,S.stat.sold/150))*(1+count('till')*.33)*(G('merchant',1,1)?1.33:1)*(S.windback?1.25:1)*(1+.08*partsN())*(S.sign==='fine'?.75:S.sign==='many'?1.5:1)*(1+.25*count('cabinet'))*(G('neighbor',3,0)?1.5:1)*(S.hire.pip?1.2:1)*(1+.12*Object.keys(S.proj).length)*Math.pow(2,n0(S,'roads'))*(S.ending==='go'?1.4:1)*(S.boon==='share'?1.5:1)*(S.rail==='yes'?1.5:S.rail==='deal'?1.3:1);
-let KEEP=[],HOLD={};const held=k=>Math.max(Math.min(HOLD[k]||0,Math.floor(cap()*.8)),S.hold&&S.hold[k]?Math.floor(cap()*(S.hold[k]===1?.4:.8)):0);
-const canSell=(k,q)=>S.goods[k]&&S.goods[k][q]>0&&!KEEP.some(r=>r[0]===k&&q>=(r[2]||0)&&atLeast(k,r[2]||0)-1<r[1]);
+// what is set aside for your pin and your jobs (aside.js works it out): HOLD how much of each thing, KEEP which finished ones, MAKE how many of a thing are wanted, FOR_[a][b] how much of b is there to make a
+let KEEP=[],HOLD={},MAKE={},FOR_={},asideT=0;
+// what the machines must leave of a thing. One making something a job still wants may use what is there for that
+const held=(k,to)=>{const h=S.hold&&S.hold[k],own=h===1||h===2?Math.floor(cap()*(h===1?.4:.8)):0;if(h===3)return 0;let n=HOLD[k]||0;if(n&&to&&FOR_[to]&&have(to)<(MAKE[to]||0))n-=FOR_[to][k]||0;return Math.max(own,Math.min(cap(),Math.max(0,n-n0(S.bag,k))))};
+// whether n of a finished thing can go, plainest first, and still leave every job its share
+const spare_=(k,q,n)=>{const g=[...(S.goods[k]||[])],w=g.slice();let m=n;for(let i=q;i<4&&m;i++){const x=Math.min(m,g[i]);g[i]-=x;m-=x}const sum=(a,t)=>a.slice(t).reduce((x,y)=>x+y,0);return!m&&!KEEP.some(r=>r[0]===k&&sum(g,r[2]||0)<sum(w,r[2]||0)&&sum(g,r[2]||0)<KEEP.reduce((a,s)=>a+(s[0]===k&&(s[2]||0)>=(r[2]||0)?s[1]:0),0))};
+const canSell=(k,q)=>S.goods[k]&&S.goods[k][q]>0&&spare_(k,q,1);
 function sellOne(){ // somebody comes in and picks one thing, dearest things a little less often
  const L=[];for(const k of GOOD){if(S.sale[k]===0)continue;const g=S.goods[k];if(g)for(let q=0;q<4;q++)if(canSell(k,q))L.push([k,q,1/Math.sqrt(ITEM[k][2])*(S.want&&S.want.k===k?4:1)])}
  if(!L.length)return 0;let x=RND()*L.reduce((a,l)=>a+l[2],0);for(const[k,q,w]of L){x-=w;if(x<=0){const p=Math.round(priceOf(k,q));out1(k,q);S.p+=p-wages(p);LEDGER.sold(k,1,p,'shop');LEDGER.wage(wages(p));S.stat.sold++;S.stat.earn+=p;addXp('merchant',1+p/40);return[k,q,p]}}return 0}
@@ -164,14 +169,14 @@ function helpTick(dt,now,ev){const f=G('engineer',3,1)?1.33:1,lr=G('neighbor',3,
   if(o.do==='fetch'){const k=lowest(fetchList(o.where));ok=give(k,k==='silver'?Math.ceil(n/3):n)}
   if(o.do==='buy'){const k=lowest(HWHERE.stall[1]),p={steel:10,charcoal:4}[k];const q=Math.min(n,Math.floor(S.p/p));if(q>0&&n0(S.st,k)<cap()){S.p-=p*q;ok=give(k,q)}}
   if(o.do==='sell'){for(let i=0;i<Math.ceil(n/3);i++){const k=GOOD.filter(k=>S.sale[k]!==0&&[0,1,2,3].some(q=>canSell(k,q))).pop();if(!k)break;const q=[0,1,2,3].find(i=>canSell(k,i)),p=Math.round(priceOf(k,q)*.85);out1(k,q);S.p+=p;S.stat.sold++;S.stat.earn+=p;LEDGER.sold(k,1,p,'help');ok=1}}
-  if(o.do==='post'){for(let i=0;i<S.orders.length;i++)if(fillOrder(i,now)){ok=1;break}}
+  if(o.do==='post'){for(let i=0;i<S.orders.length;i++)if(S.orders[i]&&!S.orders[i].t&&spare_(S.orders[i].k,S.orders[i].q||0,S.orders[i].n)&&fillOrder(i,now)){ok=1;break}}
   if(ok){LEDGER.trip(h.id);h.trips=n0(h,'trips')+1;h.xp+=2*M[4]*lr;if(h.trips===25&&!h.habit&&!h.cured)h.ask=1}else h.xp+=.2}}
 function tick(dt,now,ev){ // dt in seconds
- S.play+=0;clockNow=now;LEDGER.tick(dt);const on=powered(),pw=power();if(S.wind>0&&pw==='weights')S.wind=Math.max(0,S.wind-dt);if(pw==='steam'){S.fire=n0(S,'fire')+dt/45;while(S.fire>=1){S.fire--;if(n0(S.st,'charcoal')>0)LEDGER.flow('charcoal',0,1);S.st.charcoal=Math.max(0,n0(S.st,'charcoal')-1)}}
+ S.play+=0;clockNow=now;if((asideT+=dt)>=60){asideT=0;keepBack()}LEDGER.tick(dt);const on=powered(),pw=power();if(S.wind>0&&pw==='weights')S.wind=Math.max(0,S.wind-dt);if(pw==='steam'){S.fire=n0(S,'fire')+dt/45;while(S.fire>=1){S.fire--;if(n0(S.st,'charcoal')>0)LEDGER.flow('charcoal',0,1);S.st.charcoal=Math.max(0,n0(S.st,'charcoal')-1)}}
  const lim=cap();
  for(const m of S.put){const M=MACH[m.k];if(!M||!M.make)continue;const idle=why=>LEDGER.mach(m.u,dt,why);if(m.off){idle('off');continue}const r=recOf(m),R=REC[r],o=outOf(r);
   if(!m.busy){if(!on){m.why='wind';idle('wind');continue}if(isGood(o)?goodsN()>=shelfCap():o!=='link'&&n0(S.st,o)>=Math.min(lim,m.max||lim)){m.why='full';idle('full');continue}
-   const miss=Object.keys(R.in).find(k=>n0(S.st,k)<R.in[k]);if(miss){m.why=miss;m.kept=0;idle(miss);continue}const kp=Object.keys(R.in).find(k=>n0(S.st,k)-R.in[k]<held(k));if(kp){m.why=kp;m.kept=1;idle('kept');continue}for(const k in R.in){S.st[k]-=R.in[k];LEDGER.flow(k,0,R.in[k])}m.busy=r;m.pr=0;m.why=''}
+   const miss=Object.keys(R.in).find(k=>n0(S.st,k)<R.in[k]);if(miss){m.why=miss;m.kept=0;idle(miss);continue}const kp=Object.keys(R.in).find(k=>n0(S.st,k)-R.in[k]<held(k,o));if(kp){m.why=kp;m.kept=1;idle('kept');continue}for(const k in R.in){S.st[k]-=R.in[k];LEDGER.flow(k,0,R.in[k])}m.busy=r;m.pr=0;m.why=''}
   if(!on){m.why='wind';idle('wind');continue}idle('');m.pr+=dt*speed(m)/REC[m.busy].t;
   if(m.pr>=1){const b=m.busy,oo=outOf(b);give(oo,REC[b].out,isGood(oo)?machQ(oo):1);if(isGood(oo)){finish(oo,1);LEDGER.made(oo,REC[b].out);S.stat.made++;S.once['made_'+oo]=1}m.n=n0(m,'n')+REC[b].out;LEDGER.mach(m.u,0,'',REC[b].out);addXp('engineer',isGood(oo)?1:.25);m.busy=0;m.pr=0}}
  helpTick(dt,now,ev);

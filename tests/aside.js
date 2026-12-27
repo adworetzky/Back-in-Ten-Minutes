@@ -1,0 +1,39 @@
+// What a pin and the jobs ask for is set aside: the machines, helpers and customers leave it, each job has its own share, and the shop keeps going.
+const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
+const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
+(async()=>{let g=await H({noimg:1,save:load('f1.json'),w:375,h:553});const{X}=g,ev=X.evalIn;X.UI.fast=1;X.UI.shut();const body=()=>g.text().replace(/\s+/g,' ').trim(),tap=q=>{const b=g.d.querySelector(`#sheet [data-a="${q}"]`);if(!b)throw Error('no '+q+' in '+body().slice(0,300));g.click(b)};
+ // every job step that takes something is known here
+ const lost=ev(`ORDER.flatMap(id=>Q[id].s.map((s,i)=>{const src=[s.fx,s.end,...(Array.isArray(s.o)?s.o.flat():[s.o])].filter(x=>typeof x==='function').map(String).join(' ');return/\\b(take|payFor)\\(/.test(src)&&!s.need&&!(ASK[id]&&ASK[id][i])?id+i:0})).filter(Boolean)`);as(!lost.length,'every job that takes something is counted '+lost);
+ const names=ev(`Object.keys(ASK).filter(id=>!QUEST[id]).concat(Object.values(ASK).flatMap(a=>Object.values(a)).flatMap(a=>{const v=S.call=S.call||[],L=val(a);return L.flatMap(w=>Object.keys(w[0]).filter(k=>!ITEM[k]))}))`);as(!names.length,'and every name is a real one '+names);
+ const base=`S.put=S.put.filter(o=>!MACH[o.k]||!MACH[o.k].make&&!['drive','boiler','drum','arm','crate'].includes(o.k));S.help=[];S.hall=0;S.hire={};S.fin={};S.goal={};S.track=null;S.pin=null;S.hold={};S.noaside=0;S.mend=null;S.vane=1;S.power='wind';S.sale={};S.bag={};S.q={start:'done',loaf:'done',clock:'done'};S.part={bob:1,hammer:1};S.windback=1;S.rec=['mouse','closer','timer','governor','kitchen','mantel','music'];for(const k in S.st)S.st[k]=0;for(const k in S.goods)S.goods[k]=[0,0,0,0];`;
+ const set=s=>ev(base+s+';keepBack()'),run=n=>ev(`for(let i=0;i<${n};i++)tick(1,Date.now()+i*1000,null)`),st=k=>ev(`n0(S.st,'${k}')`);
+ const saw="S.put.push({u:901,k:'saw',c:0,r:0});",cut="S.put.push({u:902,k:'cutter',c:3,r:0});",pot="S.put.push({u:903,k:'pot',c:6,r:0,rec:'brass'});",table="S.put.push({u:904,k:'table',c:0,r:4,rec:'mouse'});",wind="S.put.push({u:905,k:'winder',c:4,r:4,rec:'spring'});";
+ // gathered for the footbridge, and then you walk in
+ const bridge="S.q.bridge=1;S.goal.bridge='x';";set(bridge+saw+cut+"S.bag={wood:14,brass:0};S.st.brass=9");as(ev("held('wood')")===0,'what is in your bag needs no guarding');ev('unload();keepBack()');run(900);as(st('wood')===12&&st('brass')===4&&st('case')===1&&st('gear')===10,`wood ${st('wood')}, brass ${st('brass')}: the bridge can still be mended`);
+ const w=ev("(()=>{const m=S.put.find(o=>o.u===901);return[m.why,m.kept]})()");as(w[0]==='wood'&&w[1],'the saw knows why');X.UI.machine(901);console.log('  ',body().slice(0,150));as(/ash wood in the crates is set aside for "Six planks short"/.test(body()),'and says so');tap('hold:wood');console.log('  ',body().slice(0,330));as(/14|12 in the stores/.test(body())&&/12 set aside/.test(body())&&/Six planks/i.test(body())&&/needs this/.test(body()),'what for');
+ tap('keepn:wood:3');as(ev("held('wood')")===0,'the machines may have it if you say so');X.UI.shut();run(60);as(st('wood')<12,'and they do');X.UI.aside('wood');tap('keepn:wood:0');as(ev("held('wood')")===12,'and back');tap('stores_');as(/set aside/i.test(body())&&g.d.querySelector('[data-a="noaside"]'),'the stores');tap('noaside');as(!ev("held('wood')")&&!ev('KEEP').length,'or nothing at all, for anybody');tap('noaside');as(ev("held('wood')")===12,'or everything');X.UI.shut();
+ // two jobs, two shares
+ set(bridge+"S.q.cart=1;S.goal.cart='x';"+saw+"S.st.wood=30");run(1200);as(st('wood')===18,'two jobs each get their wood: '+st('wood'));ev("S.q.cart='done';delete S.goal.cart;keepBack()");run(1200);as(st('wood')===12,'one is done, and its share goes back: '+st('wood'));
+ // what is behind it: a pinned kitchen clock
+ set("S.pin={id:'r:kitchen',n:1,was:0};"+pot+cut+wind+saw+table+"S.st={scrap:6,steel:3,wood:3,sand:2,charcoal:1}");const h=ev('JSON.stringify([HOLD,FOR_])');console.log('  ',h);run(1500);console.log('  ',ev('JSON.stringify([S.st,S.goods.mouse])'));
+ as(st('gear')>=4&&st('spring')>=2&&st('case')===1&&!ev("have('mouse')"),'the machines make what the clock needs, and the mouse table leaves it');as(st('charcoal')===1&&st('sand')===2,'and its glass can still be made');
+ ev("S.st.gear=20;S.st.spring=20;keepBack()");run(700);as(ev("S.stat.made")>0&&st('gear')>=4&&st('spring')>=2,'with more than it needs, the table runs');
+ ev('setPin(null)');as(!ev("Object.keys(HOLD).length"),'the pin off lets go at once');set("S.pin={id:'r:kitchen',n:1,was:0,keep:0}");as(!ev("held('gear')"),'a pin that was told not to');
+ // a pinned thing that is for a job is only counted once
+ set("S.pin={id:'r:closer',n:4,was:0};S.q.osk=1;S.goal.osk='x';");as(ev("HOLD.brass")===2&&ev("HOLD.spring")===4||ev("HOLD.brass")===4,'four pinned closers for Osk, once: '+ev('JSON.stringify(HOLD)'));const once=ev("HOLD.spring");as(once===4,'springs '+once);
+ // fine work is left for your own hands
+ set("S.q.una=1;S.goal.una='x';"+table+"S.st.gear=1;S.st.spring=1");run(300);as(st('gear')===1,'something fine is yours to make: the table leaves it');
+ // finished things: customers, helpers and the post
+ set("S.q.osk=1;S.goal.osk='x';S.q.standard=1;S.goods.closer=[0,5,0,0];S.goods.mouse=[0,3,0,0];S.stat.sold=200");run(4000);as(ev("have('closer')")===4&&ev("have('mouse')")===0,'customers buy the rest');
+ ev("S.orders=[{k:'closer',n:2,q:0,pay:10,who:'x'}];S.help=[{id:1,n:'a',m:'brass',xp:0,o:[{when:'always',do:'post',where:'office'}]},{id:2,n:'b',m:'brass',xp:0,o:[{when:'always',do:'sell',where:'yard'}]}]");run(600);as(ev("have('closer')")===4,'helpers leave them too');ev("S.goods.closer=[0,6,0,0];S.help.pop();S.stat.sold=0");run(100);as(ev("have('closer')")>=4,'and send what is over');
+ // finishes
+ set("S.q.contract=1;S.goal.contract='x';S.kit={finesaw:1};S.fin={mouse:'engrave'};S.pin={id:'t:axe',n:1,was:1};S.tool.axe=1;S.st.steel=5");ev("S.goods.mouse=[0,1,0,0];finish('mouse')");as(st('steel')===5,'a finish does not use it up');
+ // many jobs at once: the shop still turns
+ set(["bridge","cart","hallq","owes","plate"].map(q=>`S.q.${q}=1;S.goal.${q}='x';`).join('')+"for(const k of['sight','governor'])S.rec.push(k);"+pot+cut+wind+saw+table+"S.st={scrap:40,steel:40,wood:40}");const made=ev('S.stat.made');for(let i=0;i<30;i++){ev("give('scrap',30);give('steel',15);give('wood',15);keepBack()");run(300)}console.log('  ',ev('JSON.stringify([HOLD,S.st])'));as(ev('S.stat.made')-made>20,'five jobs open and the table still makes mice: '+(ev('S.stat.made')-made));as(ev("Object.keys(HOLD).every(k=>HOLD[k]<=cap())"),'never more than there is room for');
+ // away
+ set(bridge+saw+cut+"S.st.wood=40;S.st.brass=20");ev("S.t=Date.now()-6*3600e3;away(Date.now())");as(st('wood')===12&&st('brass')===4,'six hours away, and it is still there');
+ // stats
+ X.UI.sel.money='stats';X.UI.sel.stat='mach';ev('LEDGER');X.UI.money();console.log('  ',body().slice(0,420));as(/set aside for "Six planks/i.test(body()),'Stats says so');tap('stat:mats');as(/12 set aside/.test(body()),'by material as well');X.UI.shut();
+ // every save opens, and every step of every job can be worked out
+ for(const f of fs.readdirSync(__dirname+'/saves')){const was=load(f);g=await H({noimg:1,save:was});const e=g.X.evalIn;const bad=e(`(()=>{S.goal=S.goal||{};const L=[],pl=S.place||'';for(const id of ORDER){if((Q[id].place||'')!==pl)continue;const a=S.q[id],b=S.goal[id];for(let i=1;i<Q[id].s.length;i++){S.q[id]=i;S.goal[id]='x';try{keepBack();for(const k in HOLD)if(!(HOLD[k]>0&&HOLD[k]<=cap()))L.push(id+i+k+HOLD[k])}catch(x){L.push(id+i+x)}}if(a===undefined)delete S.q[id];else S.q[id]=a;if(b===undefined)delete S.goal[id];else S.goal[id]=b}return L})()`);as(!bad.length,f+' '+bad.slice(0,3))}
+ process.exit()})()
