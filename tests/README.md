@@ -16,6 +16,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `clues.js` | the puzzles show the clues you've found and who is left to ask, on a save made halfway |
 | `taught.js` | what you can't make yet says who teaches it and what comes next, in every save, and nothing is out of reach |
 | `pin.js` | pinning a recipe, build or job: what's missing, folding, keeping it, and older games opening with nothing pinned |
+| `scripts.js` | the scripts load one after another as on the page, and all carry the same version as `VER` in `save.js` |
 | `stats.js` | the Stats page counts what really happened, stays small, and is kept, dropped if damaged, and empty in older games |
 | `waits.js` | a job that has to wait says for what, in the notes and the goal line, and says when it can go on |
 | `aside.js` | what a pin and the jobs ask for is left alone by machines, helpers and customers, with a share for each job, and the shop keeps running |
