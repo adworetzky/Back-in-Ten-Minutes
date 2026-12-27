@@ -14,6 +14,7 @@ const load=f=>({...JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),t:Date.now
  // two rooms, never the same
  e("S.hall=1;S.p=5000");X.GAME.arrange(false);await go('hall');X.GAME.arrange(true);X.UI.style();tap('styon:show');as(/Your shop is one already/.test(sh())&&!q('stydo:show')&&!e("setStyle('hall','show')"),'not the same in both');tap('styon:factory');tap('stydo:factory:1');as(e("S.sty.hall")==='factory'&&e('S.p')===5000,'the first in the hall is free as well');X.UI.shut();X.GAME.arrange(false);
  // each does what it says
+ let seed=11;X.setR(()=>(seed=seed*16807%2147483647)/2147483647); // the same luck every time
  const none=f=>{e("S.sty=undefined;delete S.sty");return e(f)},w=(s,f)=>{e(`S.sty={shop:'${s}'}`);return e(f)},near=(a,b,x,m)=>as(Math.abs(b/a-x)<.02,`${m} (${(b/a).toFixed(2)})`);
  e("S.put=S.put.filter(o=>!MACH[o.k]);S.put.push({u:900,k:'cutter',c:5,r:4},{u:901,k:'cutter',c:5,r:4,z:'hall'},{u:902,k:'shelf',c:3,r:-1},{u:903,k:'crate',c:0,r:9});S.power='weights';S.help=[]");
  const sp=u=>`speed(S.put.find(o=>o.u===${u}))`;near(none(sp(900)),w('factory',sp(900)),1.25,'factory: machines in the room');near(none(sp(901)),w('factory',sp(901)),1,'and not in the other');
