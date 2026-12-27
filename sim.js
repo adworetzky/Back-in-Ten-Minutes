@@ -88,6 +88,8 @@ const PLU={mouse:'wind-up mice',music:'music boxes',sight:'sighting glasses',wea
 const have=k=>k==='link'?S.links||0:ITEM[k]&&ITEM[k][1]==='kit'?kitN(k):isGood(k)?(S.goods[k]||[0,0,0,0]).reduce((a,b)=>a+b,0):n0(S.st,k)+n0(S.bag,k);
 // what each workshop is for, if you have said (style.js): S.sty={shop:'factory',hall:'show'}. One in each room, and never the same in both
 const styleOf=z=>S.sty&&S.sty[z],styled=k=>!!S.sty&&(S.sty.shop===k||!!S.hall&&S.sty.hall===k),roomy=n=>styled('store')?Math.round(n*1.5):n;
+// three things set near each other (cozy.js): which corners there are, and in which room. Looked at again whenever the room may have changed
+const COZY={s:null,old:1,on:{}},cozy=k=>{if(COZY.s!==S||COZY.old){COZY.s=S;COZY.old=0;COZY.on=allCorners()}return COZY.on[k]};
 const cap=()=>roomy(40+25*count('crate')+(S.hall?60:0)),shelfCap=()=>roomy(12+10*count('shelf')+30*count('cabinet'));
 const kitN=k=>S.kit&&S.kit[k]?1:0,partsN=()=>{let n=0;for(const k in S.part)if(S.part[k])n++;return n};
 // a finish on finished things: beeswax, enamel or engraving. S.fin says what each kind gets from now on, S.finN how many on the shelf have it
@@ -111,7 +113,7 @@ const unload=()=>{let left=0;for(const k in S.bag){const a=S.bag[k];if(!a)contin
 const atLeast=(k,q)=>(S.goods[k]||[]).slice(q).reduce((a,b)=>a+b,0);
 const outOf=r=>REC[r].of||r,recName=r=>REC[r].n||ITEM[r][0];
 const maxMake=r=>{const R=REC[r];let n=1e9;for(const k in R.in)n=Math.min(n,Math.floor(have(k)/R.in[k]));const o=outOf(r);if(o==='link')return n;if(ITEM[o][1]==='kit')return kitN(o)?0:Math.min(1,n);return Math.max(0,Math.min(n,isGood(o)?shelfCap()-goodsN():Math.ceil((cap()-n0(S.st,o))/R.out)))};
-const addXp=(c,n)=>{S.xp[c]=n0(S.xp,c)+n};
+const addXp=(c,n)=>{S.xp[c]=n0(S.xp,c)+n*(cozy('read')?1.1:1)};
 const rank=c=>{const x=n0(S.xp,c);return x>=RANK[4]?4:x>=RANK[3]?3:x>=RANK[2]?2:x>=RANK[1]?1:0};
 const friends=()=>Object.keys(S.friend).length;
 
@@ -131,7 +133,7 @@ const cellsOf=o=>{const[w,d]=hung(o)&&WALL[o.k]||size(o.k),s=[];for(let i=0;i<w;
 const zOf=o=>o.z||'shop',inZ=(z,L=S.put)=>L.filter(o=>zOf(o)===z);
 const beside=(a,b)=>zOf(a)===zOf(b)&&cellsOf(a).some(([x,y])=>cellsOf(b).some(([X,Y])=>Math.max(Math.abs(x-X),Math.abs(y-Y)/2)<=1));
 const linked=m=>!!m.j&&feeds(m,m)||S.put.some(o=>o!==m&&MACH[o.k]&&MACH[o.k].make&&beside(o,m)&&(feeds(o,m)||feeds(m,o)));
-const speed=m=>turns(m)*(linked(m)?1+BONUS*(G('engineer',2,0)?2:1):1)*(G('engineer',1,0)?1.2:1)*(G('neighbor',2,0)?1+.03*friends():1)*(G('engineer',3,0)?1.33:1)*(m.k==='table'&&S.hire.nora?1.25:1)*(m.k==='table'&&S.tobin?1.25:1)*(S.put.some(o=>o.k==='bigpress'&&zOf(o)===zOf(m))?2:1)*(styleOf(zOf(m))==='factory'?1.25:1)*roomHelp(m)*pow();
+const speed=m=>turns(m)*(linked(m)?1+BONUS*(G('engineer',2,0)?2:1):1)*(G('engineer',1,0)?1.2:1)*(G('neighbor',2,0)?1+.03*friends():1)*(G('engineer',3,0)?1.33:1)*(m.k==='table'&&S.hire.nora?1.25:1)*(m.k==='table'&&S.tobin?1.25:1)*(S.put.some(o=>o.k==='bigpress'&&zOf(o)===zOf(m))?2:1)*(styleOf(zOf(m))==='factory'?1.25:1)*(cozy('hours')===zOf(m)?1.05:1)*roomHelp(m)*pow();
 const recOf=m=>m.rec||MACH[m.k].make[0];
 // what turns the machines: the weights, the wind on the roof, the river, or steam
 const power=()=>S.power==='river'&&S.river?'river':S.power==='steam'&&count('boiler')&&n0(S.st,'charcoal')>0?'steam':S.vane&&S.power!=='weights'?'wind':'weights';
@@ -140,11 +142,11 @@ let clockNow=0;const gustiness=()=>1+.28*Math.sin(clockNow/54e4)+.12*Math.sin(cl
 const pow=()=>({river:S.ending==='keep'?2:1.35,steam:1.8,wind:gustiness(),weights:1})[power()];
 const roomHelp=m=>{let f=1;for(const h of S.help){if(knows(h,'tinker')&&zOf(m)==='shop')f+=.05;for(const[j,p]of inside.get(h)||[])if(j.where===zOf(m)){if(j.do==='carry')f+=.08*(1+.25*hlv(h))*p;if(j.do==='stoke'&&['pot','kiln','muffle','pit'].includes(m.k))f+=(.25+.05*hlv(h))*p}}return f};
 const windFull=()=>14400*Math.max(1,count('drive'))*(G('engineer',1,1)?2:1);
-const upCost=m=>{const M=MACH[m.k],l=lowL(m),f=G('engineer',2,1)?.67:1;return{c:Math.round(M.c*1.5*Math.pow(3,l)*f/5)*5,m:{gear:Math.min(120,4*l*l),brass:Math.min(60,3*l)}}};
+const upCost=m=>{const M=MACH[m.k],l=lowL(m),f=(G('engineer',2,1)?.67:1)*(cozy('paper')?.95:1);return{c:Math.round(M.c*1.5*Math.pow(3,l)*f/5)*5,m:{gear:Math.min(120,4*l*l),brass:Math.min(60,3*l)}}};
 const buyCost=k=>{const n=count(k)+boxN(k),f=G('engineer',2,1)?.67:1;return Math.round(MACH[k].c*Math.pow(k==='shelf'||k==='crate'?1.5:2.1,k==='crate'?Math.max(0,n-1):n)*f/5)*5};
 const fame=()=>(1+.09*partsN()+(S.over?.5:0))*(S.ending==='share'?1+.03*friends():1),maxL=()=>S.over?12:Math.max(5,partsN()+1);
-const priceOf=(k,q)=>ITEM[k][2]*fame()*(S.sign==='fine'&&q>1?1.4:S.sign==='many'?.9:1)*(q>1&&G('merchant',3,1)?1.33:1)*(q>1&&styled('studio')?1.1:1)*QV[q]*finX(k)*(S.want&&S.want.k===k?1.6:1)*(G('merchant',1,0)?1.15:1)*(G('sleuth',1,1)?1.1:1)*(G('neighbor',2,1)?1+.03*friends():1);
-const custRate=()=>(S.stat.sold<3?1/22:1/55)*(1+Math.min(1.6,S.stat.sold/150))*(1+count('till')*.33)*(styled('show')?1.33:1)*(G('merchant',1,1)?1.33:1)*(S.windback?1.25:1)*(1+.08*partsN())*(S.sign==='fine'?.75:S.sign==='many'?1.5:1)*(1+.25*count('cabinet'))*(G('neighbor',3,0)?1.5:1)*(S.hire.pip?1.2:1)*(1+.12*Object.keys(S.proj).length)*Math.pow(2,n0(S,'roads'))*(S.ending==='go'?1.4:1)*(S.boon==='share'?1.5:1)*(S.rail==='yes'?1.5:S.rail==='deal'?1.3:1);
+const priceOf=(k,q)=>ITEM[k][2]*fame()*(S.sign==='fine'&&q>1?1.4:S.sign==='many'?.9:1)*(q>1&&G('merchant',3,1)?1.33:1)*(q>1&&styled('studio')?1.1:1)*(q>1&&cozy('odd')?1.05:1)*(ITEM[k][3]==='toy'&&cozy('audience')?1.1:1)*QV[q]*finX(k)*(S.want&&S.want.k===k?1.6:1)*(G('merchant',1,0)?1.15:1)*(G('sleuth',1,1)?1.1:1)*(G('neighbor',2,1)?1+.03*friends():1);
+const custRate=()=>(S.stat.sold<3?1/22:1/55)*(1+Math.min(1.6,S.stat.sold/150))*(1+count('till')*.33)*(styled('show')?1.33:1)*(cozy('tea')?1.05:1)*(G('merchant',1,1)?1.33:1)*(S.windback?1.25:1)*(1+.08*partsN())*(S.sign==='fine'?.75:S.sign==='many'?1.5:1)*(1+.25*count('cabinet'))*(G('neighbor',3,0)?1.5:1)*(S.hire.pip?1.2:1)*(1+.12*Object.keys(S.proj).length)*Math.pow(2,n0(S,'roads'))*(S.ending==='go'?1.4:1)*(S.boon==='share'?1.5:1)*(S.rail==='yes'?1.5:S.rail==='deal'?1.3:1);
 // what is set aside for your pin and your jobs (aside.js works it out): HOLD how much of each thing, KEEP which finished ones, MAKE how many of a thing are wanted, FOR_[a][b] how much of b is there to make a
 let KEEP=[],HOLD={},MAKE={},FOR_={},asideT=0;
 // what the machines must leave of a thing. One making something a job still wants may use what is there for that
@@ -189,7 +191,7 @@ function errand(h,o,now){const n=Math.max(1,Math.round(crewLoad(h,o,3+hlv(h))*(M
   if(o.do==='sell'){for(let i=0;i<Math.ceil(n/3*[1,1.5,2][bag]);i++){const k=GOOD.filter(k=>S.sale[k]!==0&&[0,1,2,3].some(q=>canSell(k,q))).pop();if(!k)break;const q=[0,1,2,3].find(i=>canSell(k,i)),p=Math.round(priceOf(k,q)*(knows(h,'tongue')?1:.85));out1(k,q);S.p+=p;S.stat.sold++;S.stat.earn+=p;LEDGER.sold(k,1,p,'help');ok=1}}
   if(o.do==='post'){let m=1+bag;for(let i=0;i<S.orders.length&&m;i++)if(S.orders[i]&&!S.orders[i].t&&spare_(S.orders[i].k,S.orders[i].q||0,S.orders[i].n)&&fillOrder(i,now)){ok=1;m--}}
   return ok?1:0}
-function helpTick(dt,now,ev){const f=(G('engineer',3,1)?1.33:1)*(styled('store')?1.2:1),lr=G('neighbor',3,1)?2:1,by={},jobs=new Map();
+function helpTick(dt,now,ev){const f=(G('engineer',3,1)?1.33:1)*(styled('store')?1.2:1),lr=(G('neighbor',3,1)?2:1)*(cozy('nap')?1.1:1),by={},jobs=new Map();
  for(const h of S.help){let L=fitting(h,knows(h,'both')?2:1);if(!L.length&&knows(h,'init')){const i=ownIdea();if(i)L=[i]}h.now=L[0]||null;if(L[1])h.also=L[1];else delete h.also;jobs.set(h,L);for(const o of L)(by[IND[o.do]?'in:'+o.where:o.where]||(by[IND[o.do]?'in:'+o.where:o.where]=[])).push(h)}
  for(const h of S.help){const M=METAL[h.m]||METAL.brass,L=jobs.get(h),lrn=M[4]*lr*crewWit(h),slow=L.length>1?.67:1;crewOwn(h,dt);if(!L.length){h.xp+=dt/400*lrn;inside.delete(h);continue}
   const rate=[];L.forEach((o,i)=>{const pace=crewPace(h,o,by)*slow;if(IND[o.do]){rate.push([o,Math.min(3,pace)]);h.xp+=dt/150*lrn*slow;return}
@@ -218,7 +220,7 @@ function away(now){ // what happened while you were out: up to 8 hours
 const WHO=['A school in Lower Marrow','The harbor master at Saltry','Mrs. Quill, who has written before','A hotel with forty rooms','A man who signs himself "Punctual"','The widow Ansty, by return','A toy shop on the coast','The night porter, Hollin Station','A baker who has heard about Bettany\'s','Two brothers who share one clock'];
 function newOrder(now){const K=GOOD.filter(k=>S.rec.includes(k)&&k!=='grand'&&(S.once['made_'+k]||k==='mouse'||k==='closer'));const k=K[Math.floor(RND()*K.length)],v=ITEM[k][2],n=v<30?3+Math.floor(RND()*4):v<100?2+Math.floor(RND()*3):1+Math.floor(RND()*2),q=RND()<.3?2:0,big=S.over?6:S.rail==='yes'?3:S.rail==='deal'?2:1,N=n*big,pay=Math.round(v*N*(q?2.3:1.6)*fame()/5)*5,x=RND(),bonus=x<.3?['steel',4]:x<.5?['glass',2]:x<.65?['wool',3]:null;return{k,n:N,q,pay,bonus,who:WHO[Math.floor(RND()*WHO.length)],t:0}}
 function orders(now){while(S.orders.length<3)S.orders.push(newOrder(now));S.orders=S.orders.map(o=>o.t&&now>=o.t?newOrder(now):o);return S.orders}
-const orderPay=o=>Math.round(o.pay*(G('merchant',2,0)?1.5:1)*(styled('post')?1.4:1));
+const orderPay=o=>Math.round(o.pay*(G('merchant',2,0)?1.5:1)*(styled('post')?1.4:1)*(cozy('far')?1.05:1));
 function fillOrder(i,now){const o=S.orders[i];if(!o||o.t||atLeast(o.k,o.q)<o.n)return 0;take(o.k,o.n,o.q);const p=orderPay(o);S.p+=p;S.stat.earn+=p;S.stat.order++;LEDGER.sold(o.k,o.n,p,'post');if(o.bonus)give(...o.bonus);addXp('merchant',8);S.orders[i]={...o,t:now+(G('merchant',3,0)?4:8)*(styled('post')?.5:1)*60e3};return p}
 
 // ---------- keeping a game

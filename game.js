@@ -80,7 +80,7 @@ const tip=(s,d=6)=>{$('tip').textContent=s;$('tip').hidden=!s;tt=d};
 const float=(x,y,s)=>floats.push({x,y,s,t:0});
 
 // ---------- gathering
-const back=i=>NODE[NODES[i][0]].back*1000*(G('wanderer',2,0)?.5:1)*(S.part.gov?.7:1),up=i=>!(S.nodes[i]>Date.now());
+const back=i=>NODE[NODES[i][0]].back*1000*(G('wanderer',2,0)?.5:1)*(S.part.gov?.7:1)*(cozy('green')?.9:1),up=i=>!(S.nodes[i]>Date.now());
 function gather(i){if(gath||!up(i))return;if(bagN()>=bagCap()){UI.toast('Your bag is full. Empty it at the shop.');return}const N=NODE[NODES[i][0]],[X]=npos(i);pl.d=X<pl.x-4?'l':X>pl.x+4?'s':'b';gath={i,p:0,dur:1.5/(N.tool?1+.35*(S.tool[N.tool]-1):1),hit:0,good:0};if(!S.once.ring){S.once.ring=1;tip('Tap again as the ring reaches the red for one extra.',5)}}
 function strike(){if(!gath||gath.good)return;if(gath.p>.68&&gath.p<.9)gath.good=1;else gath.good=-1;tickSound(gath.good>0?2600:700,.06)}
 function gathered(){const i=gath.i,k=NODES[i][0],N=NODE[k];let n=N.lo+Math.floor(RND()*(N.hi-N.lo+1))+(gath.good>0?1:0)+(N.tool?S.tool[N.tool]-1:0)+(G('wanderer',1,1)?1:0)+(k==='scrap'&&S.scrapPlus?2:0);if((N.give==='silver'||N.give==='tin')&&G('sleuth',3,0))n+=2;if(N.tool==='pick'&&G('wanderer',3,0))n++;n=Math.min(n,bagCap()-bagN());S.bag[N.give]=n0(S.bag,N.give)+n;S.nodes[i]=Date.now()+back(i);S.fetched=n0(S,'fetched')+1;addXp('wanderer',2);const[X,Y]=npos(i);float(X,Y-30,`${n} ${ITEM[N.give][0].toLowerCase()}`);gath=null;UI.hud();GAME.step('gather');if(!S.place&&S.fetched>=12&&!S.once.tipfetch&&partsN()<2&&!S.help.length&&st('start')==='done'){S.once.tipfetch=1;tip(`Your back aches. ${S.windback?'Once two pieces of the great clock are home':'Later on'}, you can build a helper to do the fetching.`,9)}}
@@ -177,7 +177,7 @@ function setDown(u){const i=S.box.findIndex(o=>o.u==u);if(i<0)return;const f=spo
 const PAGE=10;let said='';const say=s=>{said=s;$('say').textContent=s};GAME.say=say;GAME.zone=()=>Zn();
 function tray(){const B=S.box,n=B.length,many=n>PAGE,per=many?PAGE-1:PAGE,P_=many?Math.ceil(n/per):1;ARR.page=ARR.page%P_;$('slots').innerHTML=B.slice(ARR.page*per,ARR.page*per+per).map(o=>`<button data-u="${o.u}" aria-label="${nameOf(o.k)}, put it in the shop">${thing(o.k,56,o.l,inOne(o))}</button>`).join('')+(many?`<button id="more">More<small>${ARR.page+1} of ${P_}</small></button>`:'');
  for(const b of $('slots').querySelectorAll('[data-u]')){const o=B.find(q=>q.u==b.dataset.u);b.onpointerdown=e=>{e.preventDefault();try{b.releasePointerCapture(e.pointerId)}catch{}ARR.sel=0;drag={o,k:o.k,ox:widthOf(o.k)*TL/2,oy:-10,sx:e.clientX,sy:e.clientY,x0:e.clientX,y0:e.clientY,tray:1,id:e.pointerId}};b.onclick=e=>{if(!e.detail)setDown(o.u)}}
- if(many)$('more').onclick=()=>{ARR.page++;tray()};said='';tools();fit()}
+ if(many)$('more').onclick=()=>{ARR.page++;tray()};said='';const news=cornerNews(Zn());tools();if(news)say(news);fit()}
 // what can be done now: with the thing you picked, or with the room
 function tools(){const o=mine().find(o=>o.u===ARR.sel),z=Zn(),M=o&&MACH[o.k]&&MACH[o.k].make;if(!o)ARR.sel=0;const L=o?[...(o.k==='bench'||o.k==='stove'?[]:[['away','Put it away']]),...(WALL[o.k]?[['up',hung(o)?'Take it down':'Hang it up']]:[])]:[...(ARR.can(z)?[['undo','Undo']]:[]),['lays','Room'],...(ARR.pairs(mine()).length||mine().filter(o=>MACH[o.k]&&MACH[o.k].make).length>1?[['links',ARR.show?'Hide links':'Links']]:[])];
  $('atools').innerHTML=L.map(([k,t])=>`<button class="q" data-t="${k}">${t}</button>`).join('');for(const b of $('atools').children)b.onclick=()=>TOOL[b.dataset.t]();
@@ -319,7 +319,7 @@ async function start(h){let d=h&&h.S,how='ok';if(!d){const r=await VAULT.start()
 // once in a long while, a word about keeping a file
 function remind(){const f=VAULT.filed(),at=Math.max(f.play||0,f.nagPlay||0),wait=f.t||f.nagT?[5*3600,7]:[2400,0];if(playT<at)return;if(playT-at<wait[0]||Date.now()-Math.max(f.t||0,f.nagT||0)<wait[1]*864e5)return;VAULT.file_({nagT:Date.now(),nagPlay:playT});setTimeout(()=>{if(!UI.open)tip('You have put some hours into this. To be sure of it, save a file: tap Notes, then Save.',10)},3500)}
 GAME.land=n=>{const L=LS[n];if(scene!==L){if(L===town)buildTown();else buildLand(n)}return L};
-GAME.dbg={now,load,pics,get fadeTo(){return fadeTo},get way(){return way},guests:()=>guests,get pl(){return pl},get cam(){return cam},get Z(){return Z},get path(){return path},get near(){return near},get gath(){return gath},folk,town,rooms,send,toScreen,spots,use,go,zoom,tu,strike,get arranging(){return arranging}};
+GAME.dbg={backOf:i=>back(i),now,load,pics,get fadeTo(){return fadeTo},get way(){return way},guests:()=>guests,get pl(){return pl},get cam(){return cam},get Z(){return Z},get path(){return path},get near(){return near},get gath(){return gath},folk,town,rooms,send,toScreen,spots,use,go,zoom,tu,strike,get arranging(){return arranging}};
 const hot=window.claude&&window.claude.hot;try{hot&&hot.snapshot&&hot.snapshot(()=>({S}))}catch{}
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
 }

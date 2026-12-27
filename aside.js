@@ -12,7 +12,7 @@ const ASK={
 // what a job wants now: [[things, least quality, count what is behind them too]]
 const jobWants=id=>{const o=OLDNEED[id],i=S.q[id];if(o&&i===o[0])return id==='una'?[[{music:1},2],[{mouse:1},2,1]]:[[{[o[1]]:o[2]},o[3]||0]];const s=stepOf(id),m=s&&val(s.need);if(m&&Object.keys(m).length)return[[m,s.q||0]];const A=ASK[id]&&(ASK[id][i]||id==='wind'&&ASK.wind[1]);return A?val(A):[]};
 let KEEP_WHY={};
-const keepBack=()=>{const lim=cap(),H={},MK={},F={},W={},G=[],left={},soon={},src=[];HOLD=H;MAKE=MK;FOR_=F;KEEP=G;KEEP_WHY=W;if(S.noaside)return;
+const keepBack=()=>{COZY.old=1;const lim=cap(),H={},MK={},F={},W={},G=[],left={},soon={},src=[];HOLD=H;MAKE=MK;FOR_=F;KEEP=G;KEEP_WHY=W;if(S.noaside)return;
  const p=S.pin&&S.pin.keep!==0?pinned():null,first=GAME.scene?GAME.tracked():null;
  if(p){src.push([p.t+', pinned',[[p.m,p.q||0]],1]);if(p.rec)soon[outOf(p.rec)]=p.out*p.n}
  const jobs=Object.keys(S.goal||{}).filter(id=>!(p&&(p.id==='j:'+id||id==='wind'&&p.id==='m:vane'))).sort((a,b)=>(b===first)-(a===first));
