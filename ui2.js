@@ -103,6 +103,6 @@ ACT.mendj=()=>UI.mendJob();
 ACT.benchask=i=>{const p=asks('bench')[i][1]();if(p)UI.talk('',p)};
 
 // ---------- the case so far
-const caseBook=()=>{const L=S.notes.filter(n=>n[0]==='case');return`${L.length?`<details><summary>What happened to Ottoline (${L.length} clue${L.length>1?'s':''})</summary>${L.map(n=>`<p class="n">${esc(n[1])}</p>`).join('')}</details>`:''}${drumBook()}`};
+const caseBook=()=>{const L=S.notes.filter(n=>n[0]==='case');return`${L.length&&!caseOpen()?`<details><summary>What happened to Ottoline (${L.length} clue${L.length>1?'s':''})</summary>${L.map(n=>`<p class="n">${esc(n[1])}</p>`).join('')}</details>`:''}${drumBook()}`};
 // what Ottoline's voice has said out of Tuppence, one piece of the clock at a time
 const drumBook=()=>{const L=S.place?[]:Object.keys(S.part).filter(k=>DRUM[k]);return L.length?`<details><summary>What Tuppence's drum has said</summary>${L.map(k=>`<p class="n">${esc(DRUM[k])}</p>`).join('')}</details>`:''};

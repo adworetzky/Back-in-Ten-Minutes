@@ -52,7 +52,7 @@ const HINT=(()=>{let cur=null,sig='',wait=0,tt=0,best=1e9,moved=0,lx=0,ly=0,show
    return say('line',9,'This line says what to do next. The red arrow shows where.','#goal',()=>(D.way||{}).t!==t)}
   if(q!=='done'){const n=n0(S,'fetched');if(/scrap heap/.test(t))return say('heap',6,'You need scrap. Follow the red arrow to a heap, stand beside it, and tap the red button.',arrow,()=>n0(S,'fetched')>n);if(/steel/.test(t))return say('tostall',6,'Steel makes springs. The stall by the inn sells it. The red arrow shows the way.',arrow,()=>UI.open&&UI.open.is==='stall');if(q!==3&&w.p)return say('home',7,`Back to your shop now. Next: ${t[0].toLowerCase()+t.slice(1).replace(/\.$/,'')}.`,arrow,()=>GAME.scene.hall);return null}
   // the machines run. Now it is the village, and who to talk to
-  if(w.item==='bench'&&!st('clock'))return sc.hall?say('clock',3,'The shop runs now, and the village comes next. Begin with the wrapped clock. It is on your bench.',spot(/^bench/),()=>UI.open&&UI.open.at_):null;
+  if(w.item==='bench'&&!st('clock'))return sc.hall?say('clock',3,'The shop runs. Now for the village, and what it knows about Ottoline. Begin with the wrapped clock on your bench.',spot(/^bench/),()=>UI.open&&UI.open.at_):null;
   if(sc.hall){const m=S.put.find(m=>MACH[m.k]&&MACH[m.k].make&&m.why&&ITEM[m.why]&&!m.busy&&!m.off);
    if(!l.away)return say('away',2,'The shop goes on working while you are out. Go and see who needs help. The door is here.',spot(/^out/),()=>GAME.scene.out);
    if(m&&!l.feed&&powered()){const d=firstStep({[m.why]:have(m.why)+1});return d&&say('feed',5,`The ${MACH[m.k].n.toLowerCase()} has stopped. ${needSays(d).replace('This needs','It needs')}`,spot(new RegExp(`^${m.k}:${m.u}$`)),()=>m.busy)}}
