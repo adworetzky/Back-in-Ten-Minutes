@@ -42,7 +42,7 @@ From then on the two are separate games. Go on with only one of them.
 
 ## Something looks wrong
 
-Close the page and open it again. The game saves all the time, so you lose nothing. If a new version came out, that also loads it.
+Close the page and open it again. The game saves all the time, so you lose nothing. If a new version came out, that also loads it. An update never takes anything away: your game opens as you left it, and a copy from before is kept with the earlier copies.
 
 ---
 

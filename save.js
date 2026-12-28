@@ -1,6 +1,6 @@
 // Dwell: keeping the game. The game itself, earlier copies of it, a second copy somewhere else, and a file you can hold on to.
 // A saved game is one JSON object. v is the format, t when it was saved, play how many seconds it has been played, seed which game it is.
-const VER='2026-12-28.12'; // change this when the game changes, and a copy is taken before the new one touches anything
+const VER='2026-12-28.13'; // change this when the game changes, and a copy is taken before the new one touches anything
 const VAULT=(()=>{
 const KEY='dwell-1',OLD='dwell-walk-1',PRE='dwell-keep-',FILE='dwell-file';let last=null,otherT=0,seen={},idbT=0,idb=null,keptPlay=0;
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}},drop=k=>{try{localStorage.removeItem(k)}catch{}};
@@ -32,7 +32,7 @@ async function start(){let raw=get(KEY)??get(OLD);const now=await soon(second('n
  if(raw&&!d){aside=keep(raw,'broken');state='broken'}
  if(b&&(!d||(b.t||0)>(d.t||0)+5000)){if(d)keep(raw,'other');else if(raw)state='second';d=b;raw=now}
  else if(!d){if(state!=='broken')state=list().some(m=>m.ok)?'gone':'new'}
- if(d){if(get('dwell-ver')!==VER)keep(raw,'update');else keep(raw,'open')}put('dwell-ver',VER);keptPlay=d&&d.play||0;return{d,state,aside}}
+ const was=get('dwell-ver')||'';if(d){if(was!==VER)keep(raw,'update');else keep(raw,'open')}put('dwell-ver',VER);keptPlay=d&&d.play||0;return{d,state,aside,was}}
 // saving. it says so when it can't
 function write(x,play,now_){const cur=get(KEY);if(cur!=null&&last!=null&&cur!==last&&Date.now()-otherT>6e5&&good(cur)){otherT=Date.now();keep(cur,'other')}
  const ok=put(KEY,x);if(ok)last=x;if(now_||!ok||Date.now()-idbT>3e4){idbT=Date.now();second('now',x)}if(ok&&play-keptPlay>=600)keep(x,'auto');return ok}

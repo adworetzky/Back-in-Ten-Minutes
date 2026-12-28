@@ -1,6 +1,6 @@
 // The opening: what you came to find out, what she left lying about, who can be asked, and the callings after the first neighbor. Older games are asked nothing.
 const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
-const load=f=>({...JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),t:Date.now()});
+const load=f=>({ver:'9999-1-1.1',...JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),t:Date.now()});
 const go=async(g,n)=>{const D=g.X.GAME.dbg;D.go(n);for(let i=0;i<40&&(D.fadeTo||i<4||g.X.GAME.scene.name!==n);i++){g.run(.3,1/10);await g.wait(5)}};
 (async()=>{const g=await H({noimg:1,w:375,h:667}),{X,d}=g,e=X.evalIn,U=X.UI,S=()=>X.S,D=X.GAME.dbg,place=()=>d.getElementById('place').textContent,notes=()=>{U.shut();U.book('notes');const t=g.text().replace(/\s+/g,' ');U.shut();return t},T=[];
  const use=re=>{const s=D.spots().find(s=>re.test(s.id));if(!s)throw Error('no '+re);D.use(s);g.run(.1)};

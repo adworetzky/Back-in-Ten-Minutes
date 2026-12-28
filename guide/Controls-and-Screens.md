@@ -43,6 +43,16 @@ Open **Notes**, then **People**. Everybody you have met is there, and whoever wa
 
 On any recipe or machine, tap **Pin**. The top line then shows what you still need, step by step. You can say how many you want, and ask for the arrow with **Point the way**. The materials for it are set aside, so your machines don't use them up. You can pin one thing at a time.
 
+A **mending job** can be pinned too: look at it on your bench, and tap **Pin**. The pin comes off by itself when you hand the job in.
+
+## Nothing to do but wait?
+
+Open **Notes**. While your jobs are waiting, **While you wait** lists what else there is: things to mend, orders you can send, machines you have never built, and what the village could use. Each has a button that takes you to it. While you still have jobs to do, the same list is folded under **Also worth doing**.
+
+## What is new
+
+When the game has been updated, it tells you once what is new for you. To read it again, look at the bottom of **Notes**.
+
 ## The Stores page
 
 It shows every material and thing you have. Tap one to see what it is for, where to get it, and what is set aside for a job.

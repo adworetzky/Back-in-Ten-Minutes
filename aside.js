@@ -17,7 +17,7 @@ const keepBack=()=>{COZY.old=1;const lim=cap(),H={},MK={},F={},W={},G=[],left={}
  if(p){src.push([p.t+', pinned',[[p.m,p.q||0]],1]);if(p.rec)soon[outOf(p.rec)]=p.out*p.n}
  const jobs=Object.keys(S.goal||{}).filter(id=>!(p&&(p.id==='j:'+id||id==='wind'&&p.id==='m:vane'))).sort((a,b)=>(b===first)-(a===first));
  for(const id of jobs)src.push([QUEST[id],jobWants(id),id===first]);
- if(S.mend&&!S.mend.done&&MEND[S.mend.i])src.push([MEND[S.mend.i][0],[[MEND[S.mend.i][3]]],0]);
+ if(S.mend&&!S.mend.done&&MEND[S.mend.i]&&!(p&&p.id===MENDPIN))src.push([MEND[S.mend.i][0],[[MEND[S.mend.i][3]]],0]);
  const note_=(k,t,n,d)=>{const L=W[k]=W[k]||[],w=L.find(w=>w[0]===t);if(w){w[1]+=n;w[2]=w[2]||d}else L.push([t,n,d])};
  for(const[t,ways,top]of src)ways.forEach(([m,q=0,all],i)=>{
   const go=(k,n,q,deep,to)=>{if(k==='link'||!ITEM[k])return;const kit=ITEM[k][1]==='kit',good=isGood(k);

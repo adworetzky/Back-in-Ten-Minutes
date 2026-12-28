@@ -1,6 +1,6 @@
 // What you hear: nothing before the first touch, nothing with the sound off, nothing in a hushed place, and each place only what its story allows. No phone is asked: this stands in for one.
 const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
-const load=f=>({...JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),t:Date.now()});
+const load=f=>({ver:'9999-1-1.1',...JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),t:Date.now()});
 // a stand-in for the phone's sound: it only writes down what it is given
 const phone=(w,o={})=>{Object.defineProperty(w.document,'hidden',{value:false,configurable:true});const L=[];w.LOG=L;w.MADE=0;const par=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(v){this.value=v}}),node=k=>({k,gain:par(),frequency:par(),threshold:par(),ratio:par(),playbackRate:par(),connect(n){this.to=n;return n},disconnect(){this.off=1},start(){if(o.breaks)throw Error('no');L.push(this)},stop(){this.done=1}});
  w.AudioContext=class{constructor(){w.MADE++;this.state='suspended';this.destination=node('end');w.CTX=this}get currentTime(){return w.Date.now()/1000}resume(){this.state='running';return Promise.resolve()}suspend(){this.state='suspended'}createBufferSource(){return node('buf')}createGain(){return node('gain')}createOscillator(){return node('osc')}createDynamicsCompressor(){return node('press')}createBuffer(c,n){const a=new Float32Array(n);return{length:n,getChannelData:()=>a}}}};

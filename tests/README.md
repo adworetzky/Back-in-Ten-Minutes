@@ -20,6 +20,9 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `clues.js` | the puzzles show the clues you've found and who is left to ask, on a save made halfway |
 | `taught.js` | what you can't make yet says who teaches it and what comes next, in every save, and nothing is out of reach |
 | `pin.js` | pinning a recipe, build or job: what's missing, folding, keeping it, and older games opening with nothing pinned |
+| `todo.js` | what there is to do while the jobs wait, a way to each thing on the list, and the pin on a mending job |
+| `news.js` | what is new is told once to a game from an older version, by where that game is, and every version says something in `news.js` |
+| `oldsaves.js` | games kept by nine earlier versions at up to 14 stages (`oldsaves/`): opened with nothing changed, played on with nothing lost |
 | `scripts.js` | the scripts load one after another as on the page, and all carry the same version as `VER` in `save.js` |
 | `stats.js` | the Stats page counts what really happened, stays small, and is kept, dropped if damaged, and empty in older games |
 | `waits.js` | a job that has to wait says for what, in the notes and the goal line, and says when it can go on |
@@ -49,3 +52,8 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `beam.js`, `tuning.js` | the puzzles can always be solved |
 
 Run them from this folder. `newplayer.js` waits on real time, so it can fail on a very busy machine.
+
+## Every release
+
+1. **Older games stay whole.** `oldsaves.js` opens games written by the earlier versions themselves, compares everything in them, plays on, stays away six hours and opens them again. When a release adds something to keep in the save, add games made by that version: `oldsaves/v28.12-p3.json.gz` is version 2026-12-28.12 with three pieces back.
+2. **Players are told.** Give the new `VER` a line in `NEWS` in `news.js`, with `if` for what a game must have before it can use the thing, or put it in `QUIET` when there is nothing to tell. Never name what a player hasn't met. `news.js` in here fails without it.
