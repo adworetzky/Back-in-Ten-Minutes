@@ -26,6 +26,7 @@ const {SOUND,BED}=(()=>{let s=1;const seed=n=>{s=n},no=()=>{s=(s*16807)%21474836
   cutter:()=>row([0,.05,.1,.15].map((t,i)=>[t,metal(1500+i*40,.01),1-i*.15]),.25),winder:()=>row([0,.09,.16,.22,.27].map((t,i)=>[t,wood(700+i*60,.012),.8]),.35),sawing:()=>puff(.34,band(600,2600),t=>Math.sin(Math.PI*Math.min(1,t/.34))*(.7+.3*Math.sin(TAU*60*t)),12),pot:()=>row([[0,[[310,1,.04]]],[.06,[[420,1,.035]],.8],[.21,[[360,1,.04]],.7]],.4),table:()=>row([[0,wood(1250,.012)],[.3,wood(980,.014),.8]],.42),press:()=>both(row([[0,wood(230,.05)],[.12,metal(900,.03),.4]],.35),times(puff(.05,low(1000),t=>Math.exp(-t/.012)),.7)),steam:()=>puff(.5,high(1500),t=>hump(t,.06,.12),13),
   // people, doors and paper
   coin:()=>row([[0,metal(3100,.05)],[.075,metal(3900,.09),.8]],.5),shopbell:()=>row([[0,metal(1870,.22)],[.13,metal(1870,.26),.6]],1.4),door:()=>both(row([[0,wood(1400,.01),.5],[.09,wood(270,.045)]],.35),times(puff(.2,band(300,1200),t=>t<.09?0:hump(t-.09,.01,.03)),.6)),paper:()=>puff(.16,high(2200),t=>hump(t,.03,.025)+(t>.07?.5*hump(t-.07,.02,.025):0),14),tap:()=>row([[0,wood(520,.012)]],.06)};
+ for(const[k,M,l]of[[0,pluck(1175,.35),.9],[1,pluck(784,.4),1],[2,pluck(587,.4),1.1],[3,wood(196,.07),.5]])S_['organ'+k]=()=>row([[0,M]],l);
  // a piece of noise that can go round and round: the end is mixed into the start
  const loop=(sec,f,n)=>{seed(n);const x=RATE>>1,a=make(sec+.5,f),L=a.length-x,b=a.slice(0,L);for(let i=0;i<x;i++){const k=i/x;b[i]=a[i]*Math.sqrt(k)+a[L+i]*Math.sqrt(1-k)}return b};
  const B_={
@@ -41,7 +42,7 @@ const {SOUND,BED}=(()=>{let s=1;const seed=n=>{s=n},no=()=>{s=(s*16807)%21474836
  return{SOUND:kept(S_,1),BED:kept(B_,0)}})();
 // how loud each is, how soon it may come again (in seconds), and how much it varies
 const LOUD={floor:[.05,.1,.09],grit:[.045,.1,.12],snow:[.06,.1,.12],chop:[.2,.05,.07],pick:[.12,.05,.05],scrap:[.11,.05,.1],scoop:[.13,.05,.1],rustle:[.09,.05,.1],good:[.1,0,0],dull:[.16,0,0],saw:[.1,.11,.08],cut:[.12,.05,.05],click:[.09,.03,.02],tock:[.16,.05,0],tick:[.08,.03,.04],bellows:[.13,.05,.06],ratchet:[.15,.2,0],hammer:[.11,.1,.02],drop:[.2,.05,.05],rough:[.09,0,0],plain:[.085,0,0],fine:[.09,0,0],best:[.1,0,0],done:[.09,.5,0],piece:[.17,1,0],
- cutter:[.05,0,.04],winder:[.05,0,.05],sawing:[.045,0,.05],pot:[.05,0,.08],table:[.045,0,.02],press:[.07,0,.04],steam:[.03,0,.05],coin:[.075,.12,.03],shopbell:[.05,4,.01],door:[.15,.3,.04],paper:[.05,.15,.08],tap:[.06,.05,.04]};
+ organ0:[.07,0,0],organ1:[.08,0,0],organ2:[.08,0,0],organ3:[.13,0,0],cutter:[.05,0,.04],winder:[.05,0,.05],sawing:[.045,0,.05],pot:[.05,0,.08],table:[.045,0,.02],press:[.07,0,.04],steam:[.03,0,.05],coin:[.075,.12,.03],shopbell:[.05,4,.01],door:[.15,.3,.04],paper:[.05,.15,.08],tap:[.06,.05,.04]};
 const BEDS={wind:.035,river:.05,sea:.05,rain:.04,fire:.045,bees:.016,deep:.05};
 // which machine sounds like what, and how often
 const HUMS={cutter:['cutter',1.3],winder:['winder',1.9],saw:['sawing',1.25],pot:['pot',2.1],table:['table',1.7],press:['press',2.3],pit:['press',3.1],bigpress:['press',1.6],boiler:['steam',2.8]};

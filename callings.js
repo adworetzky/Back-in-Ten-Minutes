@@ -57,7 +57,7 @@ const callSpeed=m=>(going('push')?2:1)*(!playing_&&G('engineer',5,1)?1.25:1)*(m.
 const callPrice=()=>(G('merchant',7,0)?1.2:1)*(G('sleuth',6,0)?1+.01*Math.min(40,Object.keys(S.clue).length):1)*(1+.01*past_());
 // what a machine starts on: what you told it, or, with a gift for it, the dearest other thing it could start on now
 const canStart=(m,r)=>{const o=outOf(r),I=REC[r].in;if(isGood(o)?goodsN()>=shelfCap():n0(S.st,o)>=Math.min(cap(),m.max||cap()))return false;return Object.keys(I).every(k=>n0(S.st,k)>=I[k]&&n0(S.st,k)-I[k]>=held(k,o))};
-const jobOf=m=>{const r=recOf(m),L=MACH[m.k].make;if(L.length<2||!G('engineer',4,0)||m.busy&&!m.j||canStart(m,r))return r;return L.filter(q=>q!==r&&q!=='grand'&&(!isGood(q)||S.rec.includes(q)&&S.sale[q]!==0&&ITEM[q][2]*8>=ITEM[outOf(r)][2])&&canStart(m,q)).sort((a,b)=>ITEM[outOf(b)][2]-ITEM[outOf(a)][2])[0]||r};
+const jobOf=m=>{const c=BX.card(m);if(c!==undefined)return c;const r=recOf(m),L=MACH[m.k].make;if(L.length<2||!G('engineer',4,0)||m.busy&&!m.j||canStart(m,r))return r;return L.filter(q=>q!==r&&q!=='grand'&&(!isGood(q)||S.rec.includes(q)&&S.sale[q]!==0&&ITEM[q][2]*8>=ITEM[outOf(r)][2])&&canStart(m,q)).sort((a,b)=>ITEM[outOf(b)][2]-ITEM[outOf(a)][2])[0]||r};
 const postAll=now=>{orders(now).forEach((o,i)=>{if(!o.t&&spare_(o.k,o.q||0,orderN(o)))fillOrder(i,now)})};
 const outThere=()=>[...new Set(fetchList('any'))],lows=(n,L)=>L.slice().sort((a,b)=>n0(S.st,a)-n0(S.st,b)).slice(0,n);
 const doorstep=()=>{const L=lows(3,outThere()).map(k=>[k,give(k,Math.ceil((4+friends())/(k==='silver'?3:1)))]).filter(l=>l[1]>0);return L.length?L:null};

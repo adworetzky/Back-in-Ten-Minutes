@@ -122,6 +122,16 @@ Bring 20 wood, 10 steel and 6 springs.
 | A workshop that walks | 40,000,000 | 40 castings, 300 gears and 90 steel |
 
 
+**The ceiling of stars** is a big build, made in three parts like the [others](Big-Builds.md):
+
+| Part | Materials | What it brings |
+| --- | --- | --- |
+| 1. The stand | 800 steel, 60 castings and 600 wood | Three brass feet, and a great deal of patience. |
+| 2. The dark lantern | 600 glass, 150 silver and 800 brass | A globe with nothing in it. |
+| 3. The lamp | 90 castings, 250 silver and 400 clock oil | The first star. |
+
+Then you light stars, one at a time and without end. Each makes one thing 1% better: machines, prices, customers or helpers. The first costs a million pennies, and each costs 8% more than the last. Every five make a picture that you can name.
+
 **Roads.** At the coach you can open roads to other towns. Each one doubles your customers.
 
 | Road to | Pennies | And |

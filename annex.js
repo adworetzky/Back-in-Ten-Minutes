@@ -40,7 +40,7 @@ const ANX={
  calls:()=>Object.values(rooms_()).some(k=>KIND[k].todo(RK(k))||forkDue(RK(k))),
  tick(dt,now){const L=S.rooms;if(L)for(const n in L)KIND[L[n]].tick(RK(L[n]),dt,now)},
  cust(){let f=1;const t=RK('tea'),g=RK('glass'),d=RK('draw'),m=RK('map');if(t)f*=1+teaPull(t);if(g&&g.fl>clockNow)f*=1.2;if(d)for(const k in d.d)if(d.d[k].t.includes('crowd')&&have(k))f*=1+.1*drawX(d,k);if(m)f*=1+.01*m.c.length;return f},
- speed(m){let f=1;const e=RK('engine');if(e){if(e.ch>0)f*=1+FLY[e.l-1]/100;f*=1+(e.g[SHAFT(m.k)]||0)*(e.f[4]===1?.07:.05)}if(m.k==='table'){const d=RK('draw'),o=d&&d.d[outOf(jobOf(m))];if(o)f*=(o.t.includes('quick')?1+.3*drawX(d,outOf(jobOf(m))):1)*(o.t.includes('gilt')?.85:1)}return f},
+ speed(m){let f=1;const e=RK('engine');if(e){if(e.ch>0)f*=1+FLY[e.l-1]/100;f*=1+(e.g[SHAFT(m.k)]||0)*(e.f[4]===1?.07:.05)}if(m.k==='table'){const d=RK('draw'),o=d&&d.d[outOf(jobOf(m)||recOf(m))];if(o)f*=(o.t.includes('quick')?1+.3*drawX(d,outOf(jobOf(m)||recOf(m))):1)*(o.t.includes('gilt')?.85:1)}return f},
  price(k){const d=RK('draw'),o=d&&d.d[k];return o&&o.t.includes('gilt')?1+.3*drawX(d,k):1},
  thrift(k){const d=RK('draw'),o=d&&d.d[k];return!!o&&o.t.includes('spare')&&RND()<.25*drawX(d,k)},
  finer(k){const d=RK('draw'),o=d&&d.d[k];return!!o&&o.t.includes('fine')&&RND()<.2*drawX(d,k)},
@@ -59,7 +59,7 @@ UI.rooms=()=>{UI.sheet(()=>{const n=nextSite(),more=n&&n<=siteMost(),L=Object.ke
  const mine=Object.keys(rooms_()).map(i=>{const q=S.rooms[i],d=RK(q),w=KIND[q].todo(d)||(forkDue(d)?'A choice to make':'');return`<div>${KIND[q].ic(40)}<span><b>${KIND[q].n}</b> <small>level ${d.l}</small><br><small class="${w?'no':''}">${esc(w||KIND[q].line(d))}</small></span>${btn('rmgo:'+i,'Go in',w?'':'q')}</div>`}).join('');
  return{t:tabs_('rooms'),b:`${mine?`<div class="rows">${mine}</div>`:'<p>There is a passage behind the front wall, with doors in it. Nobody has opened them for years. Each can be a room of its own, and you say what for.</p>'}
   ${more&&K?`<div class="${mine?'about':''}">${mine?'':''}<div class="hd"><h3>${mine?'Open another door':'Open the first door'}</h3>${D.ok()?pinBtn('s:next'):''}</div></div>${D.ok()?`<div class="tiles s4">${L.map(q=>btn('rmkind:'+q,KIND[q].ic(38)+`<small>${KIND[q].n}</small>`,'tile'+(q===k?' on':''))).join('')}</div><p><b>${K.d}</b></p><p>${K.how}</p>${had?`<p class="tip">You have had one before. It comes back just as it was, at level ${had.l}.</p>`:''}<p class="${S.p>=siteCost(n)?'':'no'}">${ic('penny',22)} ${fmt(siteCost(n))} pennies</p>${needs(D.m)}`:`<p>${D.w}</p>`}`:mine&&!more?'<p>Every door in the passage is open.</p>':''}`,
- f:more&&K&&D.ok()?btn('rmopen:'+k,`Make it a ${K.n.toLowerCase()}`,'',S.p<siteCost(n)||!canPay(D.m)):''}},{live:1})};
+ f:more&&K&&D.ok()?btn('rmopen:'+k,`Make it ${/^E/.test(K.n)?"an":"a"} ${K.n.toLowerCase()}`,'',S.p<siteCost(n)||!canPay(D.m)):''}},{live:1})};
 // the page of a room: what it does now, then how to make it better
 UI.fixture=k=>{UI.sel.fx=k;UI.sheet(()=>{const d=RK(k);if(!d)return null;const K=KIND[k],p=K.page(d),fk=forkDue(d),L=levCost(d);
  return{t:K.n,b:`${fk?`<div class="card pickone"><div><p><b>Level ${d.l}. Choose one:</b></p><div class="pick one">${K.f[fk].map((q,i)=>btn(`rmfork:${k}:${fk}:${i}`,`<b>${q[0]}.</b> ${q[1]}`,'q')).join('')}</div></div></div>`:''}${p.b}
