@@ -1,6 +1,6 @@
 // The figures: what is counted is what happened. The history stays small, older games open without one, and a damaged one is dropped.
 const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
-const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),near=(a,b)=>Math.abs(a-b)<1e-6;
+const load=f=>({...JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),t:Date.now()}),near=(a,b)=>Math.abs(a-b)<1e-6;
 (async()=>{let s=load('dw.json');s.t=Date.now();const g=await H({noimg:1,save:s,w:375,h:553}),{X,d}=g,ev=X.evalIn,body=()=>g.text().replace(/\s+/g,' '),tap=q=>{const b=d.querySelector(`#sheet [data-a="${q}"]`);if(!b)throw Error('no '+q+' in '+body().slice(0,200));g.click(b)};X.UI.shut();
  as(!('led'in load('dw.json'))&&Math.abs(X.S.p-load('dw.json').p)<1e-9,'an older game opens as it was');
  ev("S.led=null");g.click('#money');as(/Sales|For sale/.test(d.getElementById('title').textContent)&&d.querySelector('[data-a="money:stats"]'),'the pennies open For sale, with Stats beside it');tap('money:stats');as(/Nothing has been counted yet/.test(body())&&!/\b0\b/.test(body())&&!/NaN|undefined/.test(body()),'a game with no history says so: '+body().slice(0,140));

@@ -209,7 +209,7 @@ function tick(dt,now,ev){ // dt in seconds
   // several in one: each of them has its own work in hand (the others' is in q), so that they do just what they did apart
   const all=inOne(m),L=turns(m),run=speed(m)/L;for(let i=0;i<all;i++){const w=i?(m.q=m.q||[])[i-1]||(m.q[i-1]={busy:0,pr:0}):m,l=i?m.j[i-1]:m.l||1,part=dt/all,stop=(why,kept,what)=>{if(!i){m.why=why;m.kept=kept}LEDGER.mach(m.u,part,what)};
   if(!w.busy){if(!on){stop('wind',m.kept,'wind');continue}if(isGood(o)?goodsN()>=shelfCap():o!=='link'&&n0(S.st,o)>=Math.min(lim,m.max||lim)){stop('full',m.kept,'full');continue}
-   const miss=Object.keys(R.in).find(k=>n0(S.st,k)<R.in[k]);if(miss){stop(miss,0,miss);continue}const kp=Object.keys(R.in).find(k=>n0(S.st,k)-R.in[k]<held(k,o));if(kp){stop(kp,1,'kept');continue}if(!(G('engineer',7,1)&&RND()<.2))for(const k in R.in){S.st[k]-=R.in[k];LEDGER.flow(k,0,R.in[k])}w.busy=r;w.pr=0;if(!i)m.why=''}
+   const miss=Object.keys(R.in).find(k=>n0(S.st,k)<R.in[k]);if(miss){stop(miss,0,miss);NIGHT.idle(m,r,miss,part*run*(1+.5*(l-1)));continue}const kp=Object.keys(R.in).find(k=>n0(S.st,k)-R.in[k]<held(k,o));if(kp){stop(kp,1,'kept');NIGHT.idle(m,r,kp,part*run*(1+.5*(l-1)));continue}if(!(G('engineer',7,1)&&RND()<.2))for(const k in R.in){S.st[k]-=R.in[k];LEDGER.flow(k,0,R.in[k])}w.busy=r;w.pr=0;if(!i)m.why=''}
   if(!on){stop('wind',m.kept,'wind');continue}LEDGER.mach(m.u,part,'');w.pr+=dt*run*(1+.5*(l-1))/REC[w.busy].t;
   if(w.pr>=1){const b=w.busy,oo=outOf(b);give(oo,REC[b].out,isGood(oo)?machQ(oo):1);if(isGood(oo)){finish(oo,1);LEDGER.made(oo,REC[b].out);S.stat.made++;S.once['made_'+oo]=1}m.n=n0(m,'n')+REC[b].out;LEDGER.mach(m.u,0,'',REC[b].out);addXp('engineer',isGood(oo)?1:.25);w.busy=0;w.pr=0}}}
  helpTick(dt,now,ev);
@@ -217,8 +217,8 @@ function tick(dt,now,ev){ // dt in seconds
  if(!S.want||now>S.want.t){const K=GOOD.filter(k=>S.rec.includes(k)&&(!S.want||S.want.k!==k)),any=()=>K[Math.floor(RND()*K.length)]||'mouse';S.want={k:G('sleuth',4,0)&&K.includes(S.next)?S.next:any(),t:now+20*60e3};if(G('sleuth',4,0)){const L=GOOD.filter(k=>S.rec.includes(k)&&k!==S.want.k);S.next=L[Math.floor(RND()*L.length)]}if(finAny()&&RND()<.5){const F=Object.keys(FIN).filter(finOk);S.want.f=F[Math.floor(RND()*F.length)]}}}
 function away(now){ // what happened while you were out: up to 8 hours
  const gone=Math.max(0,(now-S.t)/1000),most=S.over?168:partsN()>=5?72:partsN()>=2?24:8,lim=Math.min(gone,most*3600);if(gone<60){S.t=now;return null}
- const p=S.p,sold=S.stat.sold,made=S.stat.made,ran=power()!=='weights'?lim:Math.min(lim,S.wind);let left=lim;const st=lim>9*3600?20:lim>3600?6:2;youOut=true;playing_=false;while(left>0){tick(Math.min(st,left),S.t+(lim-left)*1000,null);left-=st}playing_=true;
- S.t=now;S.want&&(S.want.t=Math.max(S.want.t,now+5*60e3));const step=gone>=7200&&G('neighbor',6,1)?doorstep():null;return{gone,p:S.p-p,sold:S.stat.sold-sold,made:S.stat.made-made,ran,...(step?{step}:{})}}
+ const p=S.p,sold=S.stat.sold,made=S.stat.made,ran=power()!=='weights'?lim:Math.min(lim,S.wind);let left=lim;const st=lim>9*3600?20:lim>3600?6:2;youOut=true;playing_=false;NIGHT.start();while(left>0){const s=Math.min(st,left);tick(s,S.t+(lim-left)*1000,null);NIGHT.tick(s);left-=st}playing_=true;const night=NIGHT.end();
+ S.t=now;S.want&&(S.want.t=Math.max(S.want.t,now+5*60e3));const step=gone>=7200&&G('neighbor',6,1)?doorstep():null;return{gone,p:S.p-p,sold:S.stat.sold-sold,made:S.stat.made-made-night.tup,ran,...night,...(step?{step}:{})}}
 
 // ---------- orders by post
 const WHO=['A school in Lower Marrow','The harbor master at Saltry','Mrs. Quill, who has written before','A hotel with forty rooms','A man who signs himself "Punctual"','The widow Ansty, by return','A toy shop on the coast','The night porter, Hollin Station','A baker who has heard about Bettany\'s','Two brothers who share one clock'];

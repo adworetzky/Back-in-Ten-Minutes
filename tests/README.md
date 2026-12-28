@@ -32,12 +32,13 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `style.js` | room styles: one to a workshop, the first free, each doing what it says at home and away, with the look left to the player |
 | `cozy.js` | corners: which three things make one, how near, the small difference each makes, and set up at a press |
 | `callings.js` | callings: each of the 84 gifts does what it says, every rank can be reached, and older games keep theirs |
+| `night.js` | while you are out: a table that runs short goes on slowly with something plainer, and Tuppence sits up when no table is at work |
 | `map.js` | the map: everything found and nothing that is not, names clear of each other on five phones, tapping, and the arrow it sends you after |
 | `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size, with the pin open and without |
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
 | `followgoal.js [seed]` | follows the goal line from the first piece on |
 | `everyjob.js [seed]` | tries every written job in any order |
-| `month.js [seed] [days]` | weeks of play at real prices, for the pace (slow) |
+| `month.js [seed] [days]` | weeks of play at real prices, for the pace (slow). `WHY=1` says what each machine did with every absence |
 | `monkey.js 5 393 760` | taps at random on a screen of that size |
 | `looks.js`, `looks2.js` | opens everything you can look at |
 | `beam.js`, `tuning.js` | the puzzles can always be solved |

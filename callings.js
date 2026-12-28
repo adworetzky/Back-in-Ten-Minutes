@@ -6,7 +6,7 @@
   [['A good evening','Once every four hours: for fifteen minutes, all you make by hand with any care is a masterpiece.'],['Show them how','Tables work a quarter faster on anything you have made a masterpiece of.']],
   [['Leftovers','Wax, enamel and engraving cost you nothing.'],['A private buyer','Once every six hours, somebody pays six times the price for one masterpiece.']],
   [['Nothing on the floor','Every other hand-made piece costs you no materials.'],['They have been watching','One in eight things the tables make is a masterpiece.']]],
- engineer:[[['Something else, then','A table or a foundry pot that has to wait makes another thing meanwhile.'],['Line shaft','Machines help each other from anywhere in the room, not only side by side.']],
+ engineer:[[['Something else, then','A table or a foundry pot that has to wait makes the best other thing it can, at full pace.'],['Line shaft','Machines help each other from anywhere in the room, not only side by side.']],
   [['Flat out','Once every three hours, everything runs twice as fast for ten minutes.'],['Night shift','Machines run a quarter faster while you are away.']],
   [['Six in one','You can put up to six machines of a kind into one.'],['Past the mark','Every machine can be improved two numbers further.']],
   [['Close fit','One in four things the tables make comes out one better.'],['No swarf','One job in five costs a machine no materials.']]],
