@@ -159,7 +159,7 @@ const power=()=>S.power==='river'&&S.river?'river':S.power==='steam'&&count('boi
 const powered=()=>power()!=='weights'||S.wind>0||ANX.runsOn();
 let clockNow=0;const gustiness=()=>1+.28*Math.sin(clockNow/54e4)+.12*Math.sin(clockNow/17e4);
 const pow=()=>{const w=power();return bon(NOTED&&({river:'The river',steam:'Steam',wind:'The wind on the roof'})[w],({river:S.ending==='keep'?2:1.35,steam:1.8,wind:gustiness(),weights:1})[w],'pow',w==='wind'?'it comes and goes':'')};
-const roomHelp=m=>{let f=1;const P=NOTED&&[],up=(h,v,w)=>{f+=v;if(P)P.push({n:h.n+', '+w,v,go:'help:'+h.id})};for(const h of S.help){if(knows(h,'tinker')&&zOf(m)==='shop')up(h,.05,'good with machines');for(const[j,p]of inside.get(h)||[])if(j.where===zOf(m)){if(j.do==='carry')up(h,.08*(1+.25*hlv(h))*p,'carrying');if(j.do==='stoke'&&['pot','kiln','muffle','pit'].includes(m.k))up(h,(.25+.05*hlv(h))*p,'stoking the fires')}}return bon('Helpers in the room',f,'',P)};
+const roomHelp=m=>{let f=1;const P=NOTED&&[],up=(h,v,w)=>{f+=v;if(P)P.push({n:h.n+', '+w,v,go:'help:'+h.id})};for(const h of S.help){if(knows(h,'tinker')&&zOf(m)==='shop')up(h,.05,'good with machines');for(const[j,p]of inside.get(h)||[])if(j.where===zOf(m)){if(j.do==='carry')up(h,carryV(h)*p,'carrying');if(j.do==='stoke'&&['pot','kiln','muffle','pit'].includes(m.k))up(h,stokeV(h)*p,'stoking the fires')}}return bon('Helpers in the room',f,'',P)};
 const windFull=()=>14400*Math.max(1,count('drive'))*(G('engineer',1,1)?2:1);
 // what a machine costs, and making one faster, against the plain price
 const dearX=()=>gift_('engineer',2,1,.67),upX=()=>dearX()*bon(NOTED&&CORNERS.paper[0],cozy('paper')?.95:1,'cozy:paper');
@@ -182,7 +182,7 @@ function sellOne(){ // somebody comes in and picks one thing, dearest things a l
  if(!L.length)return 0;let x=RND()*L.reduce((a,l)=>a+l[2],0);for(const[k,q,w]of L){x-=w;if(x<=0){const p=Math.round(priceOf(k,q));out1(k,q);S.p+=p-wages(p);LEDGER.sold(k,1,p,'shop');LEDGER.wage(wages(p));S.stat.sold++;S.stat.earn+=p;addXp('merchant',1+p/40);return[k,q,p]}}return 0}
 const wages=p=>G('neighbor',4,1)?0:Math.round(p*.05*Object.keys(S.hire).length);
 // how often a helper on testing finds something to put right: one in ten, and the best of them counts
-const testers=()=>{let b=0;for(const h of S.help)for(const[j,p]of inside.get(h)||[])if(j.do==='fix')b=Math.max(b,.1*[1,2,3][wears(h,'lens')]*Math.min(2,p));return Math.min(.5,b)};
+const testers=()=>{let b=0;for(const h of S.help)for(const[j,p]of inside.get(h)||[])if(j.do==='fix')b=Math.max(b,testV(h)*p);return Math.min(.5,b)};
 function machQ(k){let q=count('drum')||G('maker',3,1)?2:1;if(NOTED&&q>1)NOTED.push(count('drum')?{n:MACH.drum.n,q:2,go:'m:drum'}:{n:giftSay('maker',3,1),q:2,go:'call:maker'});if(count('arm')){if(NOTED&&n0(S.best,k)>q)NOTED.push({n:MACH.arm.n,q:S.best[k],go:'m:arm'});q=Math.max(q,n0(S.best,k))}if(q<3&&(count('rack')&&luck(MACH.rack.n,.17,'m:rack')||testers()&&luck('A helper who tests',testers(),NOTED&&'help:'+((S.help.find(h=>(inside.get(h)||[]).some(([j])=>j.do==='fix'))||{}).id))))q++;if(q<3&&G('engineer',7,0)&&luck(giftSay('engineer',7,0),.25,'call:engineer'))q++;if(q<3&&G('maker',7,1)&&luck(giftSay('maker',7,1),.125,'call:maker'))q=3;if(q<3&&ANX.finer(k))q++;return q}
 // what a job costs a machine: nothing at all, or its materials so many times over
 const eats_=(m,o)=>G('engineer',7,1)&&luck(giftSay('engineer',7,1),.2,'call:engineer')||m.k==='table'&&ANX.thrift(o)?0:BX.eats();
@@ -205,7 +205,10 @@ const nextUp=o=>toldTo(o)||o.what==='jobs'&&jobShort(bringList(o))||lowest(anyOf
 let youOut=true;
 // how fast every helper goes, and what each one does besides: trips are made at this many times the pace of a new brass helper
 const crewAll=()=>gift_('engineer',3,1,1.33)*bon(NOTED&&STYLES.store[0],styled('store')?1.2:1,'style:store')*(G('neighbor',7,1)?gift_('neighbor',7,1,1+.04*friends(),NOTED&&`${friends()} friends`):1)*BX.help();
-const crewRate=(h,o,by,two,all)=>{const M=METAL[h.m]||METAL.brass,own=crewPace(h,o,by)*bon(NOTED&&two&&TRADE[3][0][1],two?.67:1,'help:'+h.id,'two jobs in hand');return IND[o.do]?Math.min(3,own):bon(NOTED&&M[0]+', as a metal',M[2])*bon('Practice',1+.2*hlv(h),'help:'+h.id)*(all==null?crewAll():all)*bon('A stop at the bakery window',h.habit===1?.92:1,'help:'+h.id)*bon('Keen',1+.03*n0(h,'keen'),'help:'+h.id,'from the things that happened to it')*own};
+const crewRate=(h,o,by,two,all)=>{const M=METAL[h.m]||METAL.brass,own=crewPace(h,o,by)*bon(NOTED&&two&&TRADE[3][0][1],two?.67:1,'help:'+h.id,'two jobs in hand');f=(all==null?crewAll():all)*bon('Keen',1+.03*n0(h,'keen'),'help:'+h.id,'from the things that happened to it')*own,prac=()=>bon('Practice',1+.2*hlv(h),'help:'+h.id);return IND[o.do]?Math.min(INMOST[o.do],(o.do==='fix'?prac():1)*f):bon(NOTED&&M[0]+', as a metal',M[2])*prac()*bon('A stop at the bakery window',h.habit===1?.92:1,'help:'+h.id)*f};
+// what a helper indoors comes to, in words: carrying and stoking get better with practice by themselves, testing through its pace. Its metal and the bakery window only matter on the road
+const carryV=h=>.08*(1+.25*hlv(h)),stokeV=h=>.25+.05*hlv(h),testV=h=>.1*[1,2,3][wears(h,'lens')];
+const insideSays=(h,o)=>{const p=crewRate(h,o,CREWBY,!!h.also),n=x=>Math.round(x*100);return(o.do==='carry'?`Every machine there runs ${n(carryV(h)*p)}% faster for it just now.`:o.do==='stoke'?`Every machine with a fire in it there runs ${n(stokeV(h)*p)}% faster for it just now.`:`Just now, ${n(Math.min(.5,testV(h)*p))} in 100 things from your tables come out one better for it.`)+(p>=INMOST[o.do]-1e-9?` ${h.n} is as quick as anybody can be indoors, ${COUNT[INMOST[o.do]]} times a new one, so more speed adds nothing here.`:'')};
 const crewTwice=()=>G('neighbor',6,0)&&luck(giftSay('neighbor',6,0),.25,'call:neighbor');
 const crewLearn=()=>gift_('neighbor',3,1,2)*bon(NOTED&&CORNERS.nap[0],cozy('nap')?1.1:1,'cozy:nap');
 const learnX=(h,all)=>bon(NOTED&&(METAL[h.m]||METAL.brass)[0]+', as a metal',(METAL[h.m]||METAL.brass)[4])*(all==null?crewLearn():all)*crewWit(h);
@@ -216,7 +219,7 @@ function whenOk(o){if(o.what==='jobs'&&!jobShort(bringList(o)))return false;cons
 const helpCost=()=>{const n=S.help.length;return{c:Math.round(900*Math.pow(2.6,n)/50)*50,m:{casting:1+n,gear:12+8*n,spring:6+4*n}}};
 // the first of a helper's own orders that fits, or the first few. "Wherever" becomes a real place here
 const fitting=(h,n,own)=>{const L=[];for(const o of h.o||[]){if(L.length>=n)break;if(!o||!o.do||!HDO[o.do])continue;if(o.do==='with'){if(own)continue;const q=followOf(o),j=q&&q!==h&&fitting(q,1,1)[0];if(j)L.push({...j,with:q.id});continue}if(!canGo(o.where)||!whenOk(o))continue;if(o.where==='any'){const k=nextUp(o),w=k&&placeOf(k);if(w)L.push({...o,where:w,what:k});continue}L.push(o)}return L};
-const IND={carry:1,stoke:1,fix:1},TRIP={fetch:75,buy:60,sell:40,post:90},inside=new WeakMap();
+const IND={carry:1,stoke:1,fix:1},INMOST={carry:3,stoke:3,fix:2},TRIP={fetch:75,buy:60,sell:40,post:90},inside=new WeakMap();
 // one trip of a helper's, done: 1 if anything came of it
 function errand(h,o,now){const n=loadOf(h,o),bag=wears(h,'satchel');let ok=0;
   if(o.do==='fetch'){const k=nextUp(o);ok=give(k,perTrip(h,k,o));if(ok&&knows(h,'eye'))give(alsoBring(o,k),1)}

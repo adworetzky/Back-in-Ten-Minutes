@@ -29,7 +29,8 @@ const NEWS=[
  {v:'2026-12-28.16',id:'gads',t:'Fittings for your machines',d:'A machine gets a place for one when you improve it. Each fitting changes what the machine does.',if:()=>gadsOn(),go:['Look','todo_:gad'],shop:1},
  {v:'2026-12-28.18',id:'to12',t:'Your machines can go further',d:'Any machine can be improved up to number 12, if you can pay for it. They used to stop at 5 for a long while.',if:()=>S.put.some(m=>MACH[m.k]&&MACH[m.k].make&&lowL(m)>4)},
  {v:'2026-12-28.18',id:'roomup',t:'The best rooms cost more',d:'From level 3, each room at a level doubles its price for the next. The fifth door is 20 million, not 6.',if:()=>Object.values(rooms_()).some(k=>RK(k).l>1)},
- {v:'2026-12-28.19',id:'work',t:'Your workshop, added up',d:'What holds things up, and what every bonus comes to. Tap your pennies, then Workshop.',if:()=>workReady(),go:['Look','todo_:work']}];
+ {v:'2026-12-28.19',id:'work',t:'Your workshop, added up',d:'What holds things up, and what every bonus comes to. Tap your pennies, then Workshop.',if:()=>workReady(),go:['Look','todo_:work']},
+ {v:'2026-12-28.21',id:'indoors',t:'Helpers indoors are quicker',d:'Whatever makes helpers faster now counts when they carry, stoke or test, too.',if:()=>S.help.some(h=>(h.o||[]).some(o=>o&&IND[o.do]))||S.help.length>0&&crewAll()>1.001,go:['See them','todo_:help']}];
 // versions with nothing in them a player needs telling: mended things, other words, looks, and what is only for new games
 const QUIET=['2026-12-26.2','2026-12-27.2','2026-12-27.3','2026-12-27.5','2026-12-27.6','2026-12-27.7','2026-12-27.8','2026-12-27.11','2026-12-27.13','2026-12-27.20','2026-12-28.1','2026-12-28.3','2026-12-28.4','2026-12-28.5','2026-12-28.6','2026-12-28.7','2026-12-28.9','2026-12-28.12','2026-12-28.17','2026-12-28.20'];
 const verN=v=>{const m=/^(\d+)-(\d+)-(\d+)\.(\d+)$/.exec(v||'');return m?((+m[1]*100+ +m[2])*100+ +m[3])*1000+ +m[4]:0};

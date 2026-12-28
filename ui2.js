@@ -44,7 +44,7 @@ ACT.pow=k=>{S.power=k;UI.redraw();UI.hud()};
 
 // ---------- build, with the rest of what runs a shop
 const BTAB=()=>[['make','Machines'],...(hasRooms()?[['rooms','Rooms']]:[]),...(P()>=2||S.help.length?[['help','Helpers']]:[]),...(S.vane||S.river||count('boiler')?[['pow','Power']]:[]),...(P()>=2?[['sign','Sign']]:[])];
-const tabs_=(k)=>BTAB().length>1?`<span class="tabs">${BTAB().map(([i,n])=>btn('btab:'+i,n+(i==='help'&&CREWUI.waits()||i==='rooms'&&ANX.calls()?'\u00a0\u2022':''),i===k?'on':'')).join('')}</span>`:'Build';
+const tabs_=(k)=>BTAB().length>1?`<span class="tabs${BTAB().length>4?' t6':''}">${BTAB().map(([i,n])=>btn('btab:'+i,n+(i==='help'&&CREWUI.waits()||i==='rooms'&&ANX.calls()?BTAB().length>4?'<i></i>':'\u00a0\u2022':''),i===k?'on':'')).join('')}</span>`:'Build';
 // making the shop itself bigger
 const EXTIC=z=>`<svg width="${z}" height="${z}" viewBox="0 0 42 42" aria-hidden="true"><path d="M5 5h22v23h-7v-2h-8v2H5z" fill="#e9a53c" stroke="#1e1a24" stroke-width="3" stroke-linejoin="round"/><path d="M27 5h10v32H5v-9" fill="none" stroke="#1e1a24" stroke-width="3" stroke-dasharray="5 4"/><path d="M21 21l11 11M32 24v8h-8" fill="none" stroke="#c4432e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const extNext=()=>st('start')==='done'&&EXT[extN()+1]||null;

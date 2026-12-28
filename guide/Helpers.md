@@ -40,7 +40,7 @@ Each order has four parts: **what to do**, **with what**, **where**, and **when*
 | Buy at the stall | 60 seconds |
 | Sell | 40 seconds |
 | Take orders to the post | 90 seconds |
-| Carry between your workshops, feed the boiler, test and fix |  |
+| Carry, stoke fires, or test and fix, indoors | all the time |
 | Go along with another helper |  |
 
 
@@ -49,6 +49,16 @@ Each order has four parts: **what to do**, **with what**, **where**, and **when*
 A second order slot costs 1,500 pennies, a third 9,000. Silver helpers hold one more.
 
 **Good first orders:** fetch scrap when we run low, fetch wood when we run low, and take orders to the post at any time.
+
+## Work indoors
+
+| Do | To begin with | With all its practice |
+| --- | --- | --- |
+| **Carry** | Every machine in that room runs 8% faster | 18% faster |
+| **Stoke fires** | Every machine with a fire in it in that room runs 25% faster | 50% faster |
+| **Test and fix** | 10 in 100 things from your tables come out one better | 20 in 100 |
+
+Whatever makes a helper faster makes these bigger too, up to three times for carrying and stoking. For testing the most is twice what it was to begin with, and practice counts toward that. An eye glass doubles what testing finds, and a fine one triples it, up to half of all you make. Metal makes no difference indoors.
 
 ## It learns
 
