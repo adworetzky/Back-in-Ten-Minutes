@@ -317,7 +317,7 @@ async function start(h){let d=h&&h.S,how='ok';if(!d){const r=await VAULT.start()
  let n=0;try{const at=S.at||['town'],first=[...files,...pics(at[0]),...(LAND[at[0]]?[]:pics(landOf(at[0])))];await Promise.all(first.map(async f=>{await load(f);$('bar').style.width=++n/first.length*100+'%'}))}catch{$('lt').textContent='Some pictures did not load. Close this and open it again.';return}
  begin(hold);if(hold)UI.mishap(how);else if(how==='second')UI.toast('The saved game was damaged, so this is the second copy of it.');else if(!remind())hearing();$('load').classList.add('off');requestAnimationFrame(loop)}
 // said once to somebody who played before there was any sound
-function hearing(){if(S.once.tipsnd||S.mute||st('start')!=='done')return;setTimeout(()=>{if(UI.open||S.mute)return;S.once.tipsnd=1;tip('There is something to hear now. To turn it off, tap Notes, then Save.',9)},4000)}
+function hearing(){if(S.once.tipsnd||S.mute||st('start')!=='done')return;setTimeout(()=>{if(UI.open||S.mute)return;S.once.tipsnd=1;tip('There is something to hear now. To turn it down or off, tap Notes, then Save.',9)},4000)}
 // once in a long while, a word about keeping a file
 function remind(){const f=VAULT.filed(),at=Math.max(f.play||0,f.nagPlay||0),wait=f.t||f.nagT?[5*3600,7]:[2400,0];if(playT<at)return false;if(playT-at<wait[0]||Date.now()-Math.max(f.t||0,f.nagT||0)<wait[1]*864e5)return false;VAULT.file_({nagT:Date.now(),nagPlay:playT});setTimeout(()=>{if(!UI.open)tip('You have put some hours into this. To be sure of it, save a file: tap Notes, then Save.',10)},3500);return true}
 GAME.land=n=>{const L=LS[n];if(scene!==L){if(L===town)buildTown();else buildLand(n)}return L};

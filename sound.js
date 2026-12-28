@@ -1,6 +1,6 @@
 // Dwell: what you hear. Every sound is worked out here from numbers, so there are no sound files to fetch.
 // SOUND: things that happen, once. BED: what goes on behind them. A place is as quiet as its story says: no wind, river, rain or bells until they are back, and none of it where hushed() (cor.js).
-// S.mute: no sound at all. S.nobed: only the things that happen. Nothing in here may ever stop the game, so whatever touches the phone's sound is wrapped in try.
+// S.mute: no sound at all. S.nobed: only the things that happen. S.vol: how loud, 1 to 5; 3 for anyone who hasn't chosen. Nothing in here may ever stop the game, so whatever touches the phone's sound is wrapped in try.
 const RATE=24000;
 const {SOUND,BED}=(()=>{let s=1;const seed=n=>{s=n},no=()=>{s=(s*16807)%2147483647;return s/1073741823.5-1}; // noise that comes out the same every time
  const make=(sec,f)=>{const a=new Float32Array(Math.round(sec*RATE));for(let i=0;i<a.length;i++)a[i]=f(i/RATE,i);return a};
@@ -40,15 +40,16 @@ const {SOUND,BED}=(()=>{let s=1;const seed=n=>{s=n},no=()=>{s=(s*16807)%21474836
  const kept=(T,top)=>{const K={};return Object.fromEntries(Object.keys(T).map(k=>[k,()=>{if(K[k])return K[k];const a=T[k]();let m=0;if(top)for(const v of a)m=Math.max(m,Math.abs(v));else{for(const v of a)m+=v*v;m=Math.sqrt(m/a.length)*5}for(let i=0;i<a.length;i++)a[i]=Math.max(-1,Math.min(1,a[i]/(m||1)*.98));return K[k]=a}]))};
  return{SOUND:kept(S_,1),BED:kept(B_,0)}})();
 // how loud each is, how soon it may come again (in seconds), and how much it varies
-const LOUD={floor:[.05,.1,.09],grit:[.045,.1,.12],snow:[.06,.1,.12],chop:[.2,.05,.07],pick:[.12,.05,.05],scrap:[.11,.05,.1],scoop:[.13,.05,.1],rustle:[.09,.05,.1],good:[.1,0,0],dull:[.16,0,0],saw:[.1,.11,.08],cut:[.12,.05,.05],click:[.09,.03,.02],tock:[.16,.05,0],tick:[.08,.03,.04],bellows:[.17,.05,.06],ratchet:[.15,.2,0],hammer:[.14,.1,.02],drop:[.2,.05,.05],rough:[.13,0,0],plain:[.12,0,0],fine:[.13,0,0],best:[.14,0,0],done:[.14,.5,0],piece:[.26,1,0],
+const LOUD={floor:[.05,.1,.09],grit:[.045,.1,.12],snow:[.06,.1,.12],chop:[.2,.05,.07],pick:[.12,.05,.05],scrap:[.11,.05,.1],scoop:[.13,.05,.1],rustle:[.09,.05,.1],good:[.1,0,0],dull:[.16,0,0],saw:[.1,.11,.08],cut:[.12,.05,.05],click:[.09,.03,.02],tock:[.16,.05,0],tick:[.08,.03,.04],bellows:[.13,.05,.06],ratchet:[.15,.2,0],hammer:[.11,.1,.02],drop:[.2,.05,.05],rough:[.09,0,0],plain:[.085,0,0],fine:[.09,0,0],best:[.1,0,0],done:[.09,.5,0],piece:[.17,1,0],
  cutter:[.05,0,.04],winder:[.05,0,.05],sawing:[.045,0,.05],pot:[.05,0,.08],table:[.045,0,.02],press:[.07,0,.04],steam:[.03,0,.05],coin:[.075,.12,.03],shopbell:[.05,4,.01],door:[.15,.3,.04],paper:[.05,.15,.08],tap:[.06,.05,.04]};
-const BEDS={wind:.05,river:.075,sea:.07,rain:.055,fire:.06,bees:.022,deep:.07};
+const BEDS={wind:.035,river:.05,sea:.05,rain:.04,fire:.045,bees:.016,deep:.05};
 // which machine sounds like what, and how often
 const HUMS={cutter:['cutter',1.3],winder:['winder',1.9],saw:['sawing',1.25],pot:['pot',2.1],table:['table',1.7],press:['press',2.3],pit:['press',3.1],bigpress:['press',1.6],boiler:['steam',2.8]};
-let AC=null;const SND=(()=>{let out=null,mix=null,last={},T={},beds={},half=0,bufs={},wait=9,sold=0;
- const quiet=()=>!S||!!S.mute||hushed(),on=()=>AC&&AC.state==='running'&&!quiet();
+const vol=()=>S.vol||3,LEVEL=[0,.1,.18,.32,.56,1]; // 5 dB a step
+let AC=null;const SND=(()=>{let out=null,all=null,mix=null,last={},T={},beds={},half=0,bufs={},wait=9,sold=0;
+ const quiet=()=>!S||!!S.mute||hushed(),on=()=>{if(!AC||AC.state!=='running'||quiet())return false;all.gain.value=LEVEL[vol()];return true};
  // a phone keeps sound back until it has been touched once. 'ambient' lets music from elsewhere play on, and minds the silent switch
- const wake=()=>{try{if(quiet()||document.hidden)return;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}AC=new C();out=AC.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=6;out.connect(AC.destination);mix=AC.createGain();mix.gain.value=2.2;mix.connect(out)}if(AC.state!=='running'){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}}catch{}};
+ const wake=()=>{try{if(quiet()||document.hidden)return;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}AC=new C();out=AC.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=6;all=AC.createGain();all.gain.value=LEVEL[vol()];out.connect(all);all.connect(AC.destination);mix=AC.createGain();mix.gain.value=2.2;mix.connect(out)}if(AC.state!=='running'){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}}catch{}};
  const buf=(k,f)=>{if(bufs[k])return bufs[k];const a=f(),b=AC.createBuffer(1,a.length,RATE);b.getChannelData(0).set(a);return bufs[k]=b};
  const play=(k,v=1,rate=1)=>{try{if(!on()||!SOUND[k])return false;const[g0,gap,wob]=LOUD[k],t=AC.currentTime;if(last[k]!=null&&t-last[k]<gap)return false;last[k]=t;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf(k,SOUND[k]);s.playbackRate.value=rate*(1+wob*(Math.random()*2-1));g.gain.value=g0*v;s.connect(g);g.connect(mix);s.start();return true}catch{return false}};
  // a bed comes up and goes down slowly, and is let go when it has been silent for a while
@@ -76,7 +77,7 @@ let AC=null;const SND=(()=>{let out=null,mix=null,last={},T={},beds={},half=0,bu
   // a sale: in the shop, or heard from outside it. Late in the game there are many a minute, so not every one
   sold(inn){const t=AC?AC.currentTime:0;if(t-sold<2.5&&t>=sold)return;sold=t;play('coin',inn?1:.6);if(inn)play('shopbell')}}})();
 {const sh=UI.sheet;UI.sheet=(...a)=>{SND.play('paper');return sh.apply(UI,a)}}
-function ring(f,v=.12){try{SND.wake();if(!SND.on())return;const t=AC.currentTime;[[1,1],[2.01,.4],[2.76,.25],[5.4,.1]].forEach(([m,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(v*a,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.6/m);o.connect(g);g.connect(SND.out);o.start(t);o.stop(t+1.7)})}catch{}}
+function ring(f,v=.12){try{SND.wake();if(!SND.on())return;const t=AC.currentTime;[[1,1],[2.01,.4],[2.76,.25],[5.4,.1]].forEach(([m,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(v*a*.7,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.6/m);o.connect(g);g.connect(SND.out);o.start(t);o.stop(t+1.7)})}catch{}}
 function tickSound(f=1800,v=.03){try{if(!SND.on())return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g);g.connect(SND.out);o.start(t);o.stop(t+.05)}catch{}}
 // the hand work sounds like what it is
 for(const k in HAND){const mk=HAND[k];HAND[k]=(...a)=>{const H=mk(...a),{down,move,up,draw}=H;let on=0,t=0,x0=0,y0=0;

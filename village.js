@@ -6,7 +6,7 @@ function newVillage(pl,cur){const now=Date.now(),s=newGame(now),V=VIL[pl],T=cur.
  if(T.ending==='keep')s.vane=1;if(T.ending==='go')s.p+=2500;Object.assign(s.st,{brass:10+5*n,gear:10+5*n,spring:6+3*n,wood:12});if(V.start)V.start(s);return s}
 const kitOf=(s,k)=>s&&s.kit&&s.kit[k],SPECIAL=['warmer','hush'];
 // one game is running at a time. the others wait, with their own clocks, until you come back
-function travel(to){if((S.place||'town')===to||to!=='town'&&!VIL[to])return;UI.shut(true);GAME.swap=()=>{const cur=S,O_=cur.others||{};delete cur.others;cur.t=Date.now();O_[cur.place||'town']=cur;const oth=O_[to]||newVillage(to,Object.assign({},cur,{others:O_}));delete O_[to];S=oth;S.others=O_;for(const k of['name','coat','mute','noway'])if(cur[k]!=null)S[k]=cur[k];
+function travel(to){if((S.place||'town')===to||to!=='town'&&!VIL[to])return;UI.shut(true);GAME.swap=()=>{const cur=S,O_=cur.others||{};delete cur.others;cur.t=Date.now();O_[cur.place||'town']=cur;const oth=O_[to]||newVillage(to,Object.assign({},cur,{others:O_}));delete O_[to];S=oth;S.others=O_;for(const k of['name','coat','mute','nobed','vol','noway'])if(cur[k]!=null)S[k]=cur[k];
   for(const k of SPECIAL)if(cur.rec.includes(k)&&!S.rec.includes(k))S.rec.push(k);
   UI.html=UI.th=UI.fh=null;keepBack();const a=away(Date.now());CREW.clear();if(a&&a.gone>600&&(a.sold||a.made))setTimeout(()=>UI.awayCard(a),900)};GAME.dbg.go(to)}
 const COACHLINE=['The driver doesn\'t look round. "Where to?" he says.','"Where to?" says the driver. The horses already seem to know.','"Plenty of room," says the driver. There always is.'];

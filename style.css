@@ -83,3 +83,4 @@ details{border-top:3px solid var(--ink)}details>*{margin-bottom:6px}summary{padd
 #sheet.peek{max-height:54dvh}#veil.clear{background:none}.tabs.four{margin:0 0 8px}.tile.far{opacity:.55}.tile.on{outline:3px solid var(--red);outline-offset:-2px}
 .peek .tabs button{padding-left:4px;padding-right:4px;font-size:15px}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 6px}.trio>div{display:grid;justify-items:center;align-content:end;gap:3px}.trio small{text-align:center;line-height:1.15}.trio .q_{font-size:30px;line-height:46px}.tick{position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--teal)}
 .calling .hd span{color:var(--soft);font-size:16px}.calling details{border-top:2px solid var(--ink)}.calling details>p{font-size:16px}.calling .pick.one button{min-height:46px}
+.vol{display:flex;gap:6px;align-items:center}.vol b{flex:1}.vol button{min-width:44px;min-height:44px;padding:5px}

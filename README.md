@@ -54,7 +54,7 @@ What happened that evening is yours to find out.
 
 **Your game is kept on your own device,** with no account. It keeps earlier copies by itself, and you can go back to one. To hold on to it, or move it to another phone, open Notes, then Save, and save a file.
 
-**There is sound,** and it plays along with your own music. Your phone's silent switch turns it off, and so does Notes, then Save, then Sound.
+**There is sound,** and it plays along with your own music. Your phone's silent switch turns it off. The volume and an off switch are under Notes, then Save.
 
 ## Under the lid
 
