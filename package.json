@@ -4,7 +4,7 @@
   "description": "A cozy open world crafting game set in a clockwork village.",
   "scripts": {
     "start": "python3 -m http.server 8000",
-    "test": "cd tests && node syntax.js && node scripts.js && node images.js && node opening.js && node clues.js && node taught.js && node pin.js && node stats.js && node waits.js && node aside.js && node bring.js && node helpers.js && node crew.js && node levels.js && node join.js && node wall.js && node arrange.js && node room.js && node style.js && node cozy.js && node callings.js && node night.js && node sound.js && node map.js && node main.js && node saves.js && node edges.js && node oldcut.js && node hints.js && node case.js && node newplayer.js && node bigshop.js saves/f1.json saves/dw.json && node carryover.js saves/*.json"
+    "test": "cd tests && node syntax.js && node scripts.js && node images.js && node opening.js && node clues.js && node taught.js && node pin.js && node stats.js && node waits.js && node aside.js && node bring.js && node helpers.js && node crew.js && node levels.js && node join.js && node wall.js && node arrange.js && node room.js && node style.js && node cozy.js && node callings.js && node night.js && node sound.js && node map.js && node main.js && node saves.js && node edges.js && node oldcut.js && node hints.js && node case.js && node people.js && node newplayer.js && node bigshop.js saves/f1.json saves/dw.json && node carryover.js saves/*.json"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

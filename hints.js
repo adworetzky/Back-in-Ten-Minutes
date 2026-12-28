@@ -60,6 +60,7 @@ const HINT=(()=>{let cur=null,sig='',wait=0,tt=0,best=1e9,moved=0,lx=0,ly=0,show
   if(!l.people&&(w.p||w.spot)&&!w.item)return say('people',4,`${t.replace(/\.$/,'')}. Follow the red arrow, and use the red button to talk.`,arrow,()=>UI.open&&UI.open.who);
   if(!l.dots&&l.people)return say('dots',7,'Somebody else may need you too. Tap Map: a red dot marks everybody who wants something.','#map',()=>l.map2);
   if(Object.keys(S.goal||{}).length>1&&!l.jobs)return say('jobs',7,'You have more than one job now. Tap Notes to see them all, and choose which to follow.','#book',()=>l.notes);
+  if(Object.keys(S.met).length>2&&!l.ppl)return say('ppl',9,'Everybody you meet is kept in Notes, under People, with where to find them.','#book',()=>UI.open&&UI.tab==='people');
   if(!w.p&&!w.spot&&!w.item&&out)return say('ask',12,'There is no arrow for this one. Talk to the people you meet, and look at things. Or tap Notes, and follow another job.','#goal',()=>l.notes);
   return null};
  const room=()=>S.box.length?say('set',1.5,'','#slots button',()=>!S.box.length):S.put.length?say('done_',1.5,'','#done',()=>!GAME.arranging()):null;

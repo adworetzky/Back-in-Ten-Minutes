@@ -13,6 +13,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `newplayer.js [seed]` | a new player who only does what the goal line says |
 | `hints.js` | tips for a new player: each at its moment, one at a time, gone once done or tapped, none in a game past its start, and never over a button on any phone |
 | `case.js` | the opening: the question at the top of the notes, what can be found and asked in the first minutes, and the callings after the first neighbor |
+| `people.js` | the people in the notes: only those you have met, where they are, what they want, and a log with nothing in it that didn't happen |
 | `oldcut.js` | the first machine: the old gear cutter, mended in its place, and older games left as they were |
 | `saves.js` | earlier copies, going back, files, damaged saves, a full phone, two windows |
 | `carryover.js saves/*.json` | a backup code opens in a brand new game |

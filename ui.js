@@ -55,12 +55,12 @@ const UI={open:null,sel:{},
 
  // ---- the book
  book(tab){UI.tab=tab||UI.tab||'notes';if(UI.tab==='notes'){UI.seen=S.notes.length+Object.keys(S.goal||{}).length;setTimeout(()=>UI.badge(),0)}
-  UI.sheet(()=>{const T=[['notes','Notes'],['stores','Stores'],['book','Book'],['call','Callings'],['save','Save']];let b='';
+  UI.sheet(()=>{const T=[['notes','Notes'],['people','People'],['stores','Stores'],['book','Book'],['call','Callings'],['save','Save']];let b='';
    if(UI.tab==='notes'){const g=S.goal||{},act=Object.keys(g).sort((a,b)=>isMain(b)-isMain(a)),dn=Object.keys(QUEST).filter(q=>S.q[q]==='done');b=caseCard()+mainCard()+(act.length?act.map(q=>`<div class="quest"><h3>${isMain(q)?CLKMARK():''}${QUEST[q]}</h3>${jobSays(q)}${act.length>1?btn('track:'+q,GAME.tracked()===q?'Following this one':'Follow this one',GAME.tracked()===q?'on':'q'):''}${pinLook('j:'+q)?pinBtn('j:'+q).replace('>Pin<','>Pin what it takes<'):''}${S.notes.filter(n=>n[0]===q).map(n=>`<p class="n">${esc(n[1])}</p>`).join('')}</div>`).join(''):mainNext().length?'':'<p>Nothing pressing. Somebody in the village always wants something.</p>')+hints()+(dn.length?`<details><summary>Finished (${dn.length})</summary>${dn.map(q=>`<h3>${isMain(q)?CLKMARK():''}${QUEST[q]}</h3>${S.notes.filter(n=>n[0]===q).map(n=>`<p class="n">${esc(n[1])}</p>`).join('')}`).join('')}</details>`:'')+caseBook()}
    if(UI.tab==='stores')b=UI._stores().b;if(UI.tab==='book')b=lorePage();
-   if(UI.tab==='call')b=UI._call();
+   if(UI.tab==='people')b=PPL.page();if(UI.tab==='call')b=UI._call();
    if(UI.tab==='save')b=savePage();
-   return{t:`<span class="tabs t5">${T.map(([k,n])=>btn('tab:'+k,n+(k==='call'&&owedGift()||k==='book'&&loreNew()?'\u00a0\u2022':''),k===UI.tab?'on':'')).join('')}</span>`,b}},{cls:'tall'})},
+   return{t:`<span class="tabs t6">${T.map(([k,n])=>btn('tab:'+k,n+(k==='call'&&owedGift()||k==='book'&&loreNew()?'<i></i>':''),k===UI.tab?'on':'')).join('')}</span>`,b}},{cls:'tall'})},
 
  // ---- puzzles
  _puz(title,P,body,foot,opt={}){UI.sheet(()=>({t:title,b:`<canvas id="gc" width="${GW*2}" height="${GH*2}"></canvas>${body()}`,f:foot()}),{cls:'play',P,frame(dt){const c=$('gc');if(!c)return;const g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,GW,GH);P.draw(g,dt)},...opt})},
@@ -75,7 +75,7 @@ function hints(){if(!G('sleuth',1,0)&&!S.pins)return'';const F={bird:'a flat sto
 
 Object.assign(ACT,{
  say(i){const p=UI.open.page,w=UI.open.who,o=p.o[i];if(!o){UI.shut();return}const r=o[1]();if(r===undefined)return;if(r===null){if(UI.open&&UI.open.page===p)UI.shut();return}UI.talk(w,r);GAME.save()},
- sel(at,k){UI.sel[at]=k;UI.redraw()},bsel(k){UI.sel.build=k;UI.redraw()},tab(k){UI.sure=0;UI.book(k)},
+ sel(at,k){UI.sel[at]=k;UI.redraw()},bsel(k){UI.sel.build=k;UI.redraw()},tab(k){UI.sure=0;UI.sel.ppl=null;UI.book(k)},
  hand(r){UI.hand(r)},plain(r,n){S.work={r,n:+n,pr:0};UI.redraw()},halt(){S.work=null;UI.redraw()},quit(at){UI.make(at)},look(){UI.clock0()},
  rec(u,k){const m=S.put.find(o=>o.u==u);m.rec=k;UI.redraw()},off(u){const m=S.put.find(o=>o.u==u);m.off=m.off?0:1;UI.redraw()},
  up(u){const m=S.put.find(o=>o.u==u),c=upCost(m);if(S.p<c.c||!canPay(c.m))return;S.p-=c.c;payFor(c.m);upOne(m);SND.play('hammer');addXp('engineer',10);UI.toast(m.j?'Faster.':LVL_WORDS[m.l]?`Faster, with ${LVL_WORDS[m.l]}.`:'Faster.');UI.redraw();UI.hud()},
