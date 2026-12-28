@@ -28,7 +28,7 @@ const NEWS=[
  {v:'2026-12-28.15',id:'bigs',t:'Big builds',d:'Things too big to buy, made in parts by hand. Each one changes how your shop works.',if:()=>BIG.shaft.ok(),go:['Look','todo_:bigs'],shop:1},
  {v:'2026-12-28.16',id:'gads',t:'Fittings for your machines',d:'A machine gets a place for one when you improve it. Each fitting changes what the machine does.',if:()=>gadsOn(),go:['Look','todo_:gad'],shop:1}];
 // versions with nothing in them a player needs telling: mended things, other words, looks, and what is only for new games
-const QUIET=['2026-12-26.2','2026-12-27.2','2026-12-27.3','2026-12-27.5','2026-12-27.6','2026-12-27.7','2026-12-27.8','2026-12-27.11','2026-12-27.13','2026-12-27.20','2026-12-28.1','2026-12-28.3','2026-12-28.4','2026-12-28.5','2026-12-28.6','2026-12-28.7','2026-12-28.9','2026-12-28.12'];
+const QUIET=['2026-12-26.2','2026-12-27.2','2026-12-27.3','2026-12-27.5','2026-12-27.6','2026-12-27.7','2026-12-27.8','2026-12-27.11','2026-12-27.13','2026-12-27.20','2026-12-28.1','2026-12-28.3','2026-12-28.4','2026-12-28.5','2026-12-28.6','2026-12-28.7','2026-12-28.9','2026-12-28.12','2026-12-28.17'];
 const verN=v=>{const m=/^(\d+)-(\d+)-(\d+)\.(\d+)$/.exec(v||'');return m?((+m[1]*100+ +m[2])*100+ +m[3])*1000+ +m[4]:0};
 const NEWSBY=Object.fromEntries(NEWS.map(n=>[n.id,n]));
 // S.ver: the version that last had this game. S.nw: w what waits to be told, u told but not looked at since, s everything told, oldest first
