@@ -1,6 +1,6 @@
 // Dwell: keeping the game. The game itself, earlier copies of it, a second copy somewhere else, and a file you can hold on to.
 // A saved game is one JSON object. v is the format, t when it was saved, play how many seconds it has been played, seed which game it is.
-const VER='2026-12-27.19'; // change this when the game changes, and a copy is taken before the new one touches anything
+const VER='2026-12-27.20'; // change this when the game changes, and a copy is taken before the new one touches anything
 const VAULT=(()=>{
 const KEY='dwell-1',OLD='dwell-walk-1',PRE='dwell-keep-',FILE='dwell-file';let last=null,otherT=0,seen={},idbT=0,idb=null,keptPlay=0;
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}},drop=k=>{try{localStorage.removeItem(k)}catch{}};
@@ -58,7 +58,7 @@ const bringBack=()=>`${btn('openfile','Open a file','q')}<details class="codes">
 const savePage=()=>{const L=VAULT.list(),f=VAULT.filed(),more=UI.sel.kept;return`${GAME.trouble?`<p class="no"><b>The game isn't being kept just now.</b> This phone may be full, or in private browsing. Save a file before you close it.</p>`:''}<p>The game keeps itself here as you play. A file is safer: put it in Files or iCloud Drive, and it opens on any phone.</p>${btn('tofile','Save a file')}<p class="dim">${f.t?`Last file: ${VAULT.when(f.t)}.`:'No file yet.'}</p>${btn('openfile','Open a file','q')}
 <h3>Earlier copies</h3>${L.length?`<p>Kept here by themselves. If you go back to one, the game you have now is kept too.</p>${keptRows(L,more?99:3)}${L.length>3&&!more?btn('morekept',`Show all ${L.length}`,'q'):''}`:'<p>None yet. The first is kept after ten minutes or so.</p>'}
 <details class="codes"><summary>Use a code instead</summary><textarea id="code" rows="3" readonly>${GAME.code()}</textarea>${btn('copy','Copy the code','q')}<textarea id="back" rows="2" placeholder="Paste a code here"></textarea>${btn('restore','Use this code','q')}</details>
-<h3>Settings</h3><span class="two">${btn('mute',S.mute?'Sound is off':'Sound is on','q')}${btn('noway',S.noway?'Directions are off':'Directions are on','q')}</span>${btn('you','Your name and coat','q')}
+<h3>Settings</h3><span class="two">${btn('mute',S.mute?'Sound is off':'Sound is on','q')}${S.mute?'':btn('nobed',S.nobed?'Background sound is off':'Background sound is on','q')}${btn('noway',S.noway?'Directions are off':'Directions are on','q')}</span>${btn('you','Your name and coat','q')}
 <details class="over"${UI.sure?' open':''}><summary>Start over</summary><p>A new game, from the coach. This one goes in the list of earlier copies first.</p>${btn('fresh',UI.sure?'Tap again to start a new game':'Start a new game','q')}</details>`};
 const said={shared:'Your file is on its way.',saved:'Saved to your downloads.',fail:'That didn\'t work here. Copy the code instead.',no:'No file saved.'};
 const brought=r=>UI.toast(r===true?'Welcome back.':r==='full'?'There is no room to keep the game you have, so nothing was changed. Save it to a file first.':'There is no game in that.');

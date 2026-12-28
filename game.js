@@ -62,7 +62,7 @@ function build(name){const D=ROOM[name],R=rooms[name]=rooms[name]||{name},sh=isS
 function hang(R,o,label,act){const a=wallPic(o),[x,y]=tileXY(o.c,o.r),[w,h]=WALL[o.k];R.spr.push({k:o.k,x,y,item:1,obj:o,u:o.u,art:a,hung:1});R.spots.push({id:o.k+':'+o.u,hit:[x,y-h*27,w*TL,h*27+2],at:[x+w*TL/2,FY+16],label,act,hung:1})}
 const outOf_=n=>ROOM[n].up?ROOM[n].up[0]:landOf(n);
 self.TALKTO=k=>{metAgain(k);UI.talk(k,TALK[k]());return undefined};
-let wait4=false,endT=0;function go(to){if(fadeTo)return;fadeTo=to;const miss=pics(to).filter(f=>!IMG[f]);wait4=miss.length>0;if(wait4)Promise.all(miss.map(load)).then(()=>{wait4=false}).catch(()=>{fadeTo=null;wait4=false;UI.toast('That place did not load. Try the door again.')});path=[];goalS=null;stick=null;gath=null}
+let wait4=false,endT=0;function go(to){if(fadeTo)return;fadeTo=to;if(!LAND[to]||!scene.out)SND.play('door');const miss=pics(to).filter(f=>!IMG[f]);wait4=miss.length>0;if(wait4)Promise.all(miss.map(load)).then(()=>{wait4=false}).catch(()=>{fadeTo=null;wait4=false;UI.toast('That place did not load. Try the door again.')});path=[];goalS=null;stick=null;gath=null}
 function enter(to){const from=scene.name;guests=[];if(GAME.swap){const f=GAME.swap;GAME.swap=null;f()}
  if(LAND[to]){scene=to==='town'?(buildTown(),town):buildLand(to);const w=WAY.find(w=>w[0]===from&&w[1]===to);let a,b;if(w)[a,b]=[w[6],w[7]];else if(VIL[to]&&vilOf(from)!==to)[a,b]=VIL[to].at;else if(to==='town'&&VIL[from])[a,b]=O(350,1318);else if(to==='under')[a,b]=S.once.cellar&&from==='bakery'?[850,662]:[500,800];else{const q=portOf(from);[a,b]=[q[1],q[2]+18]}pl.x=a;pl.y=b;pl.d='f'}
  else{const up=ROOM[from]&&ROOM[from].up&&ROOM[from].up[0]===to?ROOM[from].up:null;scene=build(to);pl.x=up?up[1]:137;pl.y=up?up[2]:scene.h-28;pl.d=up?'f':'b';if(up&&!free(scene.g,pl.x,pl.y)){pl.x=137;pl.y=scene.h-28}if(scene.hall){const had=bagN();if(had){const l=unload();UI.toast(l?'Some of it won\'t fit in the stores.':'You empty your bag into the stores.')}GAME.step('shop')}}
@@ -82,7 +82,7 @@ const float=(x,y,s)=>floats.push({x,y,s,t:0});
 // ---------- gathering
 const back=i=>NODE[NODES[i][0]].back*1000*(G('wanderer',2,0)?.5:1)*(S.part.gov?.7:1)*(cozy('green')?.9:1),up=i=>!(S.nodes[i]>Date.now());
 function gather(i){if(gath||!up(i))return;if(bagN()>=bagCap()){UI.toast('Your bag is full. Empty it at the shop.');return}const N=NODE[NODES[i][0]],[X]=npos(i);pl.d=X<pl.x-4?'l':X>pl.x+4?'s':'b';gath={i,p:0,dur:1.5/(N.tool?1+.35*(S.tool[N.tool]-1):1),hit:0,good:0};if(!S.once.ring){S.once.ring=1;tip('Tap again as the ring reaches the red for one extra.',5)}}
-function strike(){if(!gath||gath.good)return;if(gath.p>.68&&gath.p<.9)gath.good=1;else gath.good=-1;tickSound(gath.good>0?2600:700,.06)}
+function strike(){if(!gath||gath.good)return;if(gath.p>.68&&gath.p<.9)gath.good=1;else gath.good=-1;SND.play(gath.good>0?'good':'dull')}
 function gathered(){const i=gath.i,k=NODES[i][0],N=NODE[k];let n=N.lo+Math.floor(RND()*(N.hi-N.lo+1))+(gath.good>0?1:0)+(N.tool?S.tool[N.tool]-1:0)+(G('wanderer',1,1)?1:0)+(G('wanderer',7,0)?2:0)+(k==='scrap'&&S.scrapPlus?2:0);if((N.give==='silver'||N.give==='tin')&&G('sleuth',3,0))n+=2;if(N.tool==='pick'&&G('wanderer',3,0))n++;n=Math.min(n,bagCap()-bagN());S.bag[N.give]=n0(S.bag,N.give)+n;S.nodes[i]=Date.now()+back(i);S.fetched=n0(S,'fetched')+1;addXp('wanderer',gath.good>0?3:2);const[X,Y]=npos(i);float(X,Y-30,`${n} ${ITEM[N.give][0].toLowerCase()}`);gatherMore(i,N.give,()=>NODES.map((m,j)=>j).filter(j=>j!==i&&NODES[j][0]===k&&nland(j)===nland(i)&&up(j)&&Math.hypot(npos(j)[0]-X,npos(j)[1]-Y)<220)).forEach(([q,m],j)=>float(X,Y-50-20*j,`${m} ${ITEM[q][0].toLowerCase()}`));gath=null;UI.hud();GAME.step('gather');if(!S.place&&S.fetched>=12&&!S.once.tipfetch&&partsN()<2&&!S.help.length&&st('start')==='done'){S.once.tipfetch=1;tip(`Your back aches. ${S.windback?'Once two pieces of the great clock are home':'Later on'}, you can build a helper to do the fetching.`,9)}}
 
 // ---------- what to do first
@@ -107,7 +107,7 @@ function now(q0,own){if(!q0){const l=!own&&leading();if(l)return l;const g=!own&
 function part(k,sh,why){const A=(t,p,item)=>({q:'start',t,p,item}),stall=O(500,1272);if(k==='brass')return have('scrap')>=2?A(`Stove: ${why==='gears'?'brass':why}`,sh,'stove'):A(`Pick over a scrap heap, for brass`,heap());if(k==='gear')return have('brass')?A(`Bench: ${why}`,sh,'bench'):part('brass',sh,'melt scrap into brass');if(k==='spring')return have('steel')?A(`Bench: ${why}`,sh,'bench'):A('Buy steel at the stall, for springs',stall);return A(why,sh)}
 const heap=()=>{let b=null,bd=1e9;NODES.forEach(([k,x,y],i)=>{if(k!=='scrap'||NODES[i][3]||!up(i)||x>1200)return;const[X,Y]=O(x,y),d=Math.hypot(X-pl.x,Y-pl.y);if(d<bd){bd=d;b=[X,Y]}});return b};
 let way=null,wt=0;function goalLine(){way=now();const s=way?way.t:'',e=$('goal');const m=!!(way&&way.q&&isMain(way.q)),k=(m?'*':'')+s;if(e.dataset.t!==k){e.dataset.t=k;e.innerHTML=(m?CLKMARK(19):'')+esc(s)}e.hidden=!s||arranging;UI.pinLine(arranging);if(!UI.open)plot()}
-GAME.made=x=>{if(x&&isGood(x.k))GAME.step('made');UI.hud()};
+GAME.made=x=>{SND.made(x);if(x&&isGood(x.k))GAME.step('made');UI.hud()};
 GAME.stop=()=>{path=[];stick=null;goalS=null;keys={};tip('');$('act').hidden=true};
 GAME.onPart=k=>{const L={2:'weather',3:'birdbox',4:'watch',5:'station',7:'orrery'}[partsN()];if(L)learn(L)};
 GAME.fit=()=>fit();
@@ -167,9 +167,9 @@ function pick(){const o=drag.o;drag=null;ARR.sel=ARR.sel===o.u?0:o.u;tray()}
 // the thing you picked goes to the spot you tap, or the nearest place to it with room
 function putAt(p){const o=mine().find(o=>o.u===ARR.sel);if(!o)return;const[w,d]=size(o.k),W=WALL[o.k],up=p.y<FY-2&&W,dim=dimOf(Zn()),q=mine().filter(x=>x!==o),c=up?Math.round((p.x+5-FX)/TL-W[0]/2):Math.round((p.x-FX)/TL-w/2),r=up?(W[1]>1?-1:p.y<FY-34?-2:-1):Math.floor((p.y-FY)/TL)+(d>1?1:0);let b=null,bd=2.6;
  for(let i=-2;i<3;i++)for(let j=up?0:-2;j<(up?1:3);j++){const n=Math.hypot(i,j);if(n<bd&&(up||r+j>=0)&&fits(q,o.k,c+i,r+j,o.u,dim)){bd=n;b=[c+i,r+j]}}
- if(!b){say('There is no room for it there.');return}ARR.keep(Zn());o.c=b[0];o.r=b[1];build(scene.name);tray();GAME.save()}
+ if(!b){say('There is no room for it there.');return}ARR.keep(Zn());SND.play('drop');o.c=b[0];o.r=b[1];build(scene.name);tray();GAME.save()}
 const spotFor=()=>{const p=toWorld(drag.sx,drag.sy),x=p.x-drag.ox,y=p.y-drag.oy-8-(drag.touch?Math.min(26,Math.hypot(drag.sx-drag.x0,drag.sy-drag.y0)*.5)/Z:0);let r=Math.round((y+3-FY)/TL)-1;const W=WALL[drag.k],up=r<0&&W;if(!W)r=Math.max(r,0);else if(up)r=W[1]>1?-1:Math.max(-2,r);return{x,y,c:Math.round((x+(up?5:0)-FX)/TL),r,up}};
-const Zn=()=>scene.name==='hall'?'hall':'shop',mine=()=>inZ(Zn());function place(o,c,r){o.c=c;o.r=r;if(Zn()==='hall')o.z='hall';else delete o.z;if(drag_at>=0){S.put.splice(drag_at,0,o);drag_at=-1}else S.put.push(o)}let drag_at=-1;
+const Zn=()=>scene.name==='hall'?'hall':'shop',mine=()=>inZ(Zn());function place(o,c,r){SND.play('drop');o.c=c;o.r=r;if(Zn()==='hall')o.z='hall';else delete o.z;if(drag_at>=0){S.put.splice(drag_at,0,o);drag_at=-1}else S.put.push(o)}let drag_at=-1;
 function drop(){const d=drag;drag_at=d.tray||d.at==null?-1:d.at;if(d.tray&&Math.hypot(d.sx-d.x0,d.sy-d.y0)>=9)ARR.keep(Zn());const over=d.sy>vh-$('tray').offsetHeight,tap=d.tray&&Math.hypot(d.sx-d.x0,d.sy-d.y0)<9;if(tap){drag=null;setDown(d.o.u);return}const s=spotFor();drag=null;const onto=!over&&canJoin(d.o)&&!fits(mine(),d.k,s.c,s.r,0,dimOf(Zn()))&&mine().find(o=>o.k===d.k&&inOne(o)+inOne(d.o)<=MOST&&cellsOf(o).some(q=>cellsOf({k:d.k,c:s.c,r:s.r}).some(p=>p[0]===q[0]&&Math.abs(p[1]-q[1])<=1)));if(onto){if(!d.tray)place(d.o,...d.from);build(scene.name);tray();UI.merge(onto.u,d.o.u);return}if(d.tray){if(!over&&fits(mine(),d.k,s.c,s.r,0,dimOf(Zn()))){S.box.splice(S.box.indexOf(d.o),1);place(d.o,s.c,s.r)}}else if(over&&!(d.k==='bench'||d.k==='stove')){delete d.o.z;S.box.push(d.o)}else if(!over&&fits(mine(),d.k,s.c,s.r,0,dimOf(Zn())))place(d.o,s.c,s.r);else place(d.o,...d.from);drag_at=-1;build(scene.name);tray();GAME.save()}
 function firstFit(k){let best=null,bs=1e9;const used=new Set(),[w,,fl]=size(k),Q=mine(),[COLS,ROWS]=dimOf(Zn());for(const o of Q)if(fl||!size(o.k)[2])for(const q of cellsOf(o))used.add(q+'');for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(!fits(Q,k,c,r,0,[COLS,ROWS]))continue;let n=0;for(const[x,y]of cellsOf({k,c,r}))for(let i=-1;i<2;i++)for(let j=-2;j<3;j++)if(used.has([x+i,y+j]+''))n+=Math.abs(j)===2?1:2;const s=n*3+Math.abs(r-4)*.6+(c===0||c+w===COLS?-1:0);if(s<bs){bs=s;best=[c,r]}}return best}
 const spotOf=k=>WALLISH.has(k)&&wallSpot(k,mine(),dimOf(Zn()))||firstFit(k)||wallSpot(k,mine(),dimOf(Zn()));
@@ -202,12 +202,12 @@ let leftGate=true,dt_=0,newsT_=0;function tickFrame(dt){t+=dt;dt_=dt;if(bt>0&&(b
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.7);
  if(UI.open&&UI.open.frame)UI.open.frame(dt);
  // the shop goes on
- simT+=dt;if(simT>=.5){keepBack();tick(simT,Date.now(),s=>{const inn=isShop(scene.name);youOut=!scene.hall;if(inn&&guests.length<2&&!arranging)guest(s);else if(!s)return;else if(inn)float(137,scene.h-60,`${ITEM[s[0]][0]}, ${s[2]}p`);else if(scene===home()){const q=portOf(homeShop());float(q[1],q[2]-60,`${s[2]}p`)}if(s){UI.hud();GAME.step('sold')}});S.t=Date.now();simT=0;
+ simT+=dt;if(simT>=.5){keepBack();tick(simT,Date.now(),s=>{const inn=isShop(scene.name);youOut=!scene.hall;if(s&&(inn||scene===home()))SND.sold(inn);if(inn&&guests.length<2&&!arranging)guest(s);else if(!s)return;else if(inn)float(137,scene.h-60,`${ITEM[s[0]][0]}, ${s[2]}p`);else if(scene===home()){const q=portOf(homeShop());float(q[1],q[2]-60,`${s[2]}p`)}if(s){UI.hud();GAME.step('sold')}});S.t=Date.now();simT=0;
   if(S.part.click&&!S.once.fin&&!UI.open&&!fadeTo&&!S.place){if(++endT>5){endT=0;if(S.over)S.once.fin=1;else ending1()}}else endT=0}
  const W=S.work;if(W&&scene.hall){const R=REC[W.r];W.pr+=dt/(R.t/9)*(G('maker',2,1)?2:1);if(W.pr>=1){const x=craft(W.r,null);W.pr=0;W.n--;GAME.made(x);if(!x||W.n<=0){S.work=null;if(x)UI.toast(`${nameOf(x.k)} done`)}}}
  liveT+=dt;if(liveT>.4){liveT=0;freed();goalLine();UI.live();if(!UI.open){UI.hud();if((newsT_+=1)>20){newsT_=0;crewNews();callNews()}}}saveT+=dt;playT+=dt;if(saveT>8){saveT=0;GAME.save()}
  if(fadeTo){fade=Math.min(1,fade+dt*(calm?9:4.6));if(fade>=1&&!wait4){const f=fadeTo;fadeTo=null;enter(f)}return}else fade=Math.max(0,fade-dt*4.2);
- if(gath){gath.p+=dt/gath.dur;const h=Math.floor(gath.p*3);if(h>gath.hit){gath.hit=h;tickSound(420+h*60,.05)}if(gath.p>=1)gathered()}
+ if(gath){gath.p+=dt/gath.dur;const h=Math.floor(gath.p*3);if(h>gath.hit){gath.hit=h;SND.gather(NODES[gath.i][0])}if(gath.p>=1)gathered()}
  // you
  const pace=VIL[scene.name]&&VIL[scene.name].pace?VIL[scene.name].pace(pl.x,pl.y):1,walk=(scene.out?104:88)*pace,run=(scene.out?178:120)*(G('wanderer',1,0)?1.25:1)*pace;let tx=0,ty=0;const ox=pl.x,oy=pl.y;
  if(!UI.open&&!arranging){let kx=0,ky=0;for(const k in keys){kx+=KEYS[k]?KEYS[k][0]:0;ky+=KEYS[k]?KEYS[k][1]:0}
@@ -228,7 +228,7 @@ let leftGate=true,dt_=0,newsT_=0;function tickFrame(dt){t+=dt;dt_=dt;if(bt>0&&(b
  // what is within reach
  let b=null;if(!UI.open&&!arranging&&!path.length){let bd=scene.out?44:34;for(const s of spots()){if(!s.act||s.flat||s.way)continue;const d=Math.hypot(s.at[0]-pl.x,(s.at[1]-pl.y)*1.1)-(s.folk||s.door?8:0)+(s.hung?9:0);if(d<bd){bd=d;b=s}}}
  near=b;const lab=gath?'Now':b?b.label:'';if($('act').dataset.l!==lab){$('act').dataset.l=lab;$('act').textContent=lab;$('act').hidden=!lab}else if(lab&&$('act').hidden)$('act').hidden=false;
- const w=want(),k=calm?1:1-Math.exp(-dt*6.5);cam.x+=(w.x-cam.x)*k;cam.y+=(w.y-cam.y)*k}
+ const w=want(),k=calm?1:1-Math.exp(-dt*6.5);cam.x+=(w.x-cam.x)*k;cam.y+=(w.y-cam.y)*k;SND.frame({name:scene.name,out:scene.out,hall:scene.hall,x:pl.x,y:pl.y,ph:pl.ph,mv:pl.mv,gust:gustT,busy:!!UI.open},dt)}
 // pushing up against an open door goes in
 function lead(dx,dy){if(!scene.out||dy>-40)return;for(const s of scene.spots)if(s.door&&s.id!=='tower'&&Math.abs(pl.x-s.door[0])<16&&pl.y<s.door[1]+15&&pl.y>s.door[1])go(s.id)}
 
@@ -315,9 +315,11 @@ GAME.opening=()=>{UI.talk('',pg('The coach sets you down in Dwell at ten to six 
 async function start(h){let d=h&&h.S,how='ok';if(!d){const r=await VAULT.start();d=r.d;how=r.state;aside=r.aside}try{S=loadGame(d,Date.now())}catch{how='broken';aside=VAULT.keep(JSON.stringify(d),'broken');S=loadGame(null,Date.now())}
  playT=S.play||0;hold=how==='broken'||how==='gone';if(hold)S.at=['town',...O(446,1306)];
  let n=0;try{const at=S.at||['town'],first=[...files,...pics(at[0]),...(LAND[at[0]]?[]:pics(landOf(at[0])))];await Promise.all(first.map(async f=>{await load(f);$('bar').style.width=++n/first.length*100+'%'}))}catch{$('lt').textContent='Some pictures did not load. Close this and open it again.';return}
- begin(hold);if(hold)UI.mishap(how);else if(how==='second')UI.toast('The saved game was damaged, so this is the second copy of it.');else remind();$('load').classList.add('off');requestAnimationFrame(loop)}
+ begin(hold);if(hold)UI.mishap(how);else if(how==='second')UI.toast('The saved game was damaged, so this is the second copy of it.');else if(!remind())hearing();$('load').classList.add('off');requestAnimationFrame(loop)}
+// said once to somebody who played before there was any sound
+function hearing(){if(S.once.tipsnd||S.mute||st('start')!=='done')return;setTimeout(()=>{if(UI.open||S.mute)return;S.once.tipsnd=1;tip('There is something to hear now. To turn it off, tap Notes, then Save.',9)},4000)}
 // once in a long while, a word about keeping a file
-function remind(){const f=VAULT.filed(),at=Math.max(f.play||0,f.nagPlay||0),wait=f.t||f.nagT?[5*3600,7]:[2400,0];if(playT<at)return;if(playT-at<wait[0]||Date.now()-Math.max(f.t||0,f.nagT||0)<wait[1]*864e5)return;VAULT.file_({nagT:Date.now(),nagPlay:playT});setTimeout(()=>{if(!UI.open)tip('You have put some hours into this. To be sure of it, save a file: tap Notes, then Save.',10)},3500)}
+function remind(){const f=VAULT.filed(),at=Math.max(f.play||0,f.nagPlay||0),wait=f.t||f.nagT?[5*3600,7]:[2400,0];if(playT<at)return false;if(playT-at<wait[0]||Date.now()-Math.max(f.t||0,f.nagT||0)<wait[1]*864e5)return false;VAULT.file_({nagT:Date.now(),nagPlay:playT});setTimeout(()=>{if(!UI.open)tip('You have put some hours into this. To be sure of it, save a file: tap Notes, then Save.',10)},3500);return true}
 GAME.land=n=>{const L=LS[n];if(scene!==L){if(L===town)buildTown();else buildLand(n)}return L};
 GAME.dbg={backOf:i=>back(i),gather,now,load,pics,get fadeTo(){return fadeTo},get way(){return way},guests:()=>guests,get pl(){return pl},get cam(){return cam},get Z(){return Z},get path(){return path},get near(){return near},get gath(){return gath},folk,town,rooms,send,toScreen,spots,use,go,zoom,tu,strike,get arranging(){return arranging}};
 const hot=window.claude&&window.claude.hot;try{hot&&hot.snapshot&&hot.snapshot(()=>({S}))}catch{}

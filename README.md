@@ -54,9 +54,11 @@ What happened that evening is yours to find out.
 
 **Your game is kept on your own device,** with no account. It keeps earlier copies by itself, and you can go back to one. To hold on to it, or move it to another phone, open Notes, then Save, and save a file.
 
+**There is sound,** and it plays along with your own music. Your phone's silent switch turns it off, and so does Notes, then Save, then Sound.
+
 ## Under the lid
 
-Plain HTML, CSS and JavaScript on a canvas. No framework and no build step. The woodblock pictures are drawn by code too.
+Plain HTML, CSS and JavaScript on a canvas. No framework and no build step. The woodblock pictures are drawn by code too, and so is every sound.
 
 To run it yourself:
 

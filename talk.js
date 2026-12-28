@@ -3,7 +3,7 @@ const NAME={bettany:'Bettany',ivo:'Ivo',gudrun:'Gudrun',una:'Una',salome:'Salome
 const QUEST={start:'Mend what is in front of you',clock:'The clock with no name',loaf:'The heavy loaf',bridge:'Six planks short',cart:'The handcart',letters:'The undelivered drawer',bells:'Five hand bells',song:'As far as it goes',star:'What is a star?',una:'A useless thing',osk:'Doors that don\'t slam',wind:'The wind is back'};
 const note=(q,t)=>{if(S.notes.some(n=>n[1]===t))return;S.notes.push([q,t]);addXp('sleuth',4);if(G('sleuth',2,1))S.p+=25;UI.badge()};
 const goal=(q,t)=>{S.goal=S.goal||{};S.goal[q]=t;UI.badge()};
-const done=(q,xp='neighbor',n=20)=>{S.q[q]='done';if(S.goal)delete S.goal[q];addXp(xp,n);UI.toast(`Done: ${QUEST[q]}`)};
+const done=(q,xp='neighbor',n=20)=>{S.q[q]='done';if(S.goal)delete S.goal[q];addXp(xp,n);SND.play('done');UI.toast(`Done: ${QUEST[q]}`)};
 const friend=k=>{S.friend[k]=1};
 const learn=k=>{if(!S.rec.includes(k)){S.rec.push(k);UI.toast(`You can make: ${ITEM[k][0].toLowerCase()}`)}};
 const pay=n=>{S.p+=n;S.stat.earn+=n;UI.hud()};

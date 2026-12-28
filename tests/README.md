@@ -33,6 +33,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `cozy.js` | corners: which three things make one, how near, the small difference each makes, and set up at a press |
 | `callings.js` | callings: each of the 84 gifts does what it says, every rank can be reached, and older games keep theirs |
 | `night.js` | while you are out: a table that runs short goes on slowly with something plainer, and Tuppence sits up when no table is at work |
+| `sound.js` | sound: none before the first touch, none when it is off or the place is hushed, and each place only what its story allows |
 | `map.js` | the map: everything found and nothing that is not, names clear of each other on five phones, tapping, and the arrow it sends you after |
 | `edges.js [phone]` | doors, gates and edges stay clear of the buttons on seven phone sizes, at every zoom and shop size, with the pin open and without |
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
