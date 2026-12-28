@@ -15,7 +15,7 @@ const caseCard=()=>{if(!caseOpen())return'';const L=caseNotes();return`<div clas
 // ---------- what she left lying about, on things you have to touch anyway. Each is seen once and kept in the notes, and none of them asks for a tap.
 const traceable=k=>!S.place&&!S.once['tr_'+k]&&st('start')!=='done';
 const TRACE={
- door:['A card is still on the door, in her writing: "Back in ten minutes."','On the shop door there is a card in Ottoline\'s writing: "Back in ten minutes." It has hung there for eleven years.'],
+ door:['A card is still on the door, in Ottoline\'s writing: "Back in ten minutes."','On the shop door there is a card in Ottoline\'s writing: "Back in ten minutes." It has hung there for eleven years.'],
  stove:['Her kettle is on the floor beside it. Somebody has taken it off the heat, and put it down very carefully.','Somebody took Ottoline\'s kettle off the heat, and stood it on the shop floor.'],
  label:['There is a paper label caught in the works, with nothing tied to it. It has one word on it, in her writing: "no".','A paper label was caught in the old gear cutter. It has one word on it, in Ottoline\'s writing: "no".']};
 const trace=k=>{if(!traceable(k))return'';S.once['tr_'+k]=1;note('case',TRACE[k][1]);return TRACE[k][0]};
