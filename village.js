@@ -1,7 +1,7 @@
 // Dwell: the coach, the villages it goes to, and starting again in each of them with what you know.
 const M_LATER=[];
 function newVillage(pl,cur){const now=Date.now(),s=newGame(now),V=VIL[pl],T=cur.place?(cur.others||{}).town||cur:cur,n=VORD.indexOf(pl),C=[...T.call].sort((a,b)=>n0(T.xp,b)-n0(T.xp,a)).slice(0,Math.min(2,1+n));
- Object.assign(s,{place:pl,p:400+500*n,at:[pl,...V.at],tool:{...T.tool},rec:[...V.rec,'dial'],q:{start:'done'},once:{called:1,ring:1,fromDwell:1},pump:1,boon:T.ending,app:T.app,windback:1,seed:T.seed+5+n*3,why:T.why});s.kit={finesaw:1,...(kitOf(T,'earhorn')?{earhorn:1}:{})};
+ s.put=s.put.filter(o=>o.k!=='oldcutter');Object.assign(s,{place:pl,p:400+500*n,at:[pl,...V.at],tool:{...T.tool},rec:[...V.rec,'dial'],q:{start:'done'},once:{called:1,ring:1,fromDwell:1},pump:1,boon:T.ending,app:T.app,windback:1,seed:T.seed+5+n*3,why:T.why});s.kit={finesaw:1,...(kitOf(T,'earhorn')?{earhorn:1}:{})};
  for(const c of C){s.call.push(c);s.xp[c]=RANK[3];for(const r of[1,2,3])if(T.gift[c+r]!=null)s.gift[c+r]=T.gift[c+r]}
  if(T.ending==='keep')s.vane=1;if(T.ending==='go')s.p+=2500;Object.assign(s.st,{brass:10+5*n,gear:10+5*n,spring:6+3*n,wood:12});if(V.start)V.start(s);return s}
 const kitOf=(s,k)=>s&&s.kit&&s.kit[k],SPECIAL=['warmer','hush'];

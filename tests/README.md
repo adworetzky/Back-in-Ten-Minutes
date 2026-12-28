@@ -11,6 +11,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `images.js` | every picture the game asks for is in `img/`, and nothing extra |
 | `opening.js` | plays the first jobs |
 | `newplayer.js [seed]` | a new player who only does what the goal line says |
+| `oldcut.js` | the first machine: the old gear cutter, mended in its place, and older games left as they were |
 | `saves.js` | earlier copies, going back, files, damaged saves, a full phone, two windows |
 | `carryover.js saves/*.json` | a backup code opens in a brand new game |
 | `clues.js` | the puzzles show the clues you've found and who is left to ask, on a save made halfway |

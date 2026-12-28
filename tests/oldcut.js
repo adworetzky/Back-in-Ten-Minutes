@@ -1,0 +1,22 @@
+// The first machine: the old gear cutter in the shop, mended and not bought, and older games left as they were.
+const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
+const load=f=>({...JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),t:Date.now()});
+(async()=>{const g=await H(),{X}=g,e=X.evalIn,D=X.GAME.dbg,sh=()=>g.d.getElementById('sheet').textContent,q=a=>g.d.querySelector(`#sheet [data-a="${a}"]`);X.UI.shut();e('S.met.x=1');
+ const go=async n=>{D.go(n);for(let i=0;i<40&&(D.fadeTo||i<6||X.GAME.scene.name!==n);i++){g.run(.3,1/10);await g.wait(20)}};
+ as(e("S.put.filter(o=>o.k==='oldcutter').length")===1&&e("count('cutter')")===0,'a new game has the old one, and it is not a machine yet');as(e("S.put.every(o=>fits(S.put.filter(q=>q!==o),o.k,o.c,o.r,o.u))"),'nothing stands on anything');
+ await go('shop');const sp=()=>D.spots().find(s=>/^oldcutter/.test(s.id));as(sp()&&/See to the old gear cutter/.test(sp().label),'you can walk up to it');as(e('route(GAME.scene.g,GAME.dbg.pl,{x:'+sp().at[0]+',y:'+sp().at[1]+'}).length')>0,'and get there');
+ as(!!e('oldPic()')&&(()=>{let n=0;const c=e('oldPic()').c.getContext('2d').getImageData(0,0,e('oldPic()').w,e('oldPic()').h).data;for(let i=0;i<c.length;i+=4)if(c[i+3]>200)n++;return n>500})(),'it has its own picture');
+ D.use(sp());as(/hasn't turned for eleven years/.test(sh())&&q('mendold').disabled,'without the parts it can only be looked at');X.UI.shut();
+ // on the way: the goal line asks for it, by name
+ e("S.q.start=4;S.stat.sold=3;S.once.called=1;S.st={brass:9,spring:9,gear:9};S.put.push({u:90,k:'drive',c:0,r:6});S.wind=0;goal('start',G0_?.[4]||'x')".replace("goal('start',G0_?.[4]||'x')","0"));
+ as(/^Mend the old gear cutter/.test(e('GAME.dbg.now().t')),'the goal line: '+e('GAME.dbg.now().t'));e('S.st.spring=0;S.st.steel=0');as(/steel/.test(e('GAME.dbg.now().t')),'or what it still needs: '+e('GAME.dbg.now().t'));e('S.st.spring=9');
+ X.UI.sel.build='cutter';X.UI.build();as(/There is an old one in your shop/.test(sh()),'Build points to it');X.UI.shut();
+ // mended by hand, whatever the hand
+ D.use(sp());g.click(q('mendold'));as(/The old gear cutter/.test(sh())&&X.UI.open.frame,'it is mended by hand');const cv=g.d.getElementById('gc');for(let n=0;n<400&&X.UI.open&&X.UI.open.frame;n++){if(n%14===0)g.ev('pointerdown',226,420,cv);if(n%14===5)for(let y=420;y>380;y-=6)g.ev('pointermove',226,y,cv);if(n%14===9)g.ev('pointerup',226,384,cv);g.run(1/30)}
+ as(e("count('cutter')")===1&&!e('oldCut()')&&e('S.st.brass')===6&&e('S.st.spring')===7,'it turns, for three brass and two springs');as(e("S.put.find(o=>o.k==='cutter').c")===5&&D.spots().some(s=>/^cutter/.test(s.id)),'in the same place');as(e('S.q.start')===4&&/Wind the drive/.test(e('GAME.dbg.now().t')),'then the drive');e('ACT.wind()');as(e('S.q.start')==='done','and you have found your feet');X.UI.shut();e('for(let i=0;i<60;i++)tick(1,Date.now())');as(e("S.put.find(o=>o.k==='cutter').n")>0,'it cuts gears');as(e("buyCost('cutter')")===335,'a second one costs what a second one did: '+e("buyCost('cutter')"));
+ // put away before it was mended
+ {const h=await H({noimg:1}),v=h.X.evalIn;h.X.UI.shut();v("{const o=oldCut();S.put.splice(S.put.indexOf(o),1);S.box.push(o)};S.q.start=4;S.stat.sold=3;S.put.push({u:90,k:'drive',c:0,r:6});S.wind=99;0");as(/Set the old gear cutter down/.test(v('GAME.dbg.now().t')),'put away, the goal line says to set it down');const s=JSON.parse(v('GAME.json()'));const k=await H({noimg:1,save:s});as(k.X.evalIn("S.box.some(o=>o.k==='oldcutter')")&&!k.errs.length,'and it is kept')}
+ // other games
+ for(const f of fs.readdirSync(__dirname+'/saves')){const h=await H({noimg:1,save:load(f)});as(!h.X.evalIn('oldCut()')&&!h.errs.length,f+': no old cutter turns up')}
+ {const s=load('f1.json');s.q={start:4};s.stat={...s.stat,sold:3};s.put=[{u:1,k:'stove',c:4,r:0},{u:2,k:'bench',c:1,r:3},{u:3,k:'drive',c:0,r:6}];s.box=[];s.st={brass:9,spring:9};s.p=500;s.goal={};s.pin=null;const h=await H({noimg:1,save:s});as(/Build a gear cutter/.test(h.X.evalIn('GAME.dbg.now().t')),'somebody halfway through the old way goes on as before: '+h.X.evalIn('GAME.dbg.now().t'))}
+ as(e("newVillage('salt',S).put.some(o=>o.k==='oldcutter')")===false,'and there is only the one, in Dwell');as(!g.errs.length,'no errors '+g.errs[0])})().catch(e=>{console.log(e);process.exit(1)});
