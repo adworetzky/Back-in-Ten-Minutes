@@ -15,7 +15,8 @@ const zoneOf=n=>n==='hall'||isRm(n)||n==='pass'?n:'shop',allZones=()=>['shop',..
 // a room that stands and works: its own things, or nothing
 const RK=k=>{if(!S||!S.rooms)return null;for(const n in S.rooms)if(S.rooms[n]===k)return(S.rk=S.rk||{})[k]||(S.rk[k]=newRk(k));return null};
 const newRk=k=>({l:1,f:{},...KIND[k].init()}),doorOf=k=>{for(const n in rooms_())if(S.rooms[n]===k)return'rm'+n;return null};
-const nextSite=()=>{for(let n=1;n<=6;n++)if(!rooms_()[n])return n;return 0},siteMost=()=>S.place?4:6,siteCost=n=>{const f=G('engineer',2,1)?.8:1;return Math.round(SITES[n].c*f/50)*50};
+const roomX=()=>gift_('engineer',2,1,.8);
+const nextSite=()=>{for(let n=1;n<=6;n++)if(!rooms_()[n])return n;return 0},siteMost=()=>S.place?4:6,siteCost=n=>{const f=roomX();return Math.round(SITES[n].c*f/50)*50};
 const rmName=n=>kindAt(n)?KIND[kindAt(n)].n:'An empty room';
 for(let i=1;i<=6;i++){ROOM['rm'+i]={rows:7,fix:[],who:[],rm:i,door:'rm'+i,up:['pass',22+(i-1)*39+17,FY+22]};Object.defineProperty(PLACE,'rm'+i,{get:()=>rmName(i),enumerable:true})}
 ROOM.pass={rows:4,fix:[],who:[],door:'pass',get up(){return[homeShop(),76,FY+dimOf('shop')[1]*TL+17]}};PLACE.pass='The back passage';
@@ -38,20 +39,21 @@ for(let i=1;i<=6;i++)ROOMX['rm'+i]=R=>{R.cut=1;const k=kindAt(i);if(!k)return;co
 const ANX={
  // something in a room is ready for you
  calls:()=>Object.values(rooms_()).some(k=>KIND[k].todo(RK(k))||forkDue(RK(k))),
- tick(dt,now){const L=S.rooms;if(L)for(const n in L)KIND[L[n]].tick(RK(L[n]),dt,now)},
- cust(){let f=1;const t=RK('tea'),g=RK('glass'),d=RK('draw'),m=RK('map');if(t)f*=1+teaPull(t);if(g&&g.fl>clockNow)f*=1.2;if(d)for(const k in d.d)if(d.d[k].t.includes('crowd')&&have(k))f*=1+.1*drawX(d,k);if(m)f*=1+.01*m.c.length;return f},
- speed(m){let f=1;const e=RK('engine');if(e){if(e.ch>0)f*=1+FLY[e.l-1]/100;f*=1+(e.g[SHAFT(m.k)]||0)*(e.f[4]===1?.07:.05)}if(m.k==='table'){const d=RK('draw'),o=d&&d.d[outOf(jobOf(m)||recOf(m))];if(o)f*=(o.t.includes('quick')?1+.3*drawX(d,outOf(jobOf(m)||recOf(m))):1)*(o.t.includes('gilt')?.85:1)}return f},
- price(k){const d=RK('draw'),o=d&&d.d[k];return o&&o.t.includes('gilt')?1+.3*drawX(d,k):1},
- thrift(k){const d=RK('draw'),o=d&&d.d[k];return!!o&&o.t.includes('spare')&&RND()<.25*drawX(d,k)},
- finer(k){const d=RK('draw'),o=d&&d.d[k];return!!o&&o.t.includes('fine')&&RND()<.2*drawX(d,k)},
+ tick(dt,now){const L=S.rooms;if(L)for(const n in L)LEDGER.by('r:'+L[n],()=>KIND[L[n]].tick(RK(L[n]),dt,now))},
+ cust(){let f=1;const t=RK('tea'),g=RK('glass'),d=RK('draw'),m=RK('map');if(t)f*=bon(KIND.tea.n,1+teaPull(t),'room:tea',NOTED&&(t.br>clockNow?'what is on show, and a warm pot':'what is on show'));if(g&&g.fl>clockNow)f*=bon('Show flowers',1.2,'room:glass');if(d)for(const k in d.d)if(d.d[k].t.includes('crowd')&&have(k))f*=bon(NOTED&&drawN(k,'crowd'),1+.1*drawX(d,k),'room:draw');if(m)f*=bon('Odd things on the shelf',1+.01*m.c.length,'room:map');return f},
+ speed(m){let f=1;const e=RK('engine');if(e){if(e.ch>0)f*=bon('The big wheel',1+FLY[e.l-1]/100,'room:engine',NOTED&&`turning for another ${clock_(e.ch*flyH(e)*3600)}`);const n=e.g[SHAFT(m.k)]||0;f*=bon(NOTED&&`${n} gear${n>1?'s':''} on the ${SHAFTS[SHAFT(m.k)][0].toLowerCase()} shaft`,1+n*(e.f[4]===1?.07:.05),'room:engine')}if(m.k==='table'){const d=RK('draw'),k=d&&outOf(jobOf(m)||recOf(m)),o=d&&d.d[k];if(o)f*=(o.t.includes('quick')?bon(NOTED&&drawN(k,'quick'),1+.3*drawX(d,k),'room:draw'):1)*(o.t.includes('gilt')?bon(NOTED&&drawN(k,'gilt'),.85,'room:draw'):1)}return f},
+ price(k){const d=RK('draw'),o=d&&d.d[k];return o&&o.t.includes('gilt')?bon(NOTED&&drawN(k,'gilt'),1+.3*drawX(d,k),'room:draw'):1},
+ thrift(k){const d=RK('draw'),o=d&&d.d[k];return!!o&&o.t.includes('spare')&&luck(NOTED&&drawN(k,'spare'),.25*drawX(d,k),'room:draw')},
+ finer(k){const d=RK('draw'),o=d&&d.d[k];return!!o&&o.t.includes('fine')&&luck(NOTED&&drawN(k,'fine'),.2*drawX(d,k),'room:draw')},
  // the big wheel carries on when the weights are down
  runsOn(){const e=RK('engine');return!!e&&e.f[4]===0&&e.ch>0}};
+const drawN=(k,t)=>`Your drawing of ${many(k)}: ${TRAIT[t][0].toLowerCase()}`;
 const forkDue=d=>d?[2,4].find(l=>d.l>=l&&d.f[l]==null)||0:0;
 
 // ---------- a new door, and a better room
 function openSite(k){const n=nextSite();if(!n||n>siteMost()||!SITES[n].ok()||!KIND[k]||RK(k)||S.p<siteCost(n)||!canPay(SITES[n].m))return false;S.p-=siteCost(n);payFor(SITES[n].m);S.rooms={...rooms_(),[n]:k};RK(k);addXp('maker',20*n);keepBack();return n}
 // from level 3 on, every other room that is that far already doubles the price, also one that has made way for another use
-const levSame=(d,l=d.l+1)=>l<3?0:Object.values(S.rk||{}).filter(e=>e!==d&&e.l>=l).length,levCost=d=>{const L=RLEV[d.l+1];return L&&{c:Math.round(L.c*Math.pow(2,levSame(d))*(G('engineer',2,1)?.8:1)/50)*50,m:L.m}};
+const levSame=(d,l=d.l+1)=>l<3?0:Object.values(S.rk||{}).filter(e=>e!==d&&e.l>=l).length,levCost=d=>{const L=RLEV[d.l+1];return L&&{c:Math.round(L.c*Math.pow(2,levSame(d))*roomX()/50)*50,m:L.m}};
 function raiseRoom(k){const d=RK(k),L=d&&levCost(d);if(!L||forkDue(d)||S.p<L.c||!canPay(L.m))return false;S.p-=L.c;payFor(L.m);d.l++;KIND[k].raised&&KIND[k].raised(d);addXp('maker',15*d.l);return true}
 PINS.s=()=>{const n=nextSite();return n&&n<=siteMost()?{t:'The '+['','first','second','third','fourth','fifth','sixth'][n]+' back room',ic:z=>DOORIC(z),m:SITES[n].m,c:siteCost(n),was:roomsN(),ready:'Ready to open'}:null};
 PINS.l=k=>{const d=Object.hasOwn(KIND,k)&&RK(k),L=d&&levCost(d);return L?{t:'A better '+KIND[k].n.toLowerCase(),ic:z=>KIND[k].ic(z),m:L.m,c:L.c,was:d.l,ready:'Ready to improve'}:null};

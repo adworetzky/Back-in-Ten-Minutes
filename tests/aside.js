@@ -33,7 +33,7 @@ const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
  // away
  set(bridge+saw+cut+"S.st.wood=40;S.st.brass=20");ev("S.t=Date.now()-6*3600e3;away(Date.now())");as(st('wood')===12&&st('brass')===4,'six hours away, and it is still there');
  // stats
- X.UI.sel.money='stats';X.UI.sel.stat='mach';ev('LEDGER');X.UI.money();console.log('  ',body().slice(0,420));as(/set aside for "Six planks/i.test(body()),'Stats says so');tap('stat:mats');as(/12 set aside/.test(body()),'by material as well');X.UI.shut();
+ X.UI.sel.money='work';X.UI.money();console.log('  ',body().slice(0,420));as(/set aside for "Six planks/i.test(body()),'the Workshop page says so');X.ACT.why('i','wood');as(/12 set aside/.test(body()),'by material as well');X.UI.shut();
  // every save opens, and every step of every job can be worked out
  for(const f of fs.readdirSync(__dirname+'/saves')){const was=load(f);g=await H({noimg:1,save:was});const e=g.X.evalIn;const bad=e(`(()=>{S.goal=S.goal||{};const L=[],pl=S.place||'';for(const id of ORDER){if((Q[id].place||'')!==pl)continue;const a=S.q[id],b=S.goal[id];for(let i=1;i<Q[id].s.length;i++){S.q[id]=i;S.goal[id]='x';try{keepBack();for(const k in HOLD)if(!(HOLD[k]>0&&HOLD[k]<=cap()))L.push(id+i+k+HOLD[k])}catch(x){L.push(id+i+x)}}if(a===undefined)delete S.q[id];else S.q[id]=a;if(b===undefined)delete S.goal[id];else S.goal[id]=b}return L})()`);as(!bad.length,f+' '+bad.slice(0,3))}
  process.exit()})()

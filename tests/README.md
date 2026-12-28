@@ -22,12 +22,13 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `pin.js` | pinning a recipe, build or job: what's missing, folding, keeping it, and older games opening with nothing pinned |
 | `todo.js` | what there is to do while the jobs wait, a way to each thing on the list, and the pin on a mending job |
 | `news.js` | what is new is told once to a game from an older version, by where that game is, and every version says something in `news.js` |
-| `oldsaves.js` | games kept by nine earlier versions at up to 14 stages (`oldsaves/`): opened with nothing changed, played on with nothing lost |
+| `oldsaves.js` | games kept by twelve versions at up to 14 stages (`oldsaves/`): opened with nothing changed, played on with nothing lost |
 | `rooms.js` | the back rooms: every door and every kind, what each does here and while you are away, at every level, in every village |
 | `big.js` | the big builds: every stage of all six, what each does here and while you are away, damaged ones, in every village |
 | `gadgets.js` | fittings: made, fitted, taken off, and what each does to a machine, here and while you are away |
 | `scripts.js` | the scripts load one after another as on the page, and all carry the same version as `VER` in `save.js` |
-| `stats.js` | the Stats page counts what really happened, stays small, and is kept, dropped if damaged, and empty in older games |
+| `stats.js` | the Sales page counts what really happened, stays small, and is kept, dropped if damaged, and empty in older games |
+| `work.js` | the Workshop page: every bonus it lists multiplies up to what the shop uses, every gift, skill and fitting is on it, flows add up, what holds things up is right, and every button opens something |
 | `waits.js` | a job that has to wait says for what, in the notes and the goal line, and says when it can go on |
 | `aside.js` | what a pin and the jobs ask for is left alone by machines, helpers and customers, with a share for each job, and the shop keeps running |
 | `bring.js` | once you have what a job asks for, the notes and the goal line say who to take it to, and change back if it is gone |

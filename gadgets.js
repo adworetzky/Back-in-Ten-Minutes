@@ -15,23 +15,26 @@ const GAD={
  pick:{n:'Change gears',d:x=>`It makes whatever you have least of, by itself${x>1?`, ${PC(.2,x-1)}% faster`:''}.`,on:['pot','table'],m:{gear:60,spring:20,steel:16},g:['cut','fit'],if:()=>S.stat.sold>=600},
  glass:{n:'Glass side',d:x=>`People stop to watch it: ${pct1(4*x)}% more customers, for up to six machines. 10% slower.`,m:{glass:24,brass:16},g:['heat','cut'],if:()=>S.stat.sold>=1000}};
 const gadOk=(k,m)=>!GAD[k].on||GAD[k].on.includes(m.k),gadKnown=()=>Object.keys(GAD).filter(k=>!GAD[k].if||GAD[k].if()),gadsOn=()=>S.put.some(m=>MACH[m.k]&&MACH[m.k].make&&(gplaces(m)>0||n0(S.stat,'sold')>=300)),gadUp=m=>MACH[m.k]&&!!MACH[m.k].make;
-const gadF=()=>(G('engineer',2,1)?.67:1)*(cozy('paper')?.95:1),gadCost=k=>{const n=n0(S,'gadn'),f=Math.min(8,1+n*.12),m={};for(const q in GAD[k].m)m[q]=Math.round(GAD[k].m[q]*f);return{c:Math.round(400*Math.pow(1.28,n)*gadF()/50)*50,m}};
+const gadF=()=>upX(),gadCost=k=>{const n=n0(S,'gadn'),f=Math.min(8,1+n*.12),m={};for(const q in GAD[k].m)m[q]=Math.round(GAD[k].m[q]*f);return{c:Math.round(400*Math.pow(1.28,n)*gadF()/50)*50,m}};
 PINS.q=k=>{if(!Object.hasOwn(GAD,k)||!gadKnown().includes(k))return null;const L=gadCost(k);return{t:GAD[k].n,ic:z=>GADPIC.icon(k,z),m:L.m,c:L.c,was:n0(S,'gadn'),ready:'Ready to make'}};
 const GX_=['Roughly made','Plain','Finely made','A masterpiece'];
 // ---------- what the rest of the game asks
 const GDX={x(m,k){const L=m.gd;if(!L)return 0;let b=0;for(let i=gplaces(m)-1;i>=0;i--)if(L[i]&&L[i].k===k)b=Math.max(b,GX[L[i].g]);return b},
- speed(m){if(!m.gd)return 1;let f=1,x;const X=k=>x=GDX.x(m,k);if(X('fine'))f*=.8;if(X('pedal')&&playing_)f*=1+.5*x;if(X('night'))f*=playing_?.85:1+.4*x;if(X('fly')&&m.hot>=600)f*=1+.35*x;if(X('belt')>1||X('pick')>1)f*=1+.2*(x-1);if(X('glass'))f*=.9;return f},
+ speed(m){if(!m.gd)return 1;let f=1,x,k_;const X=k=>x=GDX.x(m,k_=k),B=(v,s)=>{f*=bon(NOTED&&GAD[k_].n,v,NOTED&&gadAt(m,k_),s)};if(X('fine'))B(.8);if(X('pedal')&&playing_)B(1+.5*x,'while you are here');if(X('night'))B(playing_?.85:1+.4*x,playing_?'while you are here':'while you are out');if(X('fly')&&m.hot>=600)B(1+.35*x,'up to speed');if(X('belt')>1||X('pick')>1)B(1+.2*(x-1));if(X('glass'))B(.9);return f},
  // how much of a material a job takes: a damper saves charcoal
- uses(m,k,n){const x=k==='charcoal'&&m.gd&&GDX.x(m,'damper');if(!x)return n;const v=n*(1-.5*x),w=Math.floor(v);return w+(RND()<v-w?1:0)},
+ uses(m,k,n){const x=k==='charcoal'&&m.gd&&GDX.x(m,'damper');if(!x)return n;const v=n*(1-.5*x),w=Math.floor(v);if(NOTED){NOTED.push({n:GAD.damper.n,x:1-.5*x,go:gadAt(m,'damper'),sub:'charcoal only'});return v}return w+(RND()<v-w?1:0)},
  full:m=>!!m.gd&&GDX.x(m,'chute')>0,belt:m=>!!m.gd&&GDX.x(m,'belt')>0,
- better:m=>m.gd&&RND()<.25*GDX.x(m,'fine')?1:0,
+ better:m=>{const x=m.gd&&GDX.x(m,'fine');return x&&luck(GAD.fine.n,.25*x,NOTED&&gadAt(m,'fine'))?1:0},
+ // twice as much from the same job, and something given back
+ twice:m=>{const x=m.gd&&GDX.x(m,'fine');return!!x&&luck(GAD.fine.n,.25*x,NOTED&&gadAt(m,'fine'))},back:m=>{const x=m.gd&&GDX.x(m,'tray');return!!x&&luck(GAD.tray.n,.3*x,NOTED&&gadAt(m,'tray'))},
  // when a job is done: more of it, something back, and what there is no room for goes to the dealer
- done(m,r,o,q){if(!m.gd)return false;const R=REC[r];let n=R.out;if(!isGood(o)&&RND()<.25*GDX.x(m,'fine'))n+=R.out;if(RND()<.3*GDX.x(m,'tray')){const L=Object.keys(R.in);give(L[Math.floor(RND()*L.length)],1)}
+ done(m,r,o,q){if(!m.gd)return false;const R=REC[r];let n=R.out;if(!isGood(o)&&GDX.twice(m))n+=R.out;if(GDX.back(m)){const L=Object.keys(R.in);give(L[Math.floor(RND()*L.length)],1)}
   const x=GDX.x(m,'chute'),room=o==='link'?1e9:isGood(o)?shelfCap()-goodsN():cap()-n0(S.st,o);if(!x||room>=n)return n;const left=n-Math.max(0,room),p=Math.round((isGood(o)?priceOf(o,q):ITEM[o][2])*left*.35*x);if(p>0){S.p+=p;S.stat.earn+=p;LEDGER.sold(isGood(o)?o:'',isGood(o)?left:0,p,'help')}return Math.max(0,room)},
- cust(){let n=0,f=0;for(const m of S.put)if(m.gd&&n<6){const x=GDX.x(m,'glass');if(x){n++;f+=.04*x}}return 1+f},
+ cust(){let n=0,f=0;for(const m of S.put)if(m.gd&&n<6){const x=GDX.x(m,'glass');if(x){n++;f+=.04*x}}return bon(GAD.glass.n,1+f,'gads:glass',NOTED&&`on ${n} machine${n>1?'s':''}`)},
  // change gears: whatever there is least of that can be started now
  job(m){if(!m.gd||!GDX.x(m,'pick'))return null;if(m.busy)return m.busy;const base=recOf(m),L=MACH[m.k].make.filter(q=>q!=='grand'&&(!isGood(q)||S.rec.includes(q)&&S.sale[q]!==0&&ITEM[q][2]*8>=ITEM[outOf(base)][2])&&canStart(m,q));return L.length?L.sort((a,b)=>have(outOf(a))-have(outOf(b)))[0]:null}};
 // a save with something wrong in it, and machines that were joined or taken apart: nothing is lost, it goes in the drawer
+const gadAt=(m,k)=>`gad:${m.u}:${(m.gd||[]).findIndex(q=>q&&q.k===k)}`;
 const gadOne=q=>q&&typeof q.k==='string'&&Object.hasOwn(GAD,q.k)?{k:q.k,g:[0,1,2,3].includes(q.g)?q.g:1}:null;
 function gadSane(o){const D=(Array.isArray(o.gads)?o.gads:[]).map(gadOne).filter(Boolean);for(const m of[...(o.put||[]),...(o.box||[])]){if(!m||!('gd'in m))continue;const L=(Array.isArray(m.gd)?m.gd:[]).map(gadOne),on=MACH[m.k]&&MACH[m.k].make,seen=new Set();m.gd=L.map((q,i)=>{if(!q)return 0;if(on&&i<4&&gadOk(q.k,m)&&!seen.has(q.k)){seen.add(q.k);return q}D.push(q);return 0}).slice(0,4);if(!m.gd.some(Boolean))delete m.gd}if(D.length)o.gads=D;else delete o.gads;if('gadn'in o){const n=num(Math.floor(o.gadn),0,999);if(n)o.gadn=n;else delete o.gadn}}
 const gadDrop=m=>{if(!m.gd)return;for(const q of m.gd)if(q)(S.gads=S.gads||[]).push(q);delete m.gd};

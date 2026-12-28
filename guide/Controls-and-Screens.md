@@ -18,7 +18,7 @@
 
 | Button | What it opens |
 | --- | --- |
-| **Pennies**, at the top | What sold lately, and your Stats |
+| **Pennies**, at the top | What is for sale, your Sales, and the Workshop page |
 | **Notes** | Your jobs, the people you have met, your stores, the Book, your callings, and Save |
 | **Map** | The whole village: who wants something, and which gates are shut |
 | **Bag** (outside) | What you carry, and what is in your stores |

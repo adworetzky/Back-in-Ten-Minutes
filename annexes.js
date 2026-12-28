@@ -123,4 +123,4 @@ const sayAll=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.lengt
 // something done by hand, in a room. After it, back to its page, or on to what done gives back
 const byHand=(k,n,g,done)=>UI.hand('room_'+k,{at:'bench',n,g,quit(){UI.fixture(k)},done(s){const r=done(s);SND.play('good');GAME.save();UI.hud();GAME.rebuild();UI.shut(true);if(r&&r.o)UI.talk('',r);else UI.fixture(k)}});
 Object.assign(ACT,{fxs(k,v){UI.sel[k]=v;UI.redraw()},
- fx(k,a,...v){const d=RK(k);if(!d||!KIND[k].act[a])return;const o=UI.open;KIND[k].act[a](d,...v);if(UI.open===o){GAME.save();UI.redraw();UI.hud()}}});
+ fx(k,a,...v){const d=RK(k);if(!d||!KIND[k].act[a])return;const o=UI.open;LEDGER.by('r:'+k,()=>KIND[k].act[a](d,...v));if(UI.open===o){GAME.save();UI.redraw();UI.hud()}}});

@@ -24,7 +24,7 @@ const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
  X.UI.machine(5000);as(css(2)===1&&!css(1)&&/It gets a riveted sill/.test(g.text()),'its page shows what the next one looks like: '+g.text().slice(-160).replace(/\s+/g,' '));
  e("S.p=1e9;for(const k in S.st)S.st[k]=999");X.UI.machine(5000);g.click('#sheet [data-a="up:5000"]');as(e("S.put.find(m=>m.u===5000).l")===2&&css(2)===1&&css(3)===1,'once improved, the page has the new one, and the one after');X.UI.shut();
  X.UI.machine(5011);as(css(12)===1&&/As fast as it goes/.test(g.text()),'the last one says so');X.UI.shut();
- X.UI.sel.stat='mach';X.UI.sel.money='stats';X.UI.sales();as([...d.querySelectorAll('#sheet i.ic')].some(i=>/lv-cutter/.test(i.className)),'Stats shows it');X.UI.shut();
+ X.UI.sel.money='work';X.UI.sel.wk='flow';X.UI.sales();as([...d.querySelectorAll('#sheet i.ic')].some(i=>/lv-cutter/.test(i.className)),'the Workshop page shows it');X.UI.shut();
  e("S.pin='u:5003'");as(/lv-cutter5/.test(e("PINS.u('5003').ic(40)")),'a pinned improvement shows what you are saving for');
  e("S.box.push({u:6000,k:'saw',l:4})");X.GAME.arrange(true);as(/lv-saw4/.test(d.getElementById('slots').innerHTML),'put away in the tray, it is still itself');X.GAME.arrange(false);
  as(d.querySelectorAll('style').length<40,'and one line of style each, however often a page is drawn');

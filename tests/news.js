@@ -17,7 +17,7 @@ const old=f=>JSON.parse(zlib.gunzipSync(fs.readFileSync(__dirname+'/oldsaves/'+f
   // closed and opened, gone back to an earlier copy, another village
   X.GAME.save();const L=g.w.localStorage,s=JSON.parse(L.getItem('dwell-1'));as(s.ver===e('VER'),'the game knows its own version');const raw={};for(let i=0;i<L.length;i++)if(L.key(i)!=='dwell-1')raw[L.key(i)]=L.getItem(L.key(i));const h=await open(s,0,{raw});as(!page(h),'not told again');const k=Object.keys(raw).find(k=>/^dwell-keep/.test(k)&&/^update/.test(raw[k]));h.X.ACT.goback(k.split('-').pop());await h.wait(50);as(!page(h)&&h.X.evalIn('S.nw.s.length')>3,'nor after going back to the copy from before, but it is in the notes')}
  // versions between: only what came after
- {const g=await open(old('v28.10-p3'),'2026-12-28.10');as(page(g),'from the version before last');const I=g.X.evalIn('S.nw.s');as(I.length<6&&!I.includes('people')&&!I.includes('map'),'only what is newer: '+I);
+ {const g=await open(old('v28.10-p3'),'2026-12-28.10');as(page(g),'from the version before last');const I=g.X.evalIn('S.nw.s');as(I.length&&I.every(i=>g.X.evalIn(`verN(NEWSBY['${i}'].v)>verN('2026-12-28.10')`)),'only what is newer: '+I);
   const v=g.X.evalIn('VER'),b=await open({...old('v28.10-p3'),ver:v},'2026-12-26.1');as(!page(b),'a game that says its own version is believed over the browser')}
  {const g=await open(old('v26.0-m3'));as(!page(g),'nothing in the middle of the first job');g.X.evalIn("S.q.start='done';S.goal={}");as(page(g),'but after it')}
  {const g=await H({noimg:1});g.X.UI.shut();g.X.GAME.restore('DWELL1.'+Buffer.from(JSON.stringify(old('v27.7-p3'))).toString('base64'));await g.wait(50);as(page(g),'an old code, in a new browser')}

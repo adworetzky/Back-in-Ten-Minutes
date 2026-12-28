@@ -12,5 +12,5 @@ const NIGHT=(()=>{const EVERY=1200;let t=0,n=0,made={},sw={},side=new Map();
    for(const q in REC[k].in){S.st[q]-=REC[k].in[q];LEDGER.flow(q,0,REC[k].in[q])}give(k,1,machQ(k));finish(k,1);LEDGER.made(k,1);LEDGER.mach(m.u,0,'',1);m.n=n0(m,'n')+1;S.stat.made++;S.once['made_'+k]=1;addXp('engineer',1);const w=why+','+k;sw[w]=(sw[w]||0)+1},
   // one small thing every twenty minutes, out of the sweepings, for as long as no table is working
   tick(dt){if(S.q.start!=='done'||side.size||S.put.some(m=>m.k==='table'&&m.busy)&&powered())return;t+=dt;if(t<EVERY)return;t-=EVERY;const L=['mouse','closer','timer'].filter(k=>S.rec.includes(k)&&S.sale[k]!==0);if(!L.length||goodsN()>=shelfCap())return;
-   const k=L[Math.floor(RND()*L.length)];give(k,1,1);LEDGER.made(k,1);S.stat.made++;S.once['made_'+k]=1;made[k]=(made[k]||0)+1;n++},
+   const k=L[Math.floor(RND()*L.length)];LEDGER.by('tup',()=>give(k,1,1));LEDGER.made(k,1);S.stat.made++;S.once['made_'+k]=1;made[k]=(made[k]||0)+1;n++},
   end(){const w=most(sw);return{tup:n,...(n?{tupk:most(made)}:{}),...(w?{swap:w.split(',')}:{})}}}})();

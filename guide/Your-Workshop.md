@@ -24,6 +24,20 @@ Under **Room** there are four tabs:
 - **Style:** what kind of shop you are. This one changes how it works.
 - **Corners:** small groups of things that help when they stand together.
 
+## See how it runs
+
+Tap your pennies at the top, then **Workshop**. The page is there once you have two machines or a helper. It has two sides.
+
+**Flow** is what went on in the last hour, or the last day:
+
+- **What holds things up:** what a machine waited for, followed back to where the trouble starts, with a button that takes you there. When nothing runs short, it says which machine sets the pace.
+- **How busy each machine was:** 100% means that it never stopped.
+- **Materials, parts and goods:** how much came in and how much went out, and what will soon be gone. Tap one to see which machine or helper brought it, and which used it.
+
+**Bonuses** is what all your extras come to: customers, prices, how well things come out, orders, room and costs, then every machine and every helper. Tap one to see each part of it and where it comes from. An arrow on a line takes you to the thing itself, so you can change it.
+
+Plain numbers were counted. Slanted numbers with "about" are worked out from how fast things go now.
+
 ## Styles
 
 You can pick a style once you have sold 25 things. The first one in each room is free. Changing it later costs pennies. Two rooms can't have the same style.

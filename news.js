@@ -5,7 +5,7 @@
 const NEWS=[
  {v:'2026-12-26.1',id:'file',t:'Keep your game safe',d:'Save it to a file, or go back to an earlier copy, on the Save page.',if:()=>true,go:['Save page','tab:save']},
  {v:'2026-12-26.3',id:'pin',t:'Pin what you are saving for',d:'Tap Pin on a recipe, a machine or a job, and what it still needs stays on the screen.',if:()=>!S.pin},
- {v:'2026-12-27.1',id:'stats',t:'See what you earn',d:'Sales, machines and materials, hour by hour. Tap your pennies.',if:()=>S.stat.sold>5,go:['Look','todo_:news:stats']},
+ {v:'2026-12-27.1',id:'stats',t:'See what you earn',d:'Sales, hour by hour, and who buys. Tap your pennies.',if:()=>S.stat.sold>5,go:['Look','todo_:news:stats']},
  {v:'2026-12-27.4',id:'aside',t:'Jobs keep their materials',d:'What your jobs and your pin need is left alone by the machines. Tap a material in Stores to change that.',if:()=>S.put.some(m=>MACH[m.k]&&MACH[m.k].make),go:['Stores','tab:stores']},
  {v:'2026-12-27.9',id:'map',t:'A real map',d:'It shows who wants something, and an arrow can lead you there.',if:()=>true,go:['Open the map','todo_:news:map']},
  {v:'2026-12-27.10',id:'crew',t:'Helpers can learn',d:'They choose skills, wear parts and take wiser orders. Look under Build, then Helpers.',if:()=>S.help.length>0,go:['See them','todo_:help']},
@@ -28,7 +28,8 @@ const NEWS=[
  {v:'2026-12-28.15',id:'bigs',t:'Big builds',d:'Things too big to buy, made in parts by hand. Each one changes how your shop works.',if:()=>BIG.shaft.ok(),go:['Look','todo_:bigs'],shop:1},
  {v:'2026-12-28.16',id:'gads',t:'Fittings for your machines',d:'A machine gets a place for one when you improve it. Each fitting changes what the machine does.',if:()=>gadsOn(),go:['Look','todo_:gad'],shop:1},
  {v:'2026-12-28.18',id:'to12',t:'Your machines can go further',d:'Any machine can be improved up to number 12, if you can pay for it. They used to stop at 5 for a long while.',if:()=>S.put.some(m=>MACH[m.k]&&MACH[m.k].make&&lowL(m)>4)},
- {v:'2026-12-28.18',id:'roomup',t:'The best rooms cost more',d:'From level 3, each room at a level doubles its price for the next. The fifth door is 20 million, not 6.',if:()=>Object.values(rooms_()).some(k=>RK(k).l>1)}];
+ {v:'2026-12-28.18',id:'roomup',t:'The best rooms cost more',d:'From level 3, each room at a level doubles its price for the next. The fifth door is 20 million, not 6.',if:()=>Object.values(rooms_()).some(k=>RK(k).l>1)},
+ {v:'2026-12-28.19',id:'work',t:'Your workshop, added up',d:'What holds things up, and what every bonus comes to. Tap your pennies, then Workshop.',if:()=>workReady(),go:['Look','todo_:work']}];
 // versions with nothing in them a player needs telling: mended things, other words, looks, and what is only for new games
 const QUIET=['2026-12-26.2','2026-12-27.2','2026-12-27.3','2026-12-27.5','2026-12-27.6','2026-12-27.7','2026-12-27.8','2026-12-27.11','2026-12-27.13','2026-12-27.20','2026-12-28.1','2026-12-28.3','2026-12-28.4','2026-12-28.5','2026-12-28.6','2026-12-28.7','2026-12-28.9','2026-12-28.12','2026-12-28.17'];
 const verN=v=>{const m=/^(\d+)-(\d+)-(\d+)\.(\d+)$/.exec(v||'');return m?((+m[1]*100+ +m[2])*100+ +m[3])*1000+ +m[4]:0};

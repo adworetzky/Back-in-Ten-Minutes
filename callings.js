@@ -53,11 +53,13 @@ const LASTGIFT=14,past_=()=>{let n=0;for(const c of S.call)for(let r=LASTGIFT+1;
 const mostCalls=()=>partsN()>=5?4:partsN()>=2?3:2;
 
 // ---------- what the gifts do, where sim.js asks
-const callSpeed=m=>(going('push')?2:1)*(!playing_&&G('engineer',5,1)?1.25:1)*(m.k==='table'&&G('maker',5,1)&&S.best[recOf(m)]===3?1.25:1)*(G('neighbor',7,0)?1+.04*projN():1);
-const callPrice=()=>(G('merchant',7,0)?1.2:1)*(G('sleuth',6,0)?1+.01*Math.min(40,Object.keys(S.clue).length):1)*(1+.01*past_());
+const callSpeed=m=>bon(NOTED&&CALL.engineer[5][0][0],going('push')?2:1,'call:engineer')*(playing_?1:gift_('engineer',5,1,1.25))*(m.k==='table'&&G('maker',5,1)&&S.best[recOf(m)]===3?gift_('maker',5,1,1.25):1)*(G('neighbor',7,0)?gift_('neighbor',7,0,1+.04*projN(),NOTED&&`${projN()} things built, 4% each`):1);
+const callPrice=()=>gift_('merchant',7,0,1.2)*(G('sleuth',6,0)?gift_('sleuth',6,0,1+.01*Math.min(40,Object.keys(S.clue).length),'1% for each clue you have noted'):1)*bon('Ranks past the last gift',1+.01*past_(),'call:'+S.call[0],'1% each');
 // what a machine starts on: what you told it, or, with a gift for it, the dearest other thing it could start on now
 const canStart=(m,r)=>{const o=outOf(r),I=REC[r].in;if(isGood(o)?goodsN()>=shelfCap():n0(S.st,o)>=Math.min(cap(),m.max||cap()))return false;return Object.keys(I).every(k=>n0(S.st,k)>=I[k]&&n0(S.st,k)-I[k]>=held(k,o))};
-const jobOf=m=>{const c=BX.card(m);if(c!==undefined)return c;const g=GDX.job(m);if(g)return g;const r=recOf(m),L=MACH[m.k].make;if(L.length<2||!G('engineer',4,0)||m.busy&&!m.j||canStart(m,r))return r;return L.filter(q=>q!==r&&q!=='grand'&&(!isGood(q)||S.rec.includes(q)&&S.sale[q]!==0&&ITEM[q][2]*8>=ITEM[outOf(r)][2])&&canStart(m,q)).sort((a,b)=>ITEM[outOf(b)][2]-ITEM[outOf(a)][2])[0]||r};
+// asked in the middle of a sum, it is not a part of it
+const jobOf=m=>{if(!NOTED)return jobOf_(m);const was=NOTED;NOTED=null;try{return jobOf_(m)}finally{NOTED=was}};
+const jobOf_=m=>{const c=BX.card(m);if(c!==undefined)return c;const g=GDX.job(m);if(g)return g;const r=recOf(m),L=MACH[m.k].make;if(L.length<2||!G('engineer',4,0)||m.busy&&!m.j||canStart(m,r))return r;return L.filter(q=>q!==r&&q!=='grand'&&(!isGood(q)||S.rec.includes(q)&&S.sale[q]!==0&&ITEM[q][2]*8>=ITEM[outOf(r)][2])&&canStart(m,q)).sort((a,b)=>ITEM[outOf(b)][2]-ITEM[outOf(a)][2])[0]||r};
 const postAll=now=>{orders(now).forEach((o,i)=>{if(!o.t&&spare_(o.k,o.q||0,orderN(o)))fillOrder(i,now)})};
 const outThere=()=>[...new Set(fetchList('any'))],lows=(n,L)=>L.slice().sort((a,b)=>n0(S.st,a)-n0(S.st,b)).slice(0,n);
 const doorstep=()=>{const L=lows(3,outThere()).map(k=>[k,give(k,Math.ceil((4+friends())/(k==='silver'?3:1)))]).filter(l=>l[1]>0);return L.length?L:null};
@@ -74,7 +76,7 @@ function gatherMore(i,k,near){const room=()=>bagCap()-bagN(),put=(q,n)=>{n=Math.
 // the first word with somebody in five hours is practice, for a neighbor
 const metAgain=k=>{const T=S.seen_=S.seen_||{},t=Date.now();if(!(t-n0(T,k)>5*3600e3))return;T[k]=t;addXp('neighbor',3)};
 // with many shoulders, what is built for everybody costs less
-const civic=c=>G('neighbor',5,0)?Math.round(c*.67/50)*50:c;
+const civicX=()=>gift_('neighbor',5,0,.67),civic=c=>G('neighbor',5,0)?Math.round(c*civicX()/50)*50:c;
 {const cheap=(o,k)=>{const c=o[k];Object.defineProperty(o,k,{get:()=>civic(c),enumerable:true})};for(const k in PROJ)cheap(PROJ[k],'c');for(const r of ROAD)cheap(r,2);for(const e of EXT)if(e.c)cheap(e,'c')}
 
 // ---------- what you can set going. every and last are minutes. pick: what to choose from first. run says what came of it, or nothing if it came to nothing

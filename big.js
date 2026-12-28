@@ -79,20 +79,21 @@ const cardWhen=c=>c.w==='out'?'When you are out.':c.w==='any'?'Any time.':`When 
 const cardOuts=()=>[...PART,...GOOD].filter(k=>S.put.some(m=>MACH[m.k]&&MACH[m.k].make&&MACH[m.k].make.some(r=>outOf(r)===k&&(!isGood(k)||S.rec.includes(k)))));
 
 // ---------- what the rest of the game asks
+const shaftSay=w=>`The line shaft, set to ${w==='slow'?'careful':w}`;
 const BX=(()=>{let at=-1,who=null,on={};
  // standing in a room, and far enough along to work. Looked up once for each moment
  const now=()=>{if(at!==clockNow||who!==S){at=clockNow;who=S;on={};if(S.big)for(const o of S.put)if(o.k[1]==='_'&&o.k[0]==='b'){const k=o.k.slice(2),d=S.big[k];if(d&&BIG[k]&&d.s>=BIG[k].on)on[k]=d}}return on},sky=(d,i)=>.01*bigX(d)*d.a.reduce((a,s)=>a+(s[1]===i),0);
- const all=f=>{const o=now();let x=1;if(o.organ)x*=1+orgFx(o.organ)[f];if(o.stars)x*=1+sky(o.stars,STAR.findIndex(s=>s[3]===f));return x};
+ const all=f=>{const o=now();let x=1;if(o.organ)x*=bon(BIG.organ.n,1+orgFx(o.organ)[f],'big:organ','the tune it plays');if(o.stars)x*=bon(BIG.stars.n,1+sky(o.stars,STAR.findIndex(s=>s[3]===f)),'big:stars');return x};
  return{now,fresh(){at=-1},
-  speed(){const d=now().shaft;let f=all('speed');if(d){const w=shaftWay(d);f*=w==='quick'?1+(d.s>2?.3:.2)*bigX(d):w==='slow'?.8:1+.05*bigX(d)}return f},
+  speed(){const d=now().shaft;let f=all('speed');if(d){const w=shaftWay(d);f*=bon(NOTED&&shaftSay(w),w==='quick'?1+(d.s>2?.3:.2)*bigX(d):w==='slow'?.8:1+.05*bigX(d),'big:shaft')}return f},
   // how many times over a job takes its materials: once, or not at all, or twice
-  eats(){const d=now().shaft;if(!d)return 1;const w=shaftWay(d);return w==='quick'&&RND()<.2?2:w==='slow'&&RND()<(d.s>2?.35:.25)*bigX(d)?0:1},
-  price(k){const d=now().show;return all('price')*(d&&ITEM[k][3]===d.k&&(clockNow<d.e||d.s>3)?1+(clockNow<d.e?1:.5)*(.08+.17*d.x)*bigX(d):1)},
-  wants(k){const d=now().show;return d&&clockNow<d.e&&ITEM[k][3]===d.k?3:1},cust(){const d=now().show;return all('cust')*(d&&clockNow<d.e?1.1:1)},help:()=>all('help'),
+  eats(){const d=now().shaft;if(!d)return 1;const w=shaftWay(d);return w==='quick'&&luck(NOTED&&shaftSay(w),.2,'big:shaft')?2:w==='slow'&&luck(NOTED&&shaftSay(w),(d.s>2?.35:.25)*bigX(d),'big:shaft')?0:1},
+  price(k){const d=now().show;return all('price')*(d&&ITEM[k][3]===d.k&&(clockNow<d.e||d.s>3)?bon(BIG.show.n,1+(clockNow<d.e?1:.5)*(.08+.17*d.x)*bigX(d),'big:show',NOTED&&ACTS[d.k][0]):1)},
+  wants(k){const d=now().show;return d&&clockNow<d.e&&ITEM[k][3]===d.k?3:1},cust(){const d=now().show;return all('cust')*bon(BIG.show.n,d&&clockNow<d.e?1.1:1,'big:show')},help:()=>all('help'),
   // the first card that fits this machine: what to make, or 0 to stop, or nothing said
   card(m){const d=now().cards;if(!d||!d.c.length)return;const L=MACH[m.k].make;for(const c of d.c.slice(0,cardsN(d))){const r=L.find(r=>outOf(r)===c.o&&(!isGood(c.o)||S.rec.includes(c.o)));if(!r||!cardOn(c))continue;if(c.d==='stop'){if(outOf(recOf(m))===c.o)return 0;continue}if(canStart(m,r)||m.busy===r)return r}},
-  tick(dt,t){if(!S.big)return;const o=now();for(const k in o)if(BIG[k].tick)BIG[k].tick(o[k],dt,t);
-   if((feedT+=dt)<60)return;const n=feedT/60;feedT=0;for(const k in S.big){const d=S.big[k];if(!d.fd||!BIG[k]||d.s>=BIG[k].st.length)continue;const m=BIG[k].st[d.s][1];for(const q in m){const left=m[q]-n0(d.in,q),spare=n0(S.st,q)-Math.max(held(q),cap()/2);if(left>0&&spare>0){const x=Math.min(left,Math.ceil(Math.min(spare,m[q]*.02*n)));take(q,x);d.in[q]=n0(d.in,q)+x}}}}}})();
+  tick(dt,t){if(!S.big)return;const o=now();for(const k in o)if(BIG[k].tick)LEDGER.by('b:'+k,()=>BIG[k].tick(o[k],dt,t));
+   if((feedT+=dt)<60)return;const n=feedT/60;feedT=0;for(const k in S.big){const d=S.big[k];if(!d.fd||!BIG[k]||d.s>=BIG[k].st.length)continue;const m=BIG[k].st[d.s][1];for(const q in m){const left=m[q]-n0(d.in,q),spare=n0(S.st,q)-Math.max(held(q),cap()/2);if(left>0&&spare>0){const x=Math.min(left,Math.ceil(Math.min(spare,m[q]*.02*n)));LEDGER.by('b:'+k,()=>take(q,x));d.in[q]=n0(d.in,q)+x}}}}}})();
 let feedT=0;
 const bigHas=k=>!!S.big&&!!S.big[k],bigNew=k=>({s:0,in:{},q:[],fd:0,...BIG[k].init()}),bigList=()=>Object.keys(BIG).filter(k=>bigHas(k)||BIG[k].ok()),bigsOpen=()=>!!S.big||bigList().length>0,bigNeed=(k,d)=>{const m={},T=BIG[k].st[d.s];if(T)for(const q in T[1])if(T[1][q]>n0(d.in,q))m[q]=T[1][q]-n0(d.in,q);return m};
 for(const k in BIG){DECOR['b_'+k]=[BIG[k].n,BIG[k].w];DTEXT2['b_'+k]=''}
@@ -114,11 +115,11 @@ PINS.g=k=>{const d=Object.hasOwn(BIG,k)&&S.big&&S.big[k];return d&&d.s<BIG[k].st
 const bigHand=(k,n,g,done)=>UI.hand('big_'+k,{at:'bench',n,g,quit(){UI.big(k)},done(s){const r=done(s);BX.fresh();SND.play('good');GAME.save();UI.hud();GAME.rebuild();UI.shut(true);if(r&&r.o)UI.talk('',r);else UI.big(k)}});
 Object.assign(ACT,{bigs(){UI.bigs()},big(k){UI.big(k)},
  bigbegin(k){if(!BIG[k]||bigHas(k)||!BIG[k].ok())return;S.big={...S.big,[k]:bigNew(k)};const o={u:S.u++,k:'b_'+k},hall=GAME.scene&&GAME.scene.hall&&!GAME.arranging(),f=hall&&GAME.floorFor(o.k);if(f){const z=GAME.zone();S.put.push({...o,c:f[0],r:f[1],...(z==='shop'?{}:{z})});GAME.rebuild()}else{S.box.push(o);UI.toast('There is no room for it just here. It is waiting under Arrange.')}SND.play('hammer');BX.fresh();GAME.save();UI.redraw()},
- bigput(k){const d=S.big&&S.big[k];if(!d)return;const m=bigNeed(k,d);let n=0;for(const q in m){const x=Math.min(m[q],have(q));if(x>0){take(q,x);d.in[q]=n0(d.in,q)+x;n+=x}}if(n)SND.play('drop');GAME.save();UI.redraw();UI.hud()},
+ bigput(k){const d=S.big&&S.big[k];if(!d)return;const m=bigNeed(k,d);let n=0;for(const q in m){const x=Math.min(m[q],have(q));if(x>0){LEDGER.by('b:'+k,()=>take(q,x));d.in[q]=n0(d.in,q)+x;n+=x}}if(n)SND.play('drop');GAME.save();UI.redraw();UI.hud()},
  bigfeed(k){const d=S.big&&S.big[k];if(d){d.fd=d.fd?0:1;GAME.save();UI.redraw()}},
  bigwork(k){const d=S.big&&S.big[k],T=d&&BIG[k].st[d.s];if(!T||Object.keys(bigNeed(k,d)).length)return;bigHand(k,T[0],T[2],s=>{d.q[d.s]=s;d.s++;d.in={};addXp('maker',20*d.s);if(typeof LEDGER!=='undefined'&&S.once)S.once['big_'+k]=d.s;return pg(`${T[4]}\n\n${d.s===BIG[k].on?`${BIG[k].n}: it works.`:d.s===BIG[k].st.length?`${BIG[k].n}: finished.`:`${BIG[k].n}: ${d.s} of ${BIG[k].st.length} parts done.`} ${T[3]}`,['Go back to it',()=>{UI.shut(true);UI.big(k);return undefined}],['Leave it for now',bye])})},
  bigagain(k){const d=S.big&&S.big[k];if(!d||!d.q.length)return;const i=d.q.indexOf(Math.min(...d.q)),T=BIG[k].st[i],had=d.q[i];bigHand(k,T[0],T[2],s=>{d.q[i]=Math.max(had,s);UI.toast(s>had?'That is better than it was.':'No better than it was. It stays as it is.')})},
- bx(k,a,...v){const d=S.big&&S.big[k];if(!d||!BIG[k]||d.s<BIG[k].on||!Object.hasOwn(BIG[k].act,a))return;const o=UI.open;BIG[k].act[a](d,...v);BX.fresh();if(UI.open===o){GAME.save();UI.redraw();UI.hud()}}});
+ bx(k,a,...v){const d=S.big&&S.big[k];if(!d||!BIG[k]||d.s<BIG[k].on||!Object.hasOwn(BIG[k].act,a))return;const o=UI.open;LEDGER.by('b:'+k,()=>BIG[k].act[a](d,...v));BX.fresh();if(UI.open===o){GAME.save();UI.redraw();UI.hud()}}});
 TODO_MORE.push((put,L)=>{if(!bigsOpen())return;for(const k of bigList()){const d=S.big&&S.big[k],B=BIG[k],i=z=>thing('b_'+k,z);if(!d)continue;const T=B.st[d.s],m=T&&bigNeed(k,d);if(T&&!Object.keys(m).length)put('big'+k,i,B.n,`${T[0]}: everything is in. It wants your hands.`,1,{a:'todo_:big:'+k,l:'Work on it'});else if(T)put('big'+k,i,B.n,`${T[0]}. It still wants ${list(m)}.`,canPay(m),{a:'todo_:big:'+k,l:'Look at it',pin:'g:'+k});const w=d.s>=B.on&&B.todo&&B.todo(d);if(w)put('bigu'+k,i,B.n,w,1,{a:'todo_:big:'+k,l:'See to it'})}
  const n=bigList().find(k=>!bigHas(k));if(n)put('bignew',BIGIC,'Begin a big build',`${BIG[n].n}. ${BIG[n].d}`,1,{a:'todo_:big:'+n,l:'Look at it'})});
 Object.assign(TODO_DO,{bigs(){UI.bigs()},big(k){UI.big(k)}});

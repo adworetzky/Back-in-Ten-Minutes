@@ -31,12 +31,13 @@ const wears=(h,k)=>{const f=h.fit&&FIT[k]&&h.fit[FIT[k].at];return f===k?1:f===k
 let playing_=true;
 const followOf=o=>o&&o.do==='with'?S.help.find(q=>q.id===o.where):null;
 // how much faster than its metal and its practice: what it learned, what it wears, and who is with it
-function crewPace(h,o,by){let f=1;const K=learned(h),n=by[IND[o.do]?'in:'+o.where:o.where]||[],others=n.filter(q=>q!==h);if(K.has('quick'))f*=1.25;if(others.some(q=>knows(q,'mate'))||others.length&&K.has('mate'))f*=1.33;if(!others.length&&K.has('lone'))f*=1.5;if(!playing_&&K.has('owl'))f*=1.33;if(playing_&&K.has('lark'))f*=3;
- if(!IND[o.do])f*=[1,1.17,1.25][wears(h,'heels')];if(!playing_)f*=[1,1.17,1.25][wears(h,'lamp')];if(o.with){const l=S.help.find(q=>q.id===o.with);f*=l&&knows(l,'lead')?1.5:1.15}if(IND[o.do])f*=[1,1.5,1.75][wears(h,'tools')];if(S.help.some(q=>q.own))f*=1+.04*S.help.filter(q=>q.own).length;return f}
+function crewPace(h,o,by){let f=1;const at='help:'+h.id,sk=(k,x,s)=>{f*=bon(NOTED&&skillN(k),x,at,s)},fit=(k,L)=>{f*=bon(NOTED&&FIT[k].n,L[wears(h,k)],at)},K=learned(h),n=by[IND[o.do]?'in:'+o.where:o.where]||[],others=n.filter(q=>q!==h);if(K.has('quick'))sk('quick',1.25);if(others.some(q=>knows(q,'mate'))||others.length&&K.has('mate'))sk('mate',1.33);if(!others.length&&K.has('lone'))sk('lone',1.5);if(!playing_&&K.has('owl'))sk('owl',1.33,'while you are out');if(playing_&&K.has('lark'))sk('lark',3,'while you are here');
+ if(!IND[o.do])fit('heels',[1,1.17,1.25]);if(!playing_)fit('lamp',[1,1.17,1.25]);if(o.with){const l=S.help.find(q=>q.id===o.with);f*=bon(NOTED&&l&&'Goes along with '+l.n,l&&knows(l,'lead')?1.5:1.15,at)}if(IND[o.do])fit('tools',[1,1.5,1.75]);if(S.help.some(q=>q.own))f*=bon('Helpers who have made a clock',1+.04*S.help.filter(q=>q.own).length);return f}
+const skillN=k=>{for(const T of TRADE)for(const t of T)if(t[0]===k)return t[1]};
 // how fast it learns
-const crewWit=h=>[1,1.25,1.5][wears(h,'cap')]*(S.help.some(q=>q!==h&&knows(q,'teach'))?1.5:1);
+const crewWit=h=>bon(FIT.cap.n,[1,1.25,1.5][wears(h,'cap')],NOTED&&'help:'+h.id)*bon(NOTED&&skillN('teach'),S.help.some(q=>q!==h&&knows(q,'teach'))?1.5:1,'','another helper does');
 // how much it brings
-const crewLoad=(h,o,n)=>{n+=(knows(h,'strong')?2:0)+[0,2,3][wears(h,'basket')];if(o&&(o.where==='cut'||o.where==='moor')&&o.do==='fetch')n*=[1,1.5,1.75][wears(h,'boots')];return n};
+const crewLoad=(h,o,n)=>{const at=NOTED&&'help:'+h.id;n+=plus_(NOTED&&skillN('strong'),knows(h,'strong')?2:0,at)+plus_(FIT.basket.n,[0,2,3][wears(h,'basket')],at);if(o&&(o.where==='cut'||o.where==='moor')&&o.do==='fetch')n*=bon(FIT.boots.n,[1,1.5,1.75][wears(h,'boots')],at);return n};
 // what sharp eyes bring besides: something else from there, or for a place with only one thing, a part somebody dropped
 const alsoBring=(o,k)=>{const L=(o.do==='buy'?HWHERE.stall[1]:bringList(o)).filter(q=>q!==k);return L.length?lowest(L):{scrap:'gear',river:S.pump?'clay':'scrap',wood:'resin'}[o.where]||'scrap'};
 // what turns up in deep pockets
