@@ -1,6 +1,6 @@
 // The pin: one thing you're saving for, on the screen, with what it still wants. And older games open with nothing pinned.
 const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
-const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
+const load=f=>({...JSON.parse(fs.readFileSync(__dirname+'/saves/'+f)),t:Date.now()});
 (async()=>{let g=await H({noimg:1,save:load('dw.json'),w:375,h:553});const{X,d}=g,ev=X.evalIn,D=X.GAME.dbg,$=i=>d.getElementById(i);X.UI.fast=1;X.UI.shut();
  const settle=()=>{for(let i=0;i<14&&(D.fadeTo||i<2);i++)g.run(.2,1/10);X.UI.shut();g.run(1,1/10)},strip=()=>$('pinb').textContent.trim(),body=()=>g.text().replace(/\s+/g,' '),has=q=>{const b=d.querySelector(`#sheet [data-a="${q}"]`);if(!b)throw Error('no '+q);return b};
  as(ev('S.pin')===null&&$('pin').hidden&&$('pinc').hidden,'an older game opens with nothing pinned');
