@@ -14,7 +14,7 @@ Each room has its own floor, so your machines and furniture can stand there too.
 | 2 | 120 sales | 6,000 | 40 wood, 6 glass and 12 brass |
 | 3 | 500 sales | 60,000 | 90 wood, 24 steel and 14 glass |
 | 4 | 1,500 sales | 600,000 | 120 wood, 60 steel, 4 castings and 30 glass |
-| 5 | 4,000 sales | 6,000,000 | 120 steel, 12 castings and 12 silver |
+| 5 | 4,000 sales | 20,000,000 | 120 steel, 12 castings and 12 silver |
 | 6 | the main story is finished | 40,000,000 | 200 steel, 30 castings and 40 silver |
 
 There are six doors and seven kinds of room, so there is always one you don't have. You can give a room another use at any time, for free. What you had done there comes back if you change your mind.
@@ -44,6 +44,8 @@ Every room goes up to level 5. At levels 2 and 4 you choose one of two things, a
 | 4 | 250,000 | 80 gears, 60 springs and 3 castings |
 | 5 | 3,500,000 | 160 gears, 14 castings and 16 silver |
 
+
+The prices are for the first room to get that far. From level 3 on, each room that is at a level already doubles what it costs in the next one.
 ## Drawing office
 
 Pick a thing, say what should be different about it, and draw it by hand. From then on every one your tables make is yours. New ideas come by themselves.

@@ -143,7 +143,7 @@ Then you light stars, one at a time and without end. Each makes one thing 1% bet
 | The city | 90,000,000 | 4 grand orreries |
 
 
-The second road also gives you the plan for the **grand orrery**. Machines can now go up to number 12, and the **great press** makes every machine in the room twice as fast.
+The second road also gives you the plan for the **grand orrery**. The **great press** makes every machine in the room twice as fast.
 
 ## Leaving Dwell
 

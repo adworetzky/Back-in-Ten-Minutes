@@ -31,5 +31,6 @@ const load=f=>JSON.parse(fs.readFileSync(__dirname+'/saves/'+f));
  as(!g.errs.length,'no errors '+g.errs.slice(0,2).join());
  // if the pictures are not in yet, the plain one stands in
  const n=await H({noimg:1,save:{...load('dw.json'),t:Date.now()}});n.X.UI.shut();for(const f in n.X.GAME.art.IMG)delete n.X.GAME.art.IMG[f];as(!n.X.evalIn("grownPic('saw',3)")&&/items/.test(n.X.evalIn("thing('saw',40,3)"))&&!n.errs.length,'and before the pictures are in, the plain one');
+ {const h=await H({noimg:1,save:{...load('f1.json'),t:Date.now()}}),e=h.X.evalIn;e("S.part={};S.over=0;S.gift={}");as(e('maxL()')===12,'number 12 is open from the start, and the price is what holds it back');e("var m_=S.put.find(o=>MACH[o.k]&&MACH[o.k].make);m_.l=5;delete m_.j;UI.machine(m_.u)");as(/Make it faster/.test(h.d.getElementById('sheet').textContent),'and a number 5 can be improved');}
  for(const f of['f1.json','sa.json','fe.json','co_.json','full.json']){const s={...load(f),t:Date.now()},h=await H({noimg:1,save:s});const lv=a=>JSON.stringify(a.map(m=>[m.u,m.k,m.c,m.r,m.l||1]));as(lv(h.X.S.put)===lv(s.put)&&!h.errs.length,`${f}: every machine where it was, at the number it was (${s.put.filter(m=>m.l>1).length} improved)`)}
  process.exit()})();

@@ -6,7 +6,7 @@ const RDIM=[9,7,1],SITES=[0,
  {c:6000,m:{wood:40,glass:6,brass:12},ok:()=>S.stat.sold>=120,w:'Sell 120 things first.'},
  {c:60000,m:{wood:90,steel:24,glass:14},ok:()=>S.stat.sold>=500,w:'Sell 500 things first.'},
  {c:600000,m:{wood:120,steel:60,casting:4,glass:30},ok:()=>S.stat.sold>=1500,w:'Sell 1,500 things first.'},
- {c:6000000,m:{steel:120,casting:12,silver:12},ok:()=>S.stat.sold>=4000,w:'Sell 4,000 things first.'},
+ {c:20000000,m:{steel:120,casting:12,silver:12},ok:()=>S.stat.sold>=4000,w:'Sell 4,000 things first.'},
  {c:40000000,m:{steel:200,casting:30,silver:40},ok:()=>!!S.over&&S.stat.sold>=8000,w:'There is time enough for this one.'}];
 // what each step of a room costs, whatever it is
 const RLEV=[0,0,{c:1500,m:{wood:20,brass:12}},{c:20000,m:{gear:40,glass:12,steel:16}},{c:250000,m:{gear:80,spring:60,casting:3}},{c:3500000,m:{gear:160,casting:14,silver:16}}],RTOP=5;
@@ -50,7 +50,8 @@ const forkDue=d=>d?[2,4].find(l=>d.l>=l&&d.f[l]==null)||0:0;
 
 // ---------- a new door, and a better room
 function openSite(k){const n=nextSite();if(!n||n>siteMost()||!SITES[n].ok()||!KIND[k]||RK(k)||S.p<siteCost(n)||!canPay(SITES[n].m))return false;S.p-=siteCost(n);payFor(SITES[n].m);S.rooms={...rooms_(),[n]:k};RK(k);addXp('maker',20*n);keepBack();return n}
-const levCost=d=>{const L=RLEV[d.l+1];return L&&{c:Math.round(L.c*(G('engineer',2,1)?.8:1)/50)*50,m:L.m}};
+// from level 3 on, every other room that is that far already doubles the price, also one that has made way for another use
+const levSame=(d,l=d.l+1)=>l<3?0:Object.values(S.rk||{}).filter(e=>e!==d&&e.l>=l).length,levCost=d=>{const L=RLEV[d.l+1];return L&&{c:Math.round(L.c*Math.pow(2,levSame(d))*(G('engineer',2,1)?.8:1)/50)*50,m:L.m}};
 function raiseRoom(k){const d=RK(k),L=d&&levCost(d);if(!L||forkDue(d)||S.p<L.c||!canPay(L.m))return false;S.p-=L.c;payFor(L.m);d.l++;KIND[k].raised&&KIND[k].raised(d);addXp('maker',15*d.l);return true}
 PINS.s=()=>{const n=nextSite();return n&&n<=siteMost()?{t:'The '+['','first','second','third','fourth','fifth','sixth'][n]+' back room',ic:z=>DOORIC(z),m:SITES[n].m,c:siteCost(n),was:roomsN(),ready:'Ready to open'}:null};
 PINS.l=k=>{const d=Object.hasOwn(KIND,k)&&RK(k),L=d&&levCost(d);return L?{t:'A better '+KIND[k].n.toLowerCase(),ic:z=>KIND[k].ic(z),m:L.m,c:L.c,was:d.l,ready:'Ready to improve'}:null};
@@ -63,7 +64,7 @@ UI.rooms=()=>{UI.sheet(()=>{const n=nextSite(),more=n&&n<=siteMost(),L=Object.ke
 // the page of a room: what it does now, then how to make it better
 UI.fixture=k=>{UI.sel.fx=k;UI.sheet(()=>{const d=RK(k);if(!d)return null;const K=KIND[k],p=K.page(d),fk=forkDue(d),L=levCost(d);
  return{t:K.n,b:`${fk?`<div class="card pickone"><div><p><b>Level ${d.l}. Choose one:</b></p><div class="pick one">${K.f[fk].map((q,i)=>btn(`rmfork:${k}:${fk}:${i}`,`<b>${q[0]}.</b> ${q[1]}`,'q')).join('')}</div></div></div>`:''}${p.b}
-  <div class="about rmup"><div class="hd"><h3>Level ${d.l}${d.l<RTOP?` of ${RTOP}`:', the best there is'}</h3>${L&&!fk?pinBtn('l:'+k):''}</div>${[2,4].filter(i=>d.f[i]!=null).map(i=>`<p class="tip"><b>${K.f[i][d.f[i]][0]}.</b> ${K.f[i][d.f[i]][1]}</p>`).join('')}${L?`<p><b>Next:</b> ${K.lv[d.l]}${K.f[d.l+1]?' And a choice of two.':''}</p><p class="${S.p>=L.c?'':'no'}">${ic('penny',22)} ${fmt(L.c)} pennies</p>${needs(L.m)}`:''}${roomsN()>1||S.stat.sold>500?`<details><summary>Use this room for something else</summary><p>It costs nothing. What you have done here is kept, and comes back if you do.</p><div class="tiles s4">${Object.keys(KIND).filter(q=>!RK(q)).map(q=>btn(`rmswap:${k}:${q}`,KIND[q].ic(34)+`<small>${KIND[q].n}</small>`,'tile')).join('')}</div></details>`:''}</div>`,
+  <div class="about rmup"><div class="hd"><h3>Level ${d.l}${d.l<RTOP?` of ${RTOP}`:', the best there is'}</h3>${L&&!fk?pinBtn('l:'+k):''}</div>${[2,4].filter(i=>d.f[i]!=null).map(i=>`<p class="tip"><b>${K.f[i][d.f[i]][0]}.</b> ${K.f[i][d.f[i]][1]}</p>`).join('')}${L?`<p><b>Next:</b> ${K.lv[d.l]}${K.f[d.l+1]?' And a choice of two.':''}</p><p class="${S.p>=L.c?'':'no'}">${ic('penny',22)} ${fmt(L.c)} pennies</p>${levSame(d)?`<p class="tip">You have ${levSame(d)===1?'another room':COUNT[levSame(d)]+' other rooms'} at level ${d.l+1} already. Each one doubles the price.</p>`:''}${needs(L.m)}`:''}${roomsN()>1||S.stat.sold>500?`<details><summary>Use this room for something else</summary><p>It costs nothing. What you have done here is kept, and comes back if you do.</p><div class="tiles s4">${Object.keys(KIND).filter(q=>!RK(q)).map(q=>btn(`rmswap:${k}:${q}`,KIND[q].ic(34)+`<small>${KIND[q].n}</small>`,'tile')).join('')}</div></details>`:''}</div>`,
  f:(p.f||'')+(L?btn('rmup:'+k,'Improve the room',p.f?'q':'',!!fk||S.p<L.c||!canPay(L.m)):'')}},{live:1,cls:'tall'})};
 const inHall=()=>!!(GAME.scene&&(GAME.scene.hall||GAME.scene.cut));
 Object.assign(ACT,{rmkind(k){UI.sel.kind=k;UI.redraw()},

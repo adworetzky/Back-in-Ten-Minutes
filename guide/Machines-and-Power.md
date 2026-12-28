@@ -68,7 +68,7 @@ What one machine at number 1 makes in an hour with power on.
 
 ## Make a machine better
 
-Tap a machine, then **Improve**. Each number adds 50% of the speed it started with, so number 3 is twice as fast as number 1. It costs pennies, gears and brass, and pennies go up three times with each step. You can see how far a machine has come by looking at it.
+Tap a machine, then **Improve**. Each number adds 50% of the speed it started with, so number 3 is twice as fast as number 1. It costs pennies, gears and brass, and pennies go up three times with each step. Any machine can go as far as number 12. You can see how far a machine has come by looking at it.
 
 ![Six machines, from number 1 to number 12](images/machine-numbers.jpg)
 
@@ -106,7 +106,7 @@ An assembly table that runs short of a material makes something simpler, slowly,
 <details>
 <summary>A machine from after the ending (small spoiler)</summary>
 
-**Great press:** 9,000,000 pennies, 30 castings, 90 steel and 200 gears. Every machine in the room runs twice as fast. After the ending, machines can also go up to number 12, and the shop works for a week without you.
+**Great press:** 9,000,000 pennies, 30 castings, 90 steel and 200 gears. Every machine in the room runs twice as fast. After the ending, the shop also works for a week without you.
 
 </details>
 

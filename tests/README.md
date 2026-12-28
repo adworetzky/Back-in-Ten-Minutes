@@ -49,7 +49,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
 | `followgoal.js [seed]` | follows the goal line from the first piece on |
 | `everyjob.js [seed]` | tries every written job in any order |
-| `month.js [seed] [days]` | weeks of play at real prices, for the pace (slow). `ROOMS=draw,tea,engine` opens and uses back rooms, `BIGS=1` makes and uses the big builds, `GADS=1` puts fittings on machines, `WHY=1` says what each machine did with every absence |
+| `month.js [seed] [days]` | weeks of play at real prices, for the pace (slow). `ROOMS=draw,tea,engine` opens and uses back rooms, `BIGS=1` makes and uses the big builds, `GADS=1` puts fittings on machines, `WHY=1` says what each machine did with every absence, `MONEY=1` what is in the purse each day against all there is to buy, `VISITS=1` what came in here and away, `KEEN=1` improves machines early, `FROM=file.json` carries on from a saved game |
 | `monkey.js 5 393 760` | taps at random on a screen of that size |
 | `looks.js`, `looks2.js` | opens everything you can look at |
 | `beam.js`, `tuning.js` | the puzzles can always be solved |
