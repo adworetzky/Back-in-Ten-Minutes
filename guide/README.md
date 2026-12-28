@@ -19,6 +19,7 @@ Stuck? Start here. This page gives nothing away.
 | make room in my shop | [Your Workshop](Your-Workshop.md) |
 | add a room, and choose what it does | [Back Rooms](Back-Rooms.md) |
 | build something big, part by part | [Big Builds](Big-Builds.md) |
+| change what a machine does | [Fittings](Fittings.md) |
 | earn more pennies | [Selling and Orders](Selling-and-Orders.md) |
 | find a person or a place | [People and Places](People-and-Places.md) |
 | get through one of the first jobs | [First Quests](First-Quests.md) |
@@ -58,6 +59,7 @@ This game has a story worth finding out for yourself. So:
 - [Your workshop](Your-Workshop.md)
 - [Back rooms](Back-Rooms.md)
 - [Big builds](Big-Builds.md)
+- [Fittings](Fittings.md)
 - [Selling and orders](Selling-and-Orders.md)
 - [Helpers](Helpers.md)
 - [Callings](Callings.md)

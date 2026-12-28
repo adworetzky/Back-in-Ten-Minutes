@@ -256,7 +256,7 @@ function draw(){ox=Math.round(cam.x*Z*dpr-cv.width/2);oy=Math.round(cam.y*Z*dpr-
  for(const s of L.filter(s=>!s.flat).sort((p,q)=>p.y-q.y)){let k=s.k,a=1;if(s.node!=null&&!up(s.node))k=NODE[k].left;if(k==='none')continue;if(s.paint){s.paint(cx,P,ox,oy,t);continue}const q=SPR[k];if(!q)continue;
   if(s.tall){const w=q[3]/q[7],h=q[4]/q[7],id=s.k+s.x,hid=pl.y<s.y-4&&pl.y>s.y-h+6&&pl.x>s.x-q[5]-6&&pl.x<s.x-q[5]+w+6;dim[id]=(dim[id]??1)+((hid?.34:1)-(dim[id]??1))*.16;a=dim[id]}
   let sh=0;if(b&&s.sway)sh=(Math.sin(t*1.5+s.x*.012)*.035+.02+Math.sin(t*3.7+s.x*.05)*.012)*b;if(gath&&s.node===gath.i)sh+=Math.sin(t*34)*.03*(gath.p*3%1<.3?1:0);
-  spr(k==='stove'&&S.work&&REC[S.work.r].at==='stove'?'stove_hot':k,s.x,s.y,a,sh,s.art||s.k==='oldcutter'&&oldPic()||s.obj&&(s.obj.j&&pilePic(s.k,s.obj.l,inOne(s.obj))||s.obj.l));if(s.obj&&!far)works(s);if(s.obj&&BIGPIC.on(s.k)&&!far)BIGPIC.move(cx,P,ox,oy,s.x,s.y,s.k.slice(2),t)}
+  spr(k==='stove'&&S.work&&REC[S.work.r].at==='stove'?'stove_hot':k,s.x,s.y,a,sh,s.art||s.k==='oldcutter'&&oldPic()||s.obj&&(s.obj.j&&pilePic(s.k,s.obj.l,inOne(s.obj))||s.obj.l));if(s.obj&&!far)works(s);if(s.obj&&s.obj.gd&&!far)GADPIC.on(cx,P,ox,oy,s,s.obj);if(s.obj&&BIGPIC.on(s.k)&&!far)BIGPIC.move(cx,P,ox,oy,s.x,s.y,s.k.slice(2),t)}
  if(scene===town){if(S.vane)vane(...O(470,650));if(b)gusts(b)}
  if(arranging)links();if(gath)ringAt(gath.i);if(drag&&!drag.pend&&(!drag.tray||Math.hypot(drag.sx-drag.x0,drag.sy-drag.y0)>8)){const s=spotFor();spr(drag.k,s.x,s.y,.95,0,s.up?wallPic({...drag.o,r:-1}):drag.o.j&&pilePic(drag.k,drag.o.l,inOne(drag.o))||drag.o.l)}
  if(near&&near.node==null&&!UI.open&&scene===town&&!far){}

@@ -25,6 +25,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `oldsaves.js` | games kept by nine earlier versions at up to 14 stages (`oldsaves/`): opened with nothing changed, played on with nothing lost |
 | `rooms.js` | the back rooms: every door and every kind, what each does here and while you are away, at every level, in every village |
 | `big.js` | the big builds: every stage of all six, what each does here and while you are away, damaged ones, in every village |
+| `gadgets.js` | fittings: made, fitted, taken off, and what each does to a machine, here and while you are away |
 | `scripts.js` | the scripts load one after another as on the page, and all carry the same version as `VER` in `save.js` |
 | `stats.js` | the Stats page counts what really happened, stays small, and is kept, dropped if damaged, and empty in older games |
 | `waits.js` | a job that has to wait says for what, in the notes and the goal line, and says when it can go on |
@@ -48,7 +49,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `bigshop.js saves/dw.json` | shop extensions: nothing placed ever moves |
 | `followgoal.js [seed]` | follows the goal line from the first piece on |
 | `everyjob.js [seed]` | tries every written job in any order |
-| `month.js [seed] [days]` | weeks of play at real prices, for the pace (slow). `ROOMS=draw,tea,engine` opens and uses back rooms, `BIGS=1` makes and uses the big builds, `WHY=1` says what each machine did with every absence |
+| `month.js [seed] [days]` | weeks of play at real prices, for the pace (slow). `ROOMS=draw,tea,engine` opens and uses back rooms, `BIGS=1` makes and uses the big builds, `GADS=1` puts fittings on machines, `WHY=1` says what each machine did with every absence |
 | `monkey.js 5 393 760` | taps at random on a screen of that size |
 | `looks.js`, `looks2.js` | opens everything you can look at |
 | `beam.js`, `tuning.js` | the puzzles can always be solved |
