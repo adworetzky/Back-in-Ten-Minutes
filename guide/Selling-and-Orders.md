@@ -5,15 +5,15 @@
 ## I need money. What do I do?
 
 1. **Make things and wait in the shop.** Customers come in by themselves and buy from the shelf.
-2. **Sell at the stall** by the inn if you can't wait. It pays seven tenths of the price.
+2. **Sell at the stall** by the inn if you can't wait. It pays 70% of the price.
 3. **Send orders** from the post office. They pay the most for each thing.
 4. **Do the mending jobs** on your bench. They need only a part or two.
-5. **Work by hand.** A fine thing sells for half as much again.
+5. **Work by hand.** A fine thing sells for 50% more.
 
 ## What brings more customers
 
 - Selling more. Word gets round.
-- A **counter** (a third more) and a **glass cabinet** (a quarter more).
+- A **counter** (33% more) and a **glass cabinet** (25% more).
 - Each piece of the big clock (8% more, and 9% on every price).
 - Each thing you build from the village notice board (12% more).
 - The sign on your shop, below.
@@ -23,8 +23,8 @@
 | Sign | What it does |
 | --- | --- |
 | Mended and Made | The usual |
-| Fine Work Only | A quarter fewer people. Fine things sell for four tenths more |
-| Something for Everyone | Half as many people again. Everything sells for a tenth less |
+| Fine Work Only | 25% fewer people. Fine things sell for 40% more |
+| Something for Everyone | 50% more people. Everything sells for 10% less |
 
 
 You can choose a sign after 2 pieces of the big clock.
@@ -52,9 +52,9 @@ Later, people in the village will work for you. Each one takes 1 penny in 20 of 
 
 | Who | Where | From | What they do |
 | --- | --- | --- | --- |
-| Nora | The Coach Yard | 2 pieces | Assembly tables run a quarter faster |
-| Pip | Ask Fenna | 2 pieces | A fifth more customers |
-| Abel | Clock Square | 3 pieces | Sells half as much again of what you make by hand |
+| Nora | The Coach Yard | 2 pieces | Assembly tables run 25% faster |
+| Pip | Ask Fenna | 2 pieces | 20% more customers |
+| Abel | Clock Square | 3 pieces | What you make by hand sells for 50% more |
 
 
 ## Mending jobs

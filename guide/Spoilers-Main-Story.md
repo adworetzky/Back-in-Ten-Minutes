@@ -326,7 +326,7 @@ They all work the same way. Pick the one you like.
 
 1. Talk to Ottoline, then decide at the great clock.
 2. **Keep it:** nothing to build. The river turns your machines at double speed.
-3. **Let it go:** 60 wood, 8 castings and 40 steel. Four tenths more customers in Dwell.
+3. **Let it go:** 60 wood, 8 castings and 40 steel. 40% more customers in Dwell.
 4. **Share it:** 6 mantel clocks and 12 dials. Everybody becomes your friend, and each friend makes your things sell for 3% more.
 5. Then decide with the Warden what to tell the village. That changes only what people say.
 

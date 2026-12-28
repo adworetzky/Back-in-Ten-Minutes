@@ -49,14 +49,14 @@ const MACH={
  pot:{n:'Foundry pot',w:2,c:450,m:{brass:10,charcoal:10},make:['brass','alloy','charcoal'],d:'Melts scrap or ore into brass. Burns wood into charcoal too.'},
  kiln:{n:'Kiln',w:2,c:750,m:{brass:10,charcoal:15,sand:12},make:['glass'],d:'Turns sand into glass.'},
  table:{n:'Assembly table',w:3,c:1300,m:{gear:16,spring:8,case:6},make:GOOD,d:'Puts finished things together. You choose which.'},
- drum:{n:'Polishing drum',w:2,c:2800,m:{gear:24,brass:16,case:6},d:'Everything the tables make comes out fine, and sells for half as much again.'},
- till:{n:'Counter',w:2,c:180,m:{wood:8,brass:3},d:'A third more customers come in.'},
+ drum:{n:'Polishing drum',w:2,c:2800,m:{gear:24,brass:16,case:6},d:'Everything the tables make comes out fine, and sells for 50% more.'},
+ till:{n:'Counter',w:2,c:180,m:{wood:8,brass:3},d:'33% more customers come in.'},
  shelf:{n:'Clock shelf',w:2,c:90,m:{wood:8},d:'Room for ten more finished things.'},
  crate:{n:'Crate',w:1,c:40,m:{wood:6},d:'Room for 25 more of every material.'},
  muffle:{n:'Enamel oven',w:2,c:4200,m:{brass:20,clay:16,steel:6},make:['dial'],d:'Bakes clay onto brass, and makes dials.',if:()=>S.pump},
  pit:{n:'Casting pit',w:3,c:5400,m:{brass:30,sand:30,charcoal:30},make:['casting'],d:'Pours great lumps of brass for great lumps of clock.',if:()=>S.rec.includes('casting')},
  press:{n:'Link press',w:2,c:3600,m:{gear:30,steel:16,brass:12},make:['link'],d:'Stamps chain links, six at a time, day and night.',if:()=>S.rec.includes('link')},
- cabinet:{n:'Glass cabinet',w:3,c:6800,m:{wood:30,glass:12,brass:10},d:'Room for thirty more finished things, and people come in just to look at it.',if:()=>partsN()>1},
+ cabinet:{n:'Glass cabinet',w:3,c:6800,m:{wood:30,glass:12,brass:10},d:'Room for thirty more finished things, and 25% more customers, who come in to look at it.',if:()=>partsN()>1},
  rack:{n:'Testing rack',w:2,c:9500,m:{wood:20,gear:20,spring:20},d:'Tries everything the tables make. One in six turns out better than anybody thought.',if:()=>partsN()>1},
  boiler:{n:'Steam boiler',w:3,c:16000,m:{casting:3,brass:40,steel:20},d:'The strongest power there is. Eats charcoal, and Hetty will have something to say about the smoke.',if:()=>partsN()>2},
  arm:{n:'Copying arm',w:2,c:42000,m:{gear:60,spring:30,silver:6,casting:2},d:'Copies the best one you ever made by hand. The better your hands, the better your tables.',if:()=>partsN()>3},
@@ -65,13 +65,13 @@ const DECOR={bench:['Bench',3],stove:['Stove',2],chair:['Armchair',2],lamp:['Bra
 const size=k=>MACH[k]?[MACH[k].w,1,0]:[DECOR[k][1],DECOR[k][2]||1,DECOR[k][3]||0],nameOf=k=>MACH[k]?MACH[k].n:DECOR[k]?DECOR[k][0]:ITEM[k][0];
 const QUAL=['Rough','Plain','Fine','Masterpiece'],QV=[.7,1,1.5,3];
 const CALL={
- maker:['Maker','Craft by hand',[['Steady hands','The marks you aim for are a third wider.'],['Nothing wasted','One hand-made piece in four costs you no materials.']],[['A name for it','Masterpieces come twice as often.'],['Two at a time','Work done plainly goes twice as fast.']]],
- engineer:['Engineer','Machines and layout',[['Well oiled','Machines run a fifth faster.'],['Long weights','One winding lasts twice as long.']],[['Good company','Machines side by side help each other twice as much.'],['Spare parts','Machines and upgrades cost a third less.']]],
- merchant:['Merchant','Deals and orders',[['A straight face','Everything sells for 15% more.'],['Word gets round','A third more customers come in.']],[['Good terms','Orders pay half as much again.'],['Market friend','The stall pays you the full price.']]],
+ maker:['Maker','Craft by hand',[['Steady hands','The marks you aim for are 33% wider.'],['Nothing wasted','One hand-made piece in four costs you no materials.']],[['A name for it','Masterpieces come twice as often.'],['Two at a time','Work done plainly goes twice as fast.']]],
+ engineer:['Engineer','Machines and layout',[['Well oiled','Machines run 20% faster.'],['Long weights','One winding lasts twice as long.']],[['Good company','Machines that help each other run 50% faster, not 25%.'],['Spare parts','Machines and upgrades cost 33% less.']]],
+ merchant:['Merchant','Deals and orders',[['A straight face','Everything sells for 15% more.'],['Word gets round','33% more customers come in.']],[['Good terms','Orders pay 50% more.'],['Market friend','The stall pays you the full price.']]],
  neighbor:['Neighbor','People',[['Never empty-handed','People often have something for you when you stop to talk.'],['Mates\' rates','The stall and the forge charge you half.']],[['Many hands','For each friend, machines run 3% faster.'],['Good word','For each friend, things sell for 3% more.']]],
- wanderer:['Wanderer','Roads and finds',[['Long legs','You walk a quarter faster.'],['Good eye','One extra from every tree, rock and heap.']],[['Green thumb','Everything you gather grows back twice as fast.'],['Deep pockets','Your bag holds twice as much.']]],
+ wanderer:['Wanderer','Roads and finds',[['Long legs','You walk 25% faster.'],['Good eye','One extra from every tree, rock and heap.']],[['Green thumb','Everything you gather grows back twice as fast.'],['Deep pockets','Your bag holds twice as much.']]],
  sleuth:['Sleuth','The mystery',[['Loose ends','Your notes say what is still missing.'],['Curious buyers','People pay 10% more to somebody who listens.']],[['Pattern','Puzzles show one more hint.'],['Old habits','Every clue you note is worth 25 pennies.']]]};
-{const T={maker:[['Your mark','What you make by hand sells for twice as much.'],['Teacher\'s hands','The tables make fine work without a drum.']],engineer:[['Clean lines','Machines run a third faster.'],['Good company','Helpers work a third faster.']],merchant:[['Second home','Orders come in twice as fast.'],['House style','Fine work sells for a third more.']],neighbor:[['Open door','Half as many customers again.'],['Shared work','Helpers and hired hands learn twice as fast.']],wanderer:[['Long arms','Your bag holds twice as much, and rocks give one more.'],['Old roads','Tap a place on the map to be there.']],sleuth:[['Second look','You find two more of anything rare.'],['Known name','Mending jobs pay double.']]};for(const k in T)CALL[k].push(T[k])}
+{const T={maker:[['Your mark','What you make by hand sells for twice as much.'],['Teacher\'s hands','The tables make fine work without a drum.']],engineer:[['Clean lines','Machines run 33% faster.'],['Good company','Helpers work 33% faster.']],merchant:[['Second home','Orders come in twice as fast.'],['House style','Fine work sells for 33% more.']],neighbor:[['Open door','50% more customers come in.'],['Shared work','Helpers learn twice as fast.']],wanderer:[['Long arms','Your bag holds twice as much, and rocks give one more.'],['Old roads','Tap a place on the map, and you can go there at once.']],sleuth:[['Second look','You find two more of anything rare.'],['Known name','Mending jobs pay double.']]};for(const k in T)CALL[k].push(T[k])}
 const RANK=[0,40,140,420];
 
 let S=null,RND=Math.random;
@@ -99,16 +99,19 @@ const kitN=k=>S.kit&&S.kit[k]?1:0,partsN=()=>{let n=0;for(const k in S.part)if(S
 const FIN={wax:['Waxed','wax'],enamel:['Enameled','clay'],engrave:['Engraved','steel']},FINFOR={home:'wax',toy:'enamel',time:'engrave',fine:'engrave'};
 const finOk=f=>f==='wax'?!!(S.place||S.open.orchard||have('wax')||S.rec.includes('candle')):f==='enamel'?!!S.pump:!!kitN('finesaw');
 const finAny=()=>['wax','enamel','engrave'].some(finOk),finOn=(k,f)=>(S.finN&&S.finN[k]&&S.finN[k][f])||0;
+// how many on the shelf you made by hand, of each quality: S.byh[k]=[0,2,1,0]. With a gift for it, or Abel to help, those sell for more
+const handFade=(k,q,left,was)=>{const b=S.byh&&S.byh[k];if(b&&b[q]&&was)b[q]=Math.min(left,b[q]*left/was)};
+const handX=(k,q)=>{const m=(G('maker',3,0)?2:1)*(S.hire.abel?1.5:1),b=S.byh&&S.byh[k],n=S.goods[k]&&S.goods[k][q];return m>1&&b&&n?1+Math.min(1,(b[q]||0)/n)*(m-1):1};
 const finFade=(k,left,was)=>{const F=S.finN&&S.finN[k];if(!F||!was)return;for(const f in F){F[f]*=left/was;if(!(F[f]>.01))delete F[f]}};
-const out1=(k,q)=>{const w=have(k);S.goods[k][q]--;finFade(k,w-1,w)};
+const out1=(k,q)=>{const w=have(k);handFade(k,q,S.goods[k][q]-1,S.goods[k][q]);S.goods[k][q]--;finFade(k,w-1,w)};
 function finish(k,keep){const f=S.fin&&S.fin[k];if(!f||!finOk(f))return;const m=FIN[f][1],h=held(m);if(!G('maker',6,0)){if(n0(S.st,m)-1<h){return}S.st[m]--;LEDGER.flow(m,0,1)}S.finN=S.finN||{};const F=S.finN[k]=S.finN[k]||{};F[f]=(F[f]||0)+1}
 // what a finish is worth: a little on anything, more where it suits, most where people are asking for it
 const finX=k=>{const h=have(k),F=S.finN&&S.finN[k];let x=1;const wf=S.want&&S.want.k===k?S.want.f:0;if(F&&h)for(const f in F){const u=Math.min(1,F[f]/h);x+=u*(FINFOR[ITEM[k][3]]===f?.24:.08);if(wf===f)x*=1+.35*u}return x};
 const goodsN=()=>GOOD.reduce((a,k)=>a+have(k),0);
-const bagCap=()=>(S.cart?70:24)*(G('wanderer',2,1)?2:1),bagN=()=>RAW.reduce((a,k)=>a+n0(S.bag,k),0);
+const bagCap=()=>(S.cart?70:24)*(G('wanderer',2,1)?2:1)*(G('wanderer',3,0)?2:1),bagN=()=>RAW.reduce((a,k)=>a+n0(S.bag,k),0);
 const canPay=m=>Object.keys(m).every(k=>have(k)>=m[k]);
 function take(k,n,q){if(k==='link'){S.links-=n;LEDGER.flow(k,0,n);return} // for finished things, the plainest go first unless a least quality is asked for
- if(isGood(k)){const g=S.goods[k]||(S.goods[k]=[0,0,0,0]),w=have(k);for(let i=q||0;i<4&&n;i++){const x=Math.min(n,g[i]);g[i]-=x;n-=x}finFade(k,have(k),w);return}
+ if(isGood(k)){const g=S.goods[k]||(S.goods[k]=[0,0,0,0]),w=have(k);for(let i=q||0;i<4&&n;i++){const x=Math.min(n,g[i]);handFade(k,i,g[i]-x,g[i]);g[i]-=x;n-=x}finFade(k,have(k),w);return}
  const a=Math.min(n0(S.st,k),n);S.st[k]=n0(S.st,k)-a;LEDGER.flow(k,0,a);S.bag[k]=n0(S.bag,k)-(n-a)}
 const payFor=m=>{for(const k in m)take(k,m[k])};
 function give(k,n,q=1){if(k==='link'){S.links=(S.links||0)+n;LEDGER.flow(k,n,0);return n}if(ITEM[k][1]==='kit'){S.kit[k]=1;return 1}if(isGood(k)){(S.goods[k]||(S.goods[k]=[0,0,0,0]))[q]+=n;return n}const r=Math.max(0,Math.min(n,cap()-n0(S.st,k)));S.st[k]=n0(S.st,k)+r;LEDGER.flow(k,r,0);return r}
@@ -125,10 +128,10 @@ const friends=()=>Object.keys(S.friend).length;
 function craft(r,score){const R=REC[r],o=outOf(r);if(maxMake(r)<1)return null;
  const free=score!=null?(G('maker',1,1)?.25:0)+(G('maker',7,0)?.5:0):0;if(!(free&&RND()<free))payFor(R.in);
  let n=R.out,q=1;if(score!=null){addXp('maker',isGood(o)?6:2);S.stat.hand++;if(isGood(o)){const m=score>.9?(G('maker',2,0)?.8:.4):0;q=score<.4?0:going('evening')?3:score<.68?1:RND()<m?3:2;if(styled('studio')&&RND()<1/3)n*=2;if(G('maker',4,1)&&RND()<1/3)n*=2}else if(score>.8)n+=Math.max(1,Math.round(R.out*.5))}else if(isGood(o)&&G('maker',4,0)&&RND()<1/3)q=2;
- give(o,n,q);if(isGood(o)){finish(o);LEDGER.made(o,n);if(score!=null)S.best[o]=Math.max(n0(S.best,o),q);S.stat.made++;S.once['made_'+o]=1}return{k:o,n,q}}
+ give(o,n,q);if(isGood(o)){if(score!=null){const B=S.byh=S.byh||{},b=B[o]=B[o]||[0,0,0,0];b[q]+=n}finish(o);LEDGER.made(o,n);if(score!=null)S.best[o]=Math.max(n0(S.best,o),q);S.stat.made++;S.once['made_'+o]=1}return{k:o,n,q}}
 
 // ---------- the shop on its own
-const BONUS=.25;
+const BONUS=.25,linkPct=()=>G('engineer',2,0)?50:25;
 const feeds=(a,b)=>{const outs=k=>MACH[k]&&MACH[k].make?MACH[k].make.map(outOf):[],ins=(o)=>{const r=o.rec||(MACH[o.k]&&MACH[o.k].make&&MACH[o.k].make[0]);return r?Object.keys(REC[r].in):[]};return outs(a.k).some(x=>ins(b).includes(x))};
 // the back wall is two rows above the floor, -1 and -2, with the windows and the stairs left clear. Some things hang there, and take this much of it: wide, high
 const WALL={shelf:[2,1],cuckoo:[1,2],gclock:[1,2],hclock:[1,1],mirror:[1,2],mask:[1,1],lamp:[1,1],fern:[1,2],bird:[1,1],horn:[1,2],owl:[1,1],globe:[1,1],kettle:[1,1],hourglass:[1,2],ship:[2,2],plant2:[1,2],dollchair:[1,1],jar:[1,1],fossil:[2,1],doorcard:[1,1]},PANE=[1,2,7,8,9,10],hung=o=>o.r<0;
@@ -149,7 +152,7 @@ const windFull=()=>14400*Math.max(1,count('drive'))*(G('engineer',1,1)?2:1);
 const upCost=m=>{const M=MACH[m.k],l=lowL(m),f=(G('engineer',2,1)?.67:1)*(cozy('paper')?.95:1);return{c:Math.round(M.c*1.5*Math.pow(3,l)*f/5)*5,m:G('sleuth',6,1)?{}:{gear:Math.min(120,4*l*l),brass:Math.min(60,3*l)}}};
 const buyCost=k=>{const n=count(k)+boxN(k),f=G('engineer',2,1)?.67:1;return Math.round(MACH[k].c*Math.pow(k==='shelf'||k==='crate'?1.5:2.1,k==='crate'?Math.max(0,n-1):n)*f/5)*5};
 const fame=()=>(1+.09*partsN()+(S.over?.5:0))*(S.ending==='share'?1+.03*friends():1),maxL=()=>(S.over?12:Math.max(5,partsN()+1))+(G('engineer',6,1)?2:0);
-const priceOf=(k,q)=>ITEM[k][2]*fame()*(S.sign==='fine'&&q>1?1.4:S.sign==='many'?.9:1)*(q>1&&G('merchant',3,1)?1.33:1)*(q>1&&styled('studio')?1.1:1)*(q>1&&cozy('odd')?1.05:1)*(ITEM[k][3]==='toy'&&cozy('audience')?1.1:1)*QV[q]*finX(k)*(S.want&&S.want.k===k?G('sleuth',4,0)?2.2:1.6:1)*callPrice()*(G('merchant',1,0)?1.15:1)*(G('sleuth',1,1)?1.1:1)*(G('neighbor',2,1)?1+.03*friends():1);
+const priceOf=(k,q)=>ITEM[k][2]*fame()*(S.sign==='fine'&&q>1?1.4:S.sign==='many'?.9:1)*(q>1&&G('merchant',3,1)?1.33:1)*(q>1&&styled('studio')?1.1:1)*(q>1&&cozy('odd')?1.05:1)*(ITEM[k][3]==='toy'&&cozy('audience')?1.1:1)*QV[q]*finX(k)*handX(k,q)*(S.want&&S.want.k===k?G('sleuth',4,0)?2.2:1.6:1)*callPrice()*(G('merchant',1,0)?1.15:1)*(G('sleuth',1,1)?1.1:1)*(G('neighbor',2,1)?1+.03*friends():1);
 const custRate=()=>(S.stat.sold<3?1/22:S.stat.sold<12?1/35:1/55)*(1+Math.min(1.6,S.stat.sold/150))*(1+count('till')*.33)*(styled('show')?1.33:1)*(cozy('tea')?1.05:1)*(G('merchant',1,1)?1.33:1)*(S.windback?1.25:1)*(1+.08*partsN())*(S.sign==='fine'?.75:S.sign==='many'?1.5:1)*(1+.25*count('cabinet'))*(G('neighbor',3,0)?1.5:1)*(going('market')?4:1)*(S.hire.pip?1.2:1)*(1+.12*Object.keys(S.proj).length)*Math.pow(2,n0(S,'roads'))*(S.ending==='go'?1.4:1)*(S.boon==='share'?1.5:1)*(S.rail==='yes'?1.5:S.rail==='deal'?1.3:1);
 // what is set aside for your pin and your jobs (aside.js works it out): HOLD how much of each thing, KEEP which finished ones, MAKE how many of a thing are wanted, FOR_[a][b] how much of b is there to make a
 let KEEP=[],HOLD={},MAKE={},FOR_={},asideT=0;
@@ -237,6 +240,7 @@ function loadGame(d,now){if(d&&d.other&&typeof d.other==='object'){d.others={[d.
   const ok=(Array.isArray(d.got)?d.got:[]).filter(k=>DECOR[k]);f.got=ok;for(const k of ok){const a=d.put&&d.put[k];if(Array.isArray(a)&&a.every(Number.isInteger))f.put.push({u:f.u++,k,c:a[0],r:a[1]});else f.box.push({u:f.u++,k})}f.put=settle(f);return f}
  if(d.v!==2)return f;const o={...f};for(const k in f)if(k in d&&d[k]!=null&&(f[k]===null||typeof d[k]===typeof f[k]&&Array.isArray(d[k])===Array.isArray(f[k])))o[k]=d[k];for(const k in d)if(!(k in f)&&k!=='__proto__')o[k]=d[k];if(o.windback)o.part.bob=1;if(o.q&&o.q.start==='done'&&!o.rec.includes('timer'))o.rec.push('timer');if(o.part.bob&&!o.rec.includes('mantel'))o.rec.push('mantel');if(o.pump&&!o.rec.includes('dial'))o.rec.push('dial');if(!o.open)o.open={};if(!d.hint&&o.q.start==='done')o.hint={over:1};if(o.pin&&typeof o.pin.id!=='string')o.pin=null;o.led=LEDGER.read(o.led);if(o.want&&!ITEM[o.want.k])o.want=null;
  for(const b of['bag','st'])for(const k in o[b])if(!ITEM[k]||!(o[b][k]>0))delete o[b][k];for(const k in o.goods)if(!ITEM[k]||!Array.isArray(o.goods[k]))delete o.goods[k];else o.goods[k]=[0,1,2,3].map(i=>Math.max(0,saneInt(o.goods[k][i])));
+ if(o.byh){const B={};if(typeof o.byh==='object')for(const k in o.byh)if(ITEM[k]&&Array.isArray(o.byh[k]))B[k]=[0,1,2,3].map(i=>Math.max(0,saneInt(o.byh[k][i])));o.byh=B}
  o.p=Math.max(0,saneInt(o.p,15));o.wind=saneInt(o.wind);o.t=Math.min(saneInt(o.t,now),now);o.put=settle(o);laySane(o);lookSane(o);styleSane(o);o.help=crewSane(o.help);return o}
 // how big the room is, in squares: across, down. The shop can be built bigger three times
 const EXT=[{d:[9,11]},{d:[9,14],n:'Move the front wall',c:500,m:{wood:24,steel:6},t:'Three more rows of floor. Everything stays where you put it.'},{d:[9,17],n:'Move the front wall again',c:30000,m:{wood:80,steel:20,glass:6},t:'Three more rows, and a longer walk to the door. Everything stays where you put it.'},{d:[13,17],n:'Knock through to next door',c:500000,m:{wood:120,steel:40,casting:6},t:'A whole new strip down the right-hand side. Everything stays where you put it.'}];

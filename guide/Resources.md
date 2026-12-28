@@ -39,7 +39,7 @@ Where everything comes from. There are no story secrets on this page.
 | **Zofia's cart**, in the Coach Yard, after "Knots" | 3 silver 160, 6 clock oil 80, 6 beeswax 60, 10 clay 70, 10 steel 110, 100 chain links 1,500 |
 
 
-The stall also buys. It pays seven tenths of the price for finished things, and takes spare materials five at a time. Zofia pays a little over the price.
+The stall also buys. It pays 70% of the price for finished things, and takes spare materials five at a time. Zofia pays 15% over the price.
 
 ## Parts you make from them
 

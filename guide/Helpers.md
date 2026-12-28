@@ -56,13 +56,13 @@ A helper gets better by working. At each skill you choose one of two things. You
 
 | Skill | Practice | Choose one | Or |
 | --- | --- | --- | --- |
-| 2 | 40 | **Quick feet.** Does everything a quarter faster. | **Strong back.** Brings two more things on every trip. |
-| 3 | 140 | **Sharp eyes.** When it fetches or buys, it also brings one of something else. | **Quick tongue.** Buys for a quarter less, and sells for the full price. |
-| 4 | 360 | **Good company.** Goes a third faster beside another helper, and so do they. | **Likes its own company.** Goes half again as fast when no other helper is there. |
-| 5 | 900 | **Two things at once.** Does two of its orders together, each a third slower. | **Ideas of its own.** When none of its orders fit, it fetches what the shop has least of. |
-| 6 | 2,200 | **Works by lamplight.** Goes a third faster while you are away from the game. | **Likes to be watched.** Goes three times as fast while you are playing. |
-| 7 | 7,000 | **Deep pockets.** Every thirtieth trip, it brings home something it found. | **Good with machines.** Machines where it lives run a twentieth faster, whatever it is doing. |
-| 8 | 18,000 | **Shows the others.** All the other helpers learn half as fast again. | **Goes first.** Helpers told to go along with it go half again as fast. |
+| 2 | 40 | **Quick feet.** Does everything 25% faster. | **Strong back.** Brings two more things on every trip. |
+| 3 | 140 | **Sharp eyes.** When it fetches or buys, it also brings one of something else. | **Quick tongue.** Buys for 25% less, and sells for the full price. |
+| 4 | 360 | **Good company.** Goes 33% faster beside another helper, and so do they. | **Likes its own company.** Goes 50% faster when no other helper is there. |
+| 5 | 900 | **Two things at once.** Does two of its orders together, each 33% slower. | **Ideas of its own.** When none of its orders fit, it fetches what the shop has least of. |
+| 6 | 2,200 | **Works by lamplight.** Goes 33% faster while you are away from the game. | **Likes to be watched.** Goes three times as fast while you are playing. |
+| 7 | 7,000 | **Deep pockets.** Every thirtieth trip, it brings home something it found. | **Good with machines.** Machines in your shop run 5% faster, whatever it is doing. |
+| 8 | 18,000 | **Shows the others.** All the other helpers learn 50% faster. | **Goes first.** Helpers told to go along with it go 50% faster. |
 | 9 | 45,000 | **Knows every road.** Learns the first thing it passed over: quick feet and a strong back. | **Knows everybody.** Learns the third thing it passed over, and is quick alone or in company. |
 
 
@@ -75,13 +75,13 @@ One on its back, one on its feet, one on its head. Made well by hand, a part doe
 | Part | Where | Needs | Plain | Fine |
 | --- | --- | --- | --- | --- |
 | **Big basket** | back | 12 wood, 4 wool and 4 brass | Two more things every trip. | Three more things every trip. |
-| **Post bag** | back | 8 wool, 6 brass and 2 springs | Fills two orders a trip, and sells half as much again. | Fills three orders a trip, and sells twice as much. |
-| **Tool roll** | back | 4 wool, 8 steel and 6 gears | Half again as much use in the workshop. | Three quarters again as much use in the workshop. |
-| **Sprung heels** | feet | 12 springs and 6 steel | A sixth faster on the road. | A quarter faster on the road. |
-| **Nailed boots** | feet | 10 steel and 4 resin | Half as much again from Copper Cut and Stillmoor. | Three quarters as much again from Copper Cut and Stillmoor. |
-| **Head lamp** | head | 3 glass, 6 brass and 2 clock oil | A sixth faster while you are away. | A quarter faster while you are away. |
-| **Eye glass** | head | 4 glass, 1 silver and 2 brass | Finds twice as many faults when it tests. Deep pockets fill sooner. | Finds three times as many faults when it tests. Deep pockets fill twice as fast. |
-| **Thinking cap** | head | 6 wool and 4 gears | Learns a quarter faster. | Learns half as fast again. |
+| **Post bag** | back | 8 wool, 6 brass and 2 springs | Fills two orders a trip, and sells 50% more. | Fills three orders a trip, and sells twice as much. |
+| **Tool roll** | back | 4 wool, 8 steel and 6 gears | Does 50% more in the workshop. | Does 75% more in the workshop. |
+| **Sprung heels** | feet | 12 springs and 6 steel | 17% faster on the road. | 25% faster on the road. |
+| **Nailed boots** | feet | 10 steel and 4 resin | Brings 50% more from Copper Cut and Stillmoor. | Brings 75% more from Copper Cut and Stillmoor. |
+| **Head lamp** | head | 3 glass, 6 brass and 2 clock oil | 17% faster while you are away. | 25% faster while you are away. |
+| **Eye glass** | head | 4 glass, 1 silver and 2 brass | Finds twice as many faults when it tests. Deep pockets fill every 20 trips, not 30. | Finds three times as many faults when it tests. Deep pockets fill every 15 trips, not 30. |
+| **Thinking cap** | head | 6 wool and 4 gears | Learns 25% faster. | Learns 50% faster. |
 
 
 <details>

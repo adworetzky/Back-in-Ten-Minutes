@@ -32,11 +32,11 @@ You can pick a style once you have sold 25 things. The first one in each room is
 
 | Style | What it does |
 | --- | --- |
-| **Factory** | Machines in this room run a quarter faster. |
-| **Studio** | One finished thing in three that you make by hand comes out as two. Fine work sells for a tenth more. |
-| **Showroom** | A third more customers, and they look at the dearest things first. |
-| **Storehouse** | Half as much room again for everything you keep, and helpers work a fifth faster. |
-| **Post room** | Orders pay four tenths more, and the next one comes in half the time. |
+| **Factory** | Machines in this room run 25% faster. |
+| **Studio** | One finished thing in three that you make by hand comes out as two. Fine work sells for 10% more. |
+| **Showroom** | 33% more customers, and they look at the dearest things first. |
+| **Storehouse** | 50% more room for everything you keep, and helpers work 20% faster. |
+| **Post room** | Orders pay 40% more, and the next one comes in half the time. |
 
 
 ## Corners
@@ -45,15 +45,15 @@ Put these three near each other. **Set it up for me** does it for you, and offer
 
 | Corner | Three things | What it does |
 | --- | --- | --- |
-| **Tea by the stove** | stove, kettle, armchair | One more customer in twenty comes in. |
-| **A place to read** | armchair, brass lamp, gear rug | You learn everything a tenth faster. |
-| **A green corner** | fern, moor plant, barrels | What you gather grows back a tenth sooner. |
-| **The paperwork** | writing desk, flour sacks, brass lamp | Making a machine faster costs a twentieth less. |
-| **Somewhere to lie down** | hammock, gear rug, jar of light | Helpers learn a tenth faster. |
-| **A small audience** | music horn, doll's chair, tin bird | Toys sell for a tenth more. |
-| **Far places** | globe, telescope, ship in full sail | Orders pay a twentieth more. |
-| **All the time there is** | cuckoo clock, hall clock, hourglass | Machines in this room run a twentieth faster. |
-| **Odd things** | stuffed owl, theater mask, jar of light | Fine work sells for a twentieth more. |
+| **Tea by the stove** | stove, kettle, armchair | 5% more customers come in. |
+| **A place to read** | armchair, brass lamp, gear rug | You learn everything 10% faster. |
+| **A green corner** | fern, moor plant, barrels | What you gather grows back 10% sooner. |
+| **The paperwork** | writing desk, flour sacks, brass lamp | Making a machine faster costs 5% less. |
+| **Somewhere to lie down** | hammock, gear rug, jar of light | Helpers learn 10% faster. |
+| **A small audience** | music horn, doll's chair, tin bird | Toys sell for 10% more. |
+| **Far places** | globe, telescope, ship in full sail | Orders pay 5% more. |
+| **All the time there is** | cuckoo clock, hall clock, hourglass | Machines in this room run 5% faster. |
+| **Odd things** | stuffed owl, theater mask, jar of light | Fine work sells for 5% more. |
 
 
 Most of these pieces are things you find: see [Finds and Pages](Finds-and-Pages.md).

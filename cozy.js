@@ -1,15 +1,15 @@
 // Dwell: corners. Three things that belong together, set near each other, make a small difference. Never more than small: nothing in the game waits for one.
 // Each: name, the three things, what it does (the sums are in sim.js), and what is said when it comes together.
 const CORNERS={
- tea:['Tea by the stove',['stove','kettle','chair'],'One more customer in twenty comes in.'],
- read:['A place to read',['chair','lamp','rug'],'You learn everything a tenth faster.'],
- green:['A green corner',['fern','plant2','barrels'],'What you gather grows back a tenth sooner.'],
- paper:['The paperwork',['desk','sacks','lamp'],'Making a machine faster costs a twentieth less.'],
- nap:['Somewhere to lie down',['hammock','rug','jar'],'Helpers learn a tenth faster.'],
- audience:['A small audience',['horn','dollchair','bird'],'Toys sell for a tenth more.'],
- far:['Far places',['globe','scope','ship'],'Orders pay a twentieth more.'],
- hours:['All the time there is',['cuckoo','gclock','hourglass'],'Machines in this room run a twentieth faster.'],
- odd:['Odd things',['owl','mask','jar'],'Fine work sells for a twentieth more.']};
+ tea:['Tea by the stove',['stove','kettle','chair'],'5% more customers come in.'],
+ read:['A place to read',['chair','lamp','rug'],'You learn everything 10% faster.'],
+ green:['A green corner',['fern','plant2','barrels'],'What you gather grows back 10% sooner.'],
+ paper:['The paperwork',['desk','sacks','lamp'],'Making a machine faster costs 5% less.'],
+ nap:['Somewhere to lie down',['hammock','rug','jar'],'Helpers learn 10% faster.'],
+ audience:['A small audience',['horn','dollchair','bird'],'Toys sell for 10% more.'],
+ far:['Far places',['globe','scope','ship'],'Orders pay 5% more.'],
+ hours:['All the time there is',['cuckoo','gclock','hourglass'],'Machines in this room run 5% faster.'],
+ odd:['Odd things',['owl','mask','jar'],'Fine work sells for 5% more.']};
 // what can be had for money. Ordinary things always, and one like any you have found, for another village's shop
 const COMMON=['barrels','desk','hammock','sacks'],PIECE={barrels:200,desk:900,hammock:500,sacks:80,chair:400,lamp:250,rug:600,fern:150,kettle:150,plant2:300,bird:300,horn:900,dollchair:300,cuckoo:1200,gclock:5000,hourglass:900,globe:800,scope:1500,ship:2500,owl:500,mask:700,jar:400};
 const ownsOne=k=>everyone().some(o=>o.k===k),metOne=k=>COMMON.includes(k)||ownsOne(k)||[S,...Object.values(S.others||{})].some(s=>s&&((s.got||[]).includes(k)||[...(s.put||[]),...(s.box||[])].some(o=>o&&o.k===k)));

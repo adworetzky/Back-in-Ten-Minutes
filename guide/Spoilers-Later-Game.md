@@ -105,7 +105,7 @@ Bring a **fine** pocket watch.
 
 Bring 20 wood, 10 steel and 6 springs.
 
-**You get:** He works for you: assembly tables run a quarter faster.
+**You get:** He works for you: assembly tables run 25% faster.
 
 </details>
 

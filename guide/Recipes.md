@@ -28,7 +28,7 @@ The price is for a plain one, before anything makes it go up. Each piece of the 
 | **Table orrery** | 1 casting, 40 gears, 4 silver, 2 dials, 3 clock oil and 2 glass | 9,800 | 14,700 | cut, bellows, fit, wind, beat | 7 pieces, or "A sky from memory" |
 
 
-A rough one sells for seven tenths of the plain price. A masterpiece sells for three times the plain price. How to make better ones: [Making Things](Making-Things.md).
+A rough one sells for 70% of the plain price. A masterpiece sells for three times the plain price. How to make better ones: [Making Things](Making-Things.md).
 
 ## Parts
 

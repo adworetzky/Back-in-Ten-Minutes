@@ -13,13 +13,13 @@ At the bench you can choose **Quick** or work **by hand**.
 
 | How it came out | Sells for |
 | --- | --- |
-| Rough | Seven tenths of the price |
+| Rough | 70% of the price |
 | Plain | The price |
-| Fine | Half as much again |
+| Fine | 50% more than the price |
 | Masterpiece | Three times the price |
 
 
-Very good hand work has a four in ten chance of a masterpiece. Parts made very well by hand come out half as many again.
+Very good hand work has a 40% chance of being a masterpiece. Make parts very well by hand and you get 50% more of them, and always at least one more.
 
 ## The six hand games
 
@@ -44,7 +44,7 @@ You can add a finish to something fine. It costs one more material and makes the
 | Engraved | 1 steel | Clocks, watches and fine things | Once you own the fine saw |
 
 
-About a quarter more when it suits, and a little more when it doesn't.
+It sells for 24% more when the finish suits it, and 8% more when it doesn't.
 
 | Kind | Which things |
 | --- | --- |

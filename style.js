@@ -1,11 +1,11 @@
 // Dwell: what a workshop is for. One style to a room, each with a perk of its own. The perks themselves are in sim.js, where the shop runs.
 // A style brings a wall and a floor with it, which are yours to keep. Wearing them is up to you: the perk works whatever the room looks like.
 const STYLES={
- factory:['Factory','Machines in this room run a quarter faster.','brick','slab'],
- studio:['Studio','One finished thing in three that you make by hand comes out as two. Fine work sells for a tenth more.','tools','bone'],
- show:['Showroom','A third more customers, and they look at the dearest things first.','medal','tiles'],
- store:['Storehouse','Half as much room again for everything you keep, and helpers work a fifth faster.','crates','rough'],
- post:['Post room','Orders pay four tenths more, and the next one comes in half the time.','holes','lino']};
+ factory:['Factory','Machines in this room run 25% faster.','brick','slab'],
+ studio:['Studio','One finished thing in three that you make by hand comes out as two. Fine work sells for 10% more.','tools','bone'],
+ show:['Showroom','33% more customers, and they look at the dearest things first.','medal','tiles'],
+ store:['Storehouse','50% more room for everything you keep, and helpers work 20% faster.','crates','rough'],
+ post:['Post room','Orders pay 40% more, and the next one comes in half the time.','holes','lino']};
 const STYLE_AT=25,styleReady=()=>S.stat.sold>=STYLE_AT||!!S.sty;
 // the first is free in every room. After that a change costs a fiftieth of all you have earned here, in round figures
 const styleCost=z=>{if(!styleOf(z))return 0;const c=Math.max(400,S.stat.earn*.02),t=Math.pow(10,Math.max(1,Math.floor(Math.log10(c))-1));return Math.round(c/t)*t};

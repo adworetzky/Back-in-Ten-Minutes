@@ -3,13 +3,13 @@
 const HGR=[0,40,140,360,900,2200,7000,18000,45000,90000],hgr=h=>{let l=0;while(l<9&&h.xp>=HGR[l+1])l++;return l};
 // one row for each skill from the second on: two things, and it learns one of them. The other can be had later, for a price
 const TRADE=[
- [['quick','Quick feet','Does everything a quarter faster.'],['strong','Strong back','Brings two more things on every trip.']],
- [['eye','Sharp eyes','When it fetches or buys, it also brings one of something else.'],['tongue','Quick tongue','Buys for a quarter less, and sells for the full price.']],
- [['mate','Good company','Goes a third faster beside another helper, and so do they.'],['lone','Likes its own company','Goes half again as fast when no other helper is there.']],
- [['both','Two things at once','Does two of its orders together, each a third slower.'],['init','Ideas of its own','When none of its orders fit, it fetches what the shop has least of.']],
- [['owl','Works by lamplight','Goes a third faster while you are away from the game.'],['lark','Likes to be watched','Goes three times as fast while you are playing.']],
- [['finds','Deep pockets','Every thirtieth trip, it brings home something it found.'],['tinker','Good with machines','Machines where it lives run a twentieth faster, whatever it is doing.']],
- [['teach','Shows the others','All the other helpers learn half as fast again.'],['lead','Goes first','Helpers told to go along with it go half again as fast.']],
+ [['quick','Quick feet','Does everything 25% faster.'],['strong','Strong back','Brings two more things on every trip.']],
+ [['eye','Sharp eyes','When it fetches or buys, it also brings one of something else.'],['tongue','Quick tongue','Buys for 25% less, and sells for the full price.']],
+ [['mate','Good company','Goes 33% faster beside another helper, and so do they.'],['lone','Likes its own company','Goes 50% faster when no other helper is there.']],
+ [['both','Two things at once','Does two of its orders together, each 33% slower.'],['init','Ideas of its own','When none of its orders fit, it fetches what the shop has least of.']],
+ [['owl','Works by lamplight','Goes 33% faster while you are away from the game.'],['lark','Likes to be watched','Goes three times as fast while you are playing.']],
+ [['finds','Deep pockets','Every thirtieth trip, it brings home something it found.'],['tinker','Good with machines','Machines in your shop run 5% faster, whatever it is doing.']],
+ [['teach','Shows the others','All the other helpers learn 50% faster.'],['lead','Goes first','Helpers told to go along with it go 50% faster.']],
  [['walk','Knows every road','Learns the first thing it passed over: quick feet and a strong back.'],['folk','Knows everybody','Learns the third thing it passed over, and is quick alone or in company.']]];
 const kept_=new WeakMap(),learned=h=>{const g=hgr(h),c=kept_.get(h);if(c&&c[0]===h.sk&&c[1]===g)return c[2];const L=new Set();(h.sk||[]).forEach((c,i)=>{if(TRADE[i]&&(c===0||c===1)&&i<hgr(h))L.add(TRADE[i][c][0])});if(L.has('walk')){L.add('quick');L.add('strong')}if(L.has('folk')){L.add('mate');L.add('lone')}kept_.set(h,[h.sk,g,L]);return L};
 const knows=(h,k)=>!!(h.sk&&h.sk.length)&&learned(h).has(k);
@@ -19,13 +19,13 @@ const toLearn=h=>{for(let i=0;i<Math.min(TRADE.length,hgr(h));i++)if(!h.sk||h.sk
 const FITS={back:'On its back',feet:'On its feet',head:'On its head'};
 const FIT={
  basket:{at:'back',n:'Big basket',m:{wood:12,wool:4,brass:4},g:['saw','wind'],d:['Two more things every trip.','Three more things every trip.']},
- satchel:{at:'back',n:'Post bag',m:{wool:8,brass:6,spring:2},g:['wind','fit'],d:['Fills two orders a trip, and sells half as much again.','Fills three orders a trip, and sells twice as much.']},
- tools:{at:'back',n:'Tool roll',m:{wool:4,steel:8,gear:6},g:['cut','fit'],d:['Half again as much use in the workshop.','Three quarters again as much use in the workshop.']},
- heels:{at:'feet',n:'Sprung heels',m:{spring:12,steel:6},g:['wind','beat'],d:['A sixth faster on the road.','A quarter faster on the road.']},
- boots:{at:'feet',n:'Nailed boots',m:{steel:10,resin:4},g:['beat','fit'],d:['Half as much again from Copper Cut and Stillmoor.','Three quarters as much again from Copper Cut and Stillmoor.']},
- lamp:{at:'head',n:'Head lamp',m:{glass:3,brass:6,oil:2},g:['heat','fit'],d:['A sixth faster while you are away.','A quarter faster while you are away.']},
- lens:{at:'head',n:'Eye glass',m:{glass:4,silver:1,brass:2},g:['cut','fit'],d:['Finds twice as many faults when it tests. Deep pockets fill sooner.','Finds three times as many faults when it tests. Deep pockets fill twice as fast.']},
- cap:{at:'head',n:'Thinking cap',m:{wool:6,gear:4},g:['wind','cut'],d:['Learns a quarter faster.','Learns half as fast again.']}};
+ satchel:{at:'back',n:'Post bag',m:{wool:8,brass:6,spring:2},g:['wind','fit'],d:['Fills two orders a trip, and sells 50% more.','Fills three orders a trip, and sells twice as much.']},
+ tools:{at:'back',n:'Tool roll',m:{wool:4,steel:8,gear:6},g:['cut','fit'],d:['Does 50% more in the workshop.','Does 75% more in the workshop.']},
+ heels:{at:'feet',n:'Sprung heels',m:{spring:12,steel:6},g:['wind','beat'],d:['17% faster on the road.','25% faster on the road.']},
+ boots:{at:'feet',n:'Nailed boots',m:{steel:10,resin:4},g:['beat','fit'],d:['Brings 50% more from Copper Cut and Stillmoor.','Brings 75% more from Copper Cut and Stillmoor.']},
+ lamp:{at:'head',n:'Head lamp',m:{glass:3,brass:6,oil:2},g:['heat','fit'],d:['17% faster while you are away.','25% faster while you are away.']},
+ lens:{at:'head',n:'Eye glass',m:{glass:4,silver:1,brass:2},g:['cut','fit'],d:['Finds twice as many faults when it tests. Deep pockets fill every 20 trips, not 30.','Finds three times as many faults when it tests. Deep pockets fill every 15 trips, not 30.']},
+ cap:{at:'head',n:'Thinking cap',m:{wool:6,gear:4},g:['wind','cut'],d:['Learns 25% faster.','Learns 50% faster.']}};
 // what a helper wears of a kind: 0 nothing, 1 a plain one, 2 a fine one
 const wears=(h,k)=>{const f=h.fit&&FIT[k]&&h.fit[FIT[k].at];return f===k?1:f===k+'f'?2:0},fitOf=(h,p)=>{const f=h.fit&&h.fit[p];if(typeof f!=='string')return null;const fine=!FIT[f]&&/f$/.test(f),k=fine?f.slice(0,-1):f;return FIT[k]&&FIT[k].at===p?[k,fine?1:0]:null};
 let playing_=true;

@@ -535,9 +535,9 @@ Bring Una 2 castings and 6 steel.
 <details>
 <summary>Show the answer</summary>
 
-1. **Sign it:** half as many customers again, and orders by post three times the size.
+1. **Sign it:** 50% more customers, and orders by post three times the size.
 2. **No:** steel at the forge for half price, and practice as a neighbor.
-3. **A halt, but our own time:** a third more customers, and orders twice the size.
+3. **A halt, but our own time:** 30% more customers, and orders twice the size.
 
 **You get:** The station clock plan.
 
@@ -676,7 +676,7 @@ Bring 2 hour candles and 12 wool.
 
 Bring 12 brass, 4 dials and 2 cases.
 
-**You get:** A quarter off everything on Zofia's cart.
+**You get:** 25% off everything on Zofia's cart.
 
 </details>
 

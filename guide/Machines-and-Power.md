@@ -17,20 +17,20 @@ Tap **Build** in your shop to buy a machine. It lands in the tray at the bottom.
 | **Foundry pot** | Melts scrap or ore into brass. Burns wood into charcoal too. | 450 | 10 brass and 10 charcoal | From the start |
 | **Kiln** | Turns sand into glass. | 750 | 10 brass, 15 charcoal and 12 sand | From the start |
 | **Assembly table** | Puts finished things together. You choose which. | 1,300 | 16 gears, 8 springs and 6 cases | From the start |
-| **Polishing drum** | Everything the tables make comes out fine, and sells for half as much again. | 2,800 | 24 gears, 16 brass and 6 cases | From the start |
-| **Counter** | A third more customers come in. | 180 | 8 wood and 3 brass | From the start |
+| **Polishing drum** | Everything the tables make comes out fine, and sells for 50% more. | 2,800 | 24 gears, 16 brass and 6 cases | From the start |
+| **Counter** | 33% more customers come in. | 180 | 8 wood and 3 brass | From the start |
 | **Clock shelf** | Room for ten more finished things. | 90 | 8 wood | From the start |
 | **Crate** | Room for 25 more of every material. | 40 | 6 wood | From the start |
 | **Enamel oven** | Bakes clay onto brass, and makes dials. | 4,200 | 20 brass, 16 clay and 6 steel | The clay pit is pumped out |
 | **Casting pit** | Pours great lumps of brass for great lumps of clock. | 5,400 | 30 brass, 30 sand and 30 charcoal | You know how to make castings |
 | **Link press** | Stamps chain links, six at a time, day and night. | 3,600 | 30 gears, 16 steel and 12 brass | You know how to make chain links |
-| **Glass cabinet** | Room for thirty more finished things, and people come in just to look at it. | 6,800 | 30 wood, 12 glass and 10 brass | 2 pieces of the big clock |
+| **Glass cabinet** | Room for thirty more finished things, and 25% more customers, who come in to look at it. | 6,800 | 30 wood, 12 glass and 10 brass | 2 pieces of the big clock |
 | **Testing rack** | Tries everything the tables make. One in six turns out better than anybody thought. | 9,500 | 20 wood, 20 gears and 20 springs | 2 pieces |
 | **Steam boiler** | The strongest power there is. Eats charcoal, and Hetty will have something to say about the smoke. | 16,000 | 3 castings, 40 brass and 20 steel | 3 pieces |
 | **Copying arm** | Copies the best one you ever made by hand. The better your hands, the better your tables. | 42,000 | 60 gears, 30 springs, 6 silver and 2 castings | 4 pieces |
 
 
-A second machine of the same kind costs about twice as much as the last. Shelves and crates go up by half.
+A second machine of the same kind costs about twice as much as the last. Shelves and crates cost 50% more each time.
 
 **The old gear cutter** in your shop is broken when you arrive. Mend it with 3 brass and 2 springs. It is a full gear cutter, and it saves you 160 pennies.
 
@@ -68,7 +68,7 @@ What one machine at number 1 makes in an hour with power on.
 
 ## Make a machine better
 
-Tap a machine, then **Improve**. Each number makes it half as fast again. It costs pennies, gears and brass, and pennies go up three times with each step. You can see how far a machine has come by looking at it.
+Tap a machine, then **Improve**. Each number adds 50% of the speed it started with, so number 3 is twice as fast as number 1. It costs pennies, gears and brass, and pennies go up three times with each step. You can see how far a machine has come by looking at it.
 
 ![Six machines, from number 1 to number 12](images/machine-numbers.jpg)
 
@@ -76,7 +76,7 @@ At first the highest number is 5. After that it is one more than the pieces of t
 
 **Put two into one.** Two machines of the same kind can be joined into one that does the work of both and takes up one place. Up to four can be joined. You can take them apart again.
 
-**Put helpers side by side.** A machine next to one that it feeds (a gear cutter next to an assembly table) makes both a quarter faster. In **Arrange**, tap **Links** to see who helps whom.
+**Put machines side by side.** A machine next to one that it feeds (a gear cutter next to an assembly table) makes both 25% faster. In **Arrange**, tap **Links** to see who helps whom.
 
 ## Power
 
@@ -86,8 +86,8 @@ Machines need power. Without it nothing moves.
 | --- | --- | --- |
 | **Weight drive** | 60 pennies, 4 gears, 2 springs | You wind it by hand. Each winding lasts 4 hours, also while you are away. Each extra drive adds 4 hours |
 | **Roof vane** | 600 pennies, 10 brass, 16 wood, 12 gears | After the first piece of the big clock. Free for good. It blows harder and softer |
-| **River** | Comes with a later piece | A third faster than the weights, and free |
-| **Steam boiler** | 16,000 pennies, 3 castings, 40 brass, 20 steel | After 3 pieces. The strongest, eight tenths faster. Burns 1 charcoal every 45 seconds |
+| **River** | Comes with a later piece | 35% faster than the weights, and free |
+| **Steam boiler** | 16,000 pennies, 3 castings, 40 brass, 20 steel | After 3 pieces. The strongest, 80% faster than the weights. Burns 1 charcoal every 45 seconds |
 
 
 ## My machines have stopped. Why?
