@@ -29,11 +29,13 @@ const HAND={
 
 // ---------- puzzles
 // The clock with no name: one turn of the short hand for every twelve of the long one
-const WHEELS=[12,15,20,24,36,40,45,48],PAIR=60;
-function trainPuzzle(done){const slot=[null,null,null,null];let sel=0,a=0,ok=false,hold=0;const u=2.6,D=PAIR*u/2,A=[86,92],B=[A[0]+D*.94,A[1]+D*.342*1],Cc=[B[0]+D*.94,B[1]-D*.342];
+const WHEELS=[12,20,24,36,40,48],PAIR=60;
+function trainPuzzle(done){const slot=[15,45,null,null];let sel=2,a=0,tries=0; // the first pair stays: this comes early, and one sum is enough
+ const u=2.6,D=PAIR*u/2,A=[86,92],B=[A[0]+D*.94,A[1]+D*.342*1],Cc=[B[0]+D*.94,B[1]-D*.342];
  const meets=(p,q)=>p&&q&&p+q===PAIR,ratio=()=>slot.every(Boolean)&&meets(slot[0],slot[1])&&meets(slot[2],slot[3])?slot[1]/slot[0]*slot[3]/slot[2]:0;
- const why=()=>{for(const[i,j]of[[0,1],[2,3]])if(slot[i]&&slot[j]&&slot[i]+slot[j]!==PAIR)return slot[i]+slot[j]>PAIR?`${slot[i]} and ${slot[j]} are too big to sit side by side.`:`${slot[i]} and ${slot[j]} don't reach each other.`;if(!slot.every(Boolean))return'Fill all four places. The two middle wheels share one axle.';const r=ratio();return r===12?'Twelve to one. That is a clock.':`The short hand goes round once for every ${+r.toFixed(2)} turns of the long hand. It should be 12.`};
- return{slot,get sel(){return sel},why,ratio,pick(i){if(slot[i]){slot[i]=null}sel=i},put(w){if(slot.includes(w)){slot[slot.indexOf(w)]=null;return}slot[sel]=w;const e=slot.indexOf(null);if(e>=0)sel=e},get ok(){return ratio()===12},
+ const why=()=>{const[,,p,q]=slot,help=tries>1||G('sleuth',2,0)?' Try a big one, four times the size of its small one.':'';if(!p||!q)return(p||q?'Wheels that touch add up to 60.':'The first pair is in, and slows the hand 3 times. The last pair has to slow it 4 times. Wheels that touch add up to 60.')+help;
+  if(p+q!==PAIR)return`${p} and ${q} ${p+q>PAIR?'are too big to sit side by side':'don\'t reach each other'}. They have to add up to 60.${help}`;const r=q/p;return r===4?'Three times four is twelve. That is a clock.':r<1?'That pair speeds the hand up. The small one goes in the middle.':`That pair slows the hand ${+r.toFixed(2)} times. It has to be 4.${help}`};
+ return{slot,get sel(){return sel},why,ratio,pick(i){if(i<2)return;slot[i]=null;sel=i},put(w){if(slot.includes(w)){slot[slot.indexOf(w)]=null;return}slot[sel]=w;const e=slot.indexOf(null);if(e>=0)sel=e;else if(ratio()!==12)tries++},get ok(){return ratio()===12},
   draw(g,dt){const r=ratio(),go1=meets(slot[0],slot[1]);a+=dt*1.5;const a1=a,b=go1?-a1*slot[0]/slot[1]:0,c=r?-b*slot[2]/slot[3]:0;
    g.fillStyle='#d99c3a';g.beginPath();g.roundRect?g.roundRect(8,6,GW-16,196,8):g.rect(8,6,GW-16,196);g.fill();g.lineWidth=3;g.strokeStyle=INK;g.stroke();for(const[x,y]of[A,B,Cc]){disc(g,x,y,6,INK,0)}
    const gg=(p,w,rot,col)=>w&&gear(g,p[0],p[1],w*u/2*1.035,w,rot,col,w>30?6:4);const half=n=>Math.PI/n;gg(A,slot[0],a1,REDD);gg(B,slot[1],b+(slot[1]?half(slot[1]):0),PAP);gg(B,slot[2],b,TEA);gg(Cc,slot[3],c+(slot[3]?half(slot[3]):0),PAP);

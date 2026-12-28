@@ -7,7 +7,10 @@ const use=id=>{if(U.open)shut();const s=D.spots().find(s=>s.id===id||s.id.replac
 goto('shop');ok(X.S.q.start===1,'in shop');use('bench');ok(X.S.q.start===2,'bench');
 // clock look
 say(/Look at it/);say(/ticket/);say(/Go on/);say(/Look inside/);say(/Go on/);say(/Mend it/);
-ok(/Fill all four/.test(text()),'puzzle up');for(const w of[15,45,12,48]){click(`[data-a="whl:${w}"]`)}run(.2);ok(U.open.P.ok,'train '+U.open.P.why());say(/Close the case/);cont();ok(X.S.q.clock===3,'clock 3');
+ok(/The first pair is in/.test(text())&&!d.querySelector('[data-a="slot:0"]')&&U.open.P.slot.join()==='15,45,,','puzzle up, half done');
+{const put=(...L)=>{for(const w of L)click(`[data-a="whl:${w}"]`);const t=d.querySelector('#sheet .hint').textContent;return t},off=()=>{click('[data-a="slot:3"]');click('[data-a="slot:2"]')},P=()=>U.open.P;U.open.P.pick(0);ok(P().slot[0]===15,'the first pair stays put');
+ok(/slows the hand 2 times. It has to be 4.$/.test(put(20,40)),'a wrong pair says how far off');off();ok(/add up to 60. Try a big one/.test(put(36,48)),'and after two, how to go on');off();ok(/small one goes in the middle/.test(put(48,12))&&!P().ok,'the wrong way round');off();
+let n=0;for(const a of[12,20,24,36,40,48])for(const b of[12,20,24,36,40,48])if(a!==b){put(a,b);if(P().ok)n++;off()}ok(n===1,'one answer');for(const w of[12,48])click(`[data-a="whl:${w}"]`)}run(.2);ok(U.open.P.ok,'train '+U.open.P.why());say(/Close the case/);cont();ok(X.S.q.clock===3,'clock 3');
 // hands: every game with a crude player
 Object.assign(X.S.st,{copper:20,tin:9,gear:20,spring:20,case:9,glass:9,brass:20,resin:9,wood:20,steel:9,sand:20,charcoal:20});
 for(const r of Object.keys(X.REC)){const R=X.REC[r];if(!R.g.length)continue;for(const k in R.in){X.S.st[k]=Math.max(X.S.st[k]||0,R.in[k]);}U.hand(r);const cv=()=>d.getElementById('gc');let n=0;const c0=X.S.stat.hand;while(U.open&&U.open.frame&&n++<900){if(n%14===0){g.ev('pointerdown',26,420,cv())}if(n%14===9){for(let x=26;x<310;x+=5)g.ev('pointermove',x,415,cv());g.ev('pointerup',310,415,cv())}run(1/30)}ok(X.S.stat.hand===c0+1&&!U.open.frame,'hand '+r+' '+n);shut()}
