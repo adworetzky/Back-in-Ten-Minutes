@@ -31,7 +31,7 @@ const NEWS=[
  {v:'2026-12-28.18',id:'roomup',t:'The best rooms cost more',d:'From level 3, each room at a level doubles its price for the next. The fifth door is 20 million, not 6.',if:()=>Object.values(rooms_()).some(k=>RK(k).l>1)},
  {v:'2026-12-28.19',id:'work',t:'Your workshop, added up',d:'What holds things up, and what every bonus comes to. Tap your pennies, then Workshop.',if:()=>workReady(),go:['Look','todo_:work']}];
 // versions with nothing in them a player needs telling: mended things, other words, looks, and what is only for new games
-const QUIET=['2026-12-26.2','2026-12-27.2','2026-12-27.3','2026-12-27.5','2026-12-27.6','2026-12-27.7','2026-12-27.8','2026-12-27.11','2026-12-27.13','2026-12-27.20','2026-12-28.1','2026-12-28.3','2026-12-28.4','2026-12-28.5','2026-12-28.6','2026-12-28.7','2026-12-28.9','2026-12-28.12','2026-12-28.17'];
+const QUIET=['2026-12-26.2','2026-12-27.2','2026-12-27.3','2026-12-27.5','2026-12-27.6','2026-12-27.7','2026-12-27.8','2026-12-27.11','2026-12-27.13','2026-12-27.20','2026-12-28.1','2026-12-28.3','2026-12-28.4','2026-12-28.5','2026-12-28.6','2026-12-28.7','2026-12-28.9','2026-12-28.12','2026-12-28.17','2026-12-28.20'];
 const verN=v=>{const m=/^(\d+)-(\d+)-(\d+)\.(\d+)$/.exec(v||'');return m?((+m[1]*100+ +m[2])*100+ +m[3])*1000+ +m[4]:0};
 const NEWSBY=Object.fromEntries(NEWS.map(n=>[n.id,n]));
 // S.ver: the version that last had this game. S.nw: w what waits to be told, u told but not looked at since, s everything told, oldest first

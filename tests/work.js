@@ -63,6 +63,8 @@ S.help=[['fetch','wood'],['fetch','cut'],['buy','stall'],['carry','shop'],['stok
   t=jam('S.noaside=0;S.hold={glass:2};S.put.find(o=>o.u===805).off=1;S.st.glass=20',feed(all));as(/waited for glass that is set aside/.test(t)&&/wgo:hold:glass/.test(t),'set aside: '+t);
   t=jam('S.put.find(o=>o.u===801).l=1',feed(all));console.log('  ',t);as(/Nothing runs short\. The table hardly stopped/.test(t)&&/wgo:u:801/.test(t),'and when nothing does, what sets the pace');
   t=jam('S.st.sand=0;S.st.glass=0',no('sand'),2);as(/waited for glass/.test(t)&&!/last hour/.test(t),'after two minutes it says what is so now: '+t.slice(0,120))}
+ // what you spend on a building is not a leak, what the machines eat is
+ {const gone=who=>e(`(()=>{S.led=null;tick(.001,clockNow,null);for(let i=0;i<20;i++){LEDGER.by('${who}',()=>LEDGER.flow('brass',0,1));tick(60,clockNow+=6e4,null)}S.st.brass=20;UI.sel.wk='flow';WORK.fresh();UI.sel.money='work';UI.money();return document.getElementById('sheet').querySelector('[data-a="why:i:brass"]').textContent})()`),a=gone('you'),b=gone('h50');as(!/Gone in/.test(a)&&/ out/.test(a),'what you spend yourself is counted, and is no leak: '+a);as(/Gone in/.test(b),'what a helper uses up is: '+b);X.UI.shut()}
  // counted and worked out never look alike
  {e("UI.sel.wk='flow';UI.money()");const E=[...d.querySelectorAll('#sheet .est')];as(E.length&&E.every(q=>/^about |^like this$/.test(q.textContent)),`${E.length} figures worked out, all of them marked`);X.ACT.why('m',e("S.put.find(m=>m.k==='table').u"));as([...d.querySelectorAll('#sheet .est')].length>0&&/if it never stopped/.test(body()),'on a machine too');X.UI.shut()}
 
