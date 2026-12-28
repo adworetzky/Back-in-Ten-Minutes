@@ -9,7 +9,7 @@ const STYLES={
 const STYLE_AT=25,styleReady=()=>S.stat.sold>=STYLE_AT||!!S.sty;
 // the first is free in every room. After that a change costs a fiftieth of all you have earned here, in round figures
 const styleCost=z=>{if(!styleOf(z))return 0;const c=Math.max(400,S.stat.earn*.02),t=Math.pow(10,Math.max(1,Math.floor(Math.log10(c))-1));return Math.round(c/t)*t};
-const otherRoom=z=>z==='hall'?'shop':'hall',roomSaid=z=>z==='hall'?'great hall':'shop';
+const otherRoom=z=>z==='hall'?'shop':'hall',roomSaid=z=>z==='hall'?'great hall':isRm(z)?rmName(siteOf(z)).toLowerCase():'shop';
 function styleSane(s){const y=s.sty;if(!y)return;const o={};if(typeof y==='object')for(const z of['shop','hall'])if(typeof y[z]==='string'&&Object.hasOwn(STYLES,y[z])&&!Object.values(o).includes(y[z]))o[z]=y[z];if(Object.keys(o).length)s.sty=o;else delete s.sty}
 const wearing=(z,k)=>lookOf(z).w===STYLES[k][2]&&lookOf(z).f===STYLES[k][3];
 function setStyle(z,k,wear){const c=styleCost(z),q=STYLES[k];if(!q||styleOf(z)===k||styleOf(otherRoom(z))===k&&S.hall||!styleReady()||S.p<c)return false;S.p-=c;S.sty={...S.sty,[z]:k};if(!S.hall&&S.sty.hall)delete S.sty.hall;const own=allOwn();for(const x of['w'+q[2],'f'+q[3]])if(!own.has(x))(S.own=S.own||[]).push(x);if(wear){setLook(z,'w',q[2]);setLook(z,'f',q[3])}addXp('engineer',5);return true}

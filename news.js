@@ -23,7 +23,8 @@ const NEWS=[
  {v:'2026-12-28.11',id:'bagx',t:'Your bag is twice as big',d:'Your gift for it works now.',if:()=>!!G('wanderer',3,0)},
  {v:'2026-12-28.11',id:'byhand',t:'What you make by hand sells for twice as much',d:'Your gift for it works now.',if:()=>!!G('maker',3,0)},
  {v:'2026-12-28.13',id:'todo',t:'Things to do while you wait',d:'When your jobs are waiting, Notes lists what else there is to do.',if:()=>todoAt(),go:['See the list','tab:notes']},
- {v:'2026-12-28.13',id:'mendpin',t:'Pin a mending job',d:'What it needs stays on the screen, and is set aside for it.',if:()=>!!mendOn()}];
+ {v:'2026-12-28.13',id:'mendpin',t:'Pin a mending job',d:'What it needs stays on the screen, and is set aside for it.',if:()=>!!mendOn()},
+ {v:'2026-12-28.14',id:'rooms',t:'Rooms behind your shop',d:'There is a passage with doors in it. Open one, and say what the room is for.',if:()=>SITES[1].ok(),go:['Look','todo_:rooms'],shop:1}];
 // versions with nothing in them a player needs telling: mended things, other words, looks, and what is only for new games
 const QUIET=['2026-12-26.2','2026-12-27.2','2026-12-27.3','2026-12-27.5','2026-12-27.6','2026-12-27.7','2026-12-27.8','2026-12-27.11','2026-12-27.13','2026-12-27.20','2026-12-28.1','2026-12-28.3','2026-12-28.4','2026-12-28.5','2026-12-28.6','2026-12-28.7','2026-12-28.9','2026-12-28.12'];
 const verN=v=>{const m=/^(\d+)-(\d+)-(\d+)\.(\d+)$/.exec(v||'');return m?((+m[1]*100+ +m[2])*100+ +m[3])*1000+ +m[4]:0};

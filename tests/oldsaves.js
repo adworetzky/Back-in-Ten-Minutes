@@ -13,17 +13,17 @@ else(async()=>{const[i,P]=process.argv.slice(2).map(Number);
  const plain=(k,o)=>k==='st'||k==='bag'?Object.fromEntries(Object.entries(o||{}).filter(q=>q[1])):k==='part'?{...o,bob:undefined}:o,grown=(k,a,b)=>k==='rec'&&a.every(x=>b.includes(x));
  const diff=(was,now)=>Object.keys(was).filter(k=>!FREE.has(k)&&!same(sort(plain(k,was[k])),sort(plain(k,now[k])))&&!grown(k,was[k],now[k])&&!(empty(was[k])&&empty(now[k])));
  // what a player has: this is never less later on
- const owns=s=>({things:[...(s.put||[]),...(s.box||[])].map(o=>[o.u,o.k,o.l||1]),stood:(s.put||[]).map(o=>[o.u,o.c,o.r,o.z||'']),done:Object.keys(s.q).filter(k=>s.q[k]==='done'),can:s.rec,parts:Object.keys(s.part),callings:s.call,gifts:Object.entries(s.gift||{}),friends:Object.keys(s.friend||{}),helpers:(s.help||[]).map(h=>[h.id,h.n,h.m]),finds:s.got,kit:Object.keys(s.kit||{}),built:Object.keys(s.proj||{}),notes:s.notes,open:Object.keys(s.open||{}),bits:['ext','cart','bridge','vane','river','hall','pump','roads','over','windback','name','coat'].filter(k=>s[k]).map(k=>[k,s[k]])});
+ const owns=s=>({things:[...(s.put||[]),...(s.box||[])].map(o=>[o.u,o.k,o.l||1]),stood:(s.put||[]).map(o=>[o.u,o.c,o.r,o.z||'']),done:Object.keys(s.q).filter(k=>s.q[k]==='done'),can:s.rec,parts:Object.keys(s.part),callings:s.call,gifts:Object.entries(s.gift||{}),friends:Object.keys(s.friend||{}),helpers:(s.help||[]).map(h=>[h.id,h.n,h.m]),finds:s.got,kit:Object.keys(s.kit||{}),built:Object.keys(s.proj||{}),notes:s.notes,rooms:Object.entries(s.rooms||{}),roomLevels:Object.entries(s.rk||{}).map(([k,d])=>[k,d.l,d.f]),open:Object.keys(s.open||{}),bits:['ext','cart','bridge','vane','river','hall','pump','roads','over','windback','name','coat'].filter(k=>s[k]).map(k=>[k,s[k]])});
  const lost=(a,b)=>Object.keys(a).filter(k=>{const B=new Set((b[k]||[]).map(x=>JSON.stringify(x)));return(a[k]||[]).some(x=>!B.has(JSON.stringify(x)))});
  const villages=s=>({[s.place||'town']:s,...(s.others||{})});
  for(let n=i;n<all.length;n+=P){const f=all[n],was=read(f),bad=[];const as=(c,m)=>{if(!c)bad.push(m)};
-  const v='2026-12-'+f.split('-')[0].slice(1),g=await H({noimg:1,save:was,at:was.t,raw:/\.0$/.test(v)?{}:{'dwell-ver':v}}),{X,d}=g,e=X.evalIn;X.UI.fast=1;
+  const v='2026-12-'+f.split('-')[0].slice(1),g=await H({noimg:1,save:was,at:was.t,raw:/\.0$/.test(v)?{}:{'dwell-ver':v}}),{X,d}=g,e=X.evalIn,own=v===e('VER');X.UI.fast=1;
   // the moment it is open
   const now=JSON.parse(JSON.stringify(X.S)),A=villages(was),B=villages(now);for(const p in A)as(B[p]&&!diff(A[p],B[p]).length,p+' changed on opening: '+(B[p]?diff(A[p],B[p]).map(k=>k+' '+JSON.stringify(A[p][k]).slice(0,90)+' > '+JSON.stringify(B[p][k]).slice(0,90)):'gone'));
-  as([...Array(g.w.localStorage.length).keys()].some(i=>/^dwell-keep/.test(g.w.localStorage.key(i))),'no copy was kept first');
+  as(own||[...Array(g.w.localStorage.length).keys()].some(i=>/^dwell-keep/.test(g.w.localStorage.key(i))),'no copy was kept first');
   // told what is new: at most one page, only once, nothing it can't use, and nothing at all in the first job
   let pages=0;for(let k=0;k<30;k++){g.run(.5,1/10);if(X.UI.open){if(d.getElementById('title').textContent==='New in the game'){pages++;const r=d.querySelectorAll('#sheet .rows>div').length,open=d.querySelectorAll('#body>.rows>div').length;as(r&&open<=5,'the list is '+open);as(!/undefined|NaN/.test(g.text()),'the list says undefined')}X.UI.shut()}}
-  const due=e('S.nw.s.length');as(was.q.start==='done'?pages===1||!due:!pages,'pages of news: '+pages);
+  const due=e('S.nw.s.length');as(own||(was.q.start==='done'?pages===1||!due:!pages),'pages of news: '+pages);
   // everything opens
   for(const t of['notes','people','stores','book','call','save']){X.UI.book(t);as(!/undefined|NaN|\[object/.test(g.text()),t+' says undefined');X.UI.shut()}
   const settle=async()=>{for(let i=0;i<14&&(X.GAME.dbg.fadeTo||i<2);i++){g.run(.2,1/10);await g.wait(5)}X.UI.shut()},shop=e('homeShop()');X.GAME.dbg.go(shop);await settle();g.run(20,1/10);X.UI.build();as(!/undefined|NaN/.test(g.text()),'Build says undefined');X.UI.shut();X.UI.map();X.UI.shut();X.GAME.arrange(true);g.run(.5,1/10);X.GAME.arrange(false);for(const m of X.S.put.filter(m=>X.MACH[m.k])){X.UI.machine(m.u);as(!/undefined|NaN/.test(g.text()),m.k+' says undefined');X.UI.shut()}

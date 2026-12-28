@@ -18,7 +18,7 @@ const canBuy=k=>CORNERS[k][1].filter(p=>PIECE[p]&&!ownsOne(p)&&metOne(p)),dueFor
 const nigh=(a,b)=>cellsOf(a).some(([x,y])=>cellsOf(b).some(([X,Y])=>Math.abs(x-X)<=2&&Math.abs(Math.max(-1,y)-Math.max(-1,Y))<=2));
 const together=L=>{const n=(a,b)=>nigh(L[a],L[b])?1:0;return n(0,1)+n(1,2)+n(0,2)>=2};
 const cornersIn=L=>{const R=[];for(const k in CORNERS){const[A,B,C]=CORNERS[k][1].map(p=>L.filter(o=>o.k===p));if(A.length&&B.length&&C.length&&A.some(a=>B.some(b=>C.some(c=>together([a,b,c])))))R.push(k)}return R};
-const allCorners=()=>{const on={};for(const z of S.hall?['hall','shop']:['shop'])for(const k of cornersIn(inZ(z)))on[k]=z;return on};
+const allCorners=()=>{const on={};for(const z of allZones().reverse())for(const k of cornersIn(inZ(z)))on[k]=z;return on};
 // said once each time one comes together, or comes apart, while you are arranging
 let cornersWere=null;
 const cornerNews=z=>{const now=cornersIn(inZ(z)),w=cornersWere,id=z+(S.place||'');cornersWere={id,now};COZY.old=1;if(!w||w.id!==id)return'';const k=now.find(k=>!w.now.includes(k));return k?`${CORNERS[k][0]}. ${CORNERS[k][2]}`:''};

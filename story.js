@@ -8,7 +8,7 @@ Object.assign(NAME,{dorrit:'Dorrit Haugh',jessamy:'Jessamy Roake',strake:'Lucan 
 // what people call them, where it isn't the first name
 const CALLED={samir:'Dr. Tannous',strake:'The Warden'};
 const STRANGER={bettany:'the baker',salome:'the innkeeper',ivo:'the old man',gudrun:'the postmistress',una:'the smith',fenna:'the girl',dorrit:'the peat cutter',jessamy:'the beekeeper',strake:'the man in the good coat',samir:'the doctor',emil:'the man in the chair',cato:'the man with two watches',zofia:'the trader',pip:'the lad',nora:'the woman with the ruler',abel:'the old clockmaker'};
-const nice=(k,n=2)=>k==='link'?`chain link${n>1?'s':''}`:ITEM[k][1]==='good'?many(k,n):ITEM[k][0].toLowerCase();
+const nice=(k,n=2)=>k==='link'?`chain link${n>1?'s':''}`:ITEM[k][1]==='good'?many(k,n):n===1&&/^(gear|spring|case|dial|casting)$/.test(k)?k:ITEM[k][0].toLowerCase();
 const list=m=>Object.keys(m).map(k=>`${m[k]} ${nice(k,m[k])}`).join(', ').replace(/, ([^,]*)$/,' and $1');
 const enough=s=>{const m=val(s.need)||{};return Object.keys(m).every(k=>(s.q&&isGood(k)?atLeast(k,s.q):have(k))>=m[k])&&(!s.can||s.can())};
 const stepOf=id=>Q[id]&&typeof S.q[id]==='number'?Q[id].s[S.q[id]]:null;
@@ -46,7 +46,7 @@ const home=()=>LS_(S.place||'town'),homeShop=()=>S.place?VIL[S.place].shop:'shop
 // where to point for something in place a, seen from where you are now
 function aim(a){const r=aim_(a);if(r)r.at=a;return r}
 function aim_(a){if(!a)return null;const sc=GAME.scene,[pl,x,y,sp]=a,inn=!!ROOM[pl],L=inn?landOf(pl):pl;
- if(!sc.out){if(sc.name===pl)return{spot:sp||a.who};const up=[];let n=pl;while(ROOM[n]&&ROOM[n].up){up.push(n);n=ROOM[n].up[0];if(n===sc.name)return{spot:'stairs'}}return{spot:'out'}}
+ if(!sc.out){if(sc.name===pl)return{spot:sp||a.who};const up=[];let n=pl;while(ROOM[n]&&ROOM[n].up){up.push(n);n=ROOM[n].up[0];if(n===sc.name)return{spot:ROOM[up[up.length-1]].door||'stairs'}}return{spot:'out'}}
  if(sc.name===L){if(inn){const q=portOf(pl);return{p:[q[1],q[2]]}}return{p:[x,y]}}
  const w=WAY.find(w=>w[0]===sc.name&&w[1]===L)||WAY.find(w=>w[0]===sc.name&&w[1]==='town')||(L==='under'?null:null);if(w)return{p:[w[2]+w[4]/2,w[3]+w[5]/2]};if(L==='under')return{p:O(668,584)};return{}}
 const aimWho=w=>{const f=GAME.dbg.folk.find(f=>f.k===w&&(!f.if||f.if()));const a=f?[f.land,f.x,f.y]:AT[w];if(!a)return null;const b=[...a];b[3]=b[3]||w;return aim(b)};

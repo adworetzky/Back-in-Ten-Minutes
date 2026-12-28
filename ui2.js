@@ -43,8 +43,8 @@ UI.power=()=>UI.sheet(()=>{const w=power(),row=(k,n,d,ok)=>`<div><span><b>${n}</
 ACT.pow=k=>{S.power=k;UI.redraw();UI.hud()};
 
 // ---------- build, with the rest of what runs a shop
-const BTAB=()=>[['make','Machines'],...(P()>=2||S.help.length?[['help','Helpers']]:[]),...(S.vane||S.river||count('boiler')?[['pow','Power']]:[]),...(P()>=2?[['sign','Sign']]:[])];
-const tabs_=(k)=>BTAB().length>1?`<span class="tabs">${BTAB().map(([i,n])=>btn('btab:'+i,n+(i==='help'&&CREWUI.waits()?'\u00a0\u2022':''),i===k?'on':'')).join('')}</span>`:'Build';
+const BTAB=()=>[['make','Machines'],...(hasRooms()?[['rooms','Rooms']]:[]),...(P()>=2||S.help.length?[['help','Helpers']]:[]),...(S.vane||S.river||count('boiler')?[['pow','Power']]:[]),...(P()>=2?[['sign','Sign']]:[])];
+const tabs_=(k)=>BTAB().length>1?`<span class="tabs">${BTAB().map(([i,n])=>btn('btab:'+i,n+(i==='help'&&CREWUI.waits()||i==='rooms'&&ANX.calls()?'\u00a0\u2022':''),i===k?'on':'')).join('')}</span>`:'Build';
 // making the shop itself bigger
 const EXTIC=z=>`<svg width="${z}" height="${z}" viewBox="0 0 42 42" aria-hidden="true"><path d="M5 5h22v23h-7v-2h-8v2H5z" fill="#e9a53c" stroke="#1e1a24" stroke-width="3" stroke-linejoin="round"/><path d="M27 5h10v32H5v-9" fill="none" stroke="#1e1a24" stroke-width="3" stroke-dasharray="5 4"/><path d="M21 21l11 11M32 24v8h-8" fill="none" stroke="#c4432e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const extNext=()=>st('start')==='done'&&EXT[extN()+1]||null;
@@ -55,7 +55,7 @@ const machList=()=>Object.keys(MACH).filter(k=>!MACH[k].if||MACH[k].if()||count(
 UI.build=()=>{UI.sheet(()=>{const L=machList(),vane=S.windback&&!S.vane;const ex=extNext();let k=UI.sel.build||(count('drive')?'cutter':'drive');if(!L.includes(k)&&!(k==='vane'&&vane)&&!(k==='ext'&&ex))k='drive';const isV=k==='vane',isX=k==='ext',M=isV?VANE:isX?{n:ex.n,c:ex.c,m:ex.m,d:ex.t}:MACH[k],c=isV||isX?M.c:buyCost(k),can=S.p>=c&&canPay(M.m),n=isV||isX?0:count(k)+boxN(k);
   return{t:tabs_('make'),b:`<div class="tiles">${(vane?['vane']:[]).concat(ex?['ext']:[],L).map(q=>btn('bsel:'+q,(q==='ext'?EXTIC(42)+'<small>More room</small>':thing(q,38)+`<small>${q==='vane'?VANE.n:MACH[q].n}</small>`)+(q!=='ext'&&count(q)?`<em>${count(q)}</em>`:''),'tile'+(q===k?' on':''))).join('')}</div><div class="about">${headed(M.n,'m:'+k)}<p>${M.d}</p><p class="${S.p>=c?'':'no'}">${ic('penny',22)} ${fmt(c)} pennies${n?`, and you have ${n}`:''}</p>${needs(M.m)}${k==='cutter'&&oldCut()?'<p class="tip">There is an old one in your shop. It only wants mending.</p>':''}</div>${helpHint()}`,f:btn(isX?'extend':'buy:'+k,isX?'Make the shop bigger':'Build it','',!can)}},{live:1})};
 ACT.extend=()=>extend();
-ACT.btab=k=>{if(k==='make')UI.build();if(k==='help')UI.helpers();if(k==='pow'){UI.power();const d=UI.open.draw;UI.open.draw=()=>({...d(),t:tabs_('pow')});UI.redraw()}if(k==='sign')UI.sign()};
+ACT.btab=k=>{if(k==='make')UI.build();if(k==='rooms')UI.rooms();if(k==='help')UI.helpers();if(k==='pow'){UI.power();const d=UI.open.draw;UI.open.draw=()=>({...d(),t:tabs_('pow')});UI.redraw()}if(k==='sign')UI.sign()};
 UI.sign=()=>UI.sheet(()=>({t:tabs_('sign'),b:`<p>What should the sign over your door say you are?</p><div class="pick">${[[0,'Mended and Made','Neither one thing nor the other. It suits most people.'],['fine','Fine Work Only','25% fewer people come in. Fine work and masterpieces sell for 40% more.'],['many','Something for Everyone','50% more people come in, and everything sells for 10% less.']].map(([k,n,d])=>btn('sign:'+k,`<b>${n}</b><br>${d}`,(S.sign||0)==k?'on':'q')).join('')}</div>`}),{});ACT.sign=k=>{S.sign=k==='0'?0:k;UI.redraw()};
 // helpers
 const HNAMES=['Ha\'penny','Farthing','Button','Thimble','Bobbin','Rivet','Pewter','Sprocket','Mr. Pinch','Dot','Cog','Winkle','Bosun','Scamp','Crumb','Tansy','Nettle','Barnaby','Fidget','Hob','Pepper','Little Joan','Quill','Tock'];

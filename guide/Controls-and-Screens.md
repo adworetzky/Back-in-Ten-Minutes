@@ -47,7 +47,7 @@ A **mending job** can be pinned too: look at it on your bench, and tap **Pin**. 
 
 ## Nothing to do but wait?
 
-Open **Notes**. While your jobs are waiting, **While you wait** lists what else there is: things to mend, orders you can send, machines you have never built, and what the village could use. Each has a button that takes you to it. While you still have jobs to do, the same list is folded under **Also worth doing**.
+Open **Notes**. While your jobs are waiting, **While you wait** lists what else there is: things to mend, orders you can send, machines you have never built, rooms you could open, and what the village could use. Each has a button that takes you to it. While you still have jobs to do, the same list is folded under **Also worth doing**.
 
 ## What is new
 
