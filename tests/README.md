@@ -23,6 +23,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `todo.js` | what there is to do while the jobs wait, a way to each thing on the list, and the pin on a mending job |
 | `news.js` | what is new is told once to a game from an older version, by where that game is, and every version says something in `news.js` |
 | `oldsaves.js` | games kept by twelve versions at up to 14 stages (`oldsaves/`): opened with nothing changed, played on with nothing lost |
+| `board.js` | the notice board opens and stays open, everything on it can be built, and nothing you can look at anywhere opens a page that is gone at once |
 | `rooms.js` | the back rooms: every door and every kind, what each does here and while you are away, at every level, in every village |
 | `big.js` | the big builds: every stage of all six, what each does here and while you are away, damaged ones, in every village |
 | `gadgets.js` | fittings: made, fitted, taken off, and what each does to a machine, here and while you are away |

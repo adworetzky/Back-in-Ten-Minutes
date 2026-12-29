@@ -23,8 +23,10 @@ for(const[k,w,land,if_]of ROAM)folk.push({k,w,i:0,x:w[0][0],y:w[0][1],d:'f',ph:0
 const here=()=>folk.filter(f=>f.land===scene.name&&(!f.if||f.if()));
 const HUT=[960,440];
 // people, houses, gates and finds, for any place under the sky
+// looking at a thing: it says something, or opens a page of its own and says nothing, and then that page stays
+const shown=fn=>()=>{const p=fn();if(p)UI.talk('',p)};
 function kit(L){const add=(id,hit,at,label,act,o={})=>L.spots.push({id,hit,at,label,act,...o});return{add,
- look:(id,x,y,w,h,ax,ay,label,fn)=>add(id,[x,y,w,h],[ax,ay],label,()=>UI.talk('',fn())),
+ look:(id,x,y,w,h,ax,ay,label,fn)=>add(id,[x,y,w,h],[ax,ay],label,shown(fn)),
  put:(k,x,y,o={})=>{L.spr.push({k,x,y,tall:TALLS.has(k),sway:/^(pine|tree|nut|blos|rowan|weed)/.test(k),...o});const b=BASE[k];if(b&&!o.free)rect(L.g,x+b[0],y+b[1],b[2],b[3])},
  house:(k,room,x,y,w,label)=>{L.spr.push({k,x,y,tall:1});if(room)add(room,[x-8,y-110,w+20,116],[x+38,y+12],label||'Go in: '+PLACE[room].replace(/^The /,'the '),()=>go(room),{door:[x+38,y],place:room})},
  who:(k,x,y,at)=>{L.spr.push({k:k+'_f',x,y});rect(L.g,x-10,y-8,20,12);add(k,[x-20,y-60,40,66],at||[x,y+20],'Talk to '+(S.met[k]?NAME[k]:STRANGER[k]||'a stranger'),()=>TALKTO(k))}}}
@@ -32,7 +34,7 @@ const nodesOf=(L,add)=>NODES.forEach(([k,,,land],i)=>{if((land||'town')!==L.name
 function buildLand(n){const L=LS[n];L.spr=[];L.spots=[];L.g=landGrid(n);const K=kit(L);for(const[k,x,y]of L.deco||[])L.spr.push({k,x,y,tall:TALLS.has(k),sway:/^(pine|tree|nut|blos|rowan)/.test(k),flat:k==='pondlily'});nodesOf(L,K.add);
  for(const w of WAY)if(w[0]===n)K.add('to-'+w[1],[w[2]-10,w[3]-10,w[4]+20,w[5]+20],[w[2]+w[4]/2,w[3]+w[5]/2],'Go to '+(PLACE[w[1]]||'Dwell'),()=>go(w[1]),{way:1});
  if(SITE[n])SITE[n](K,L);return L}
-function buildTown(){town.g=townGrid();town.spr=[];town.spots=[];const add=(id,hit,at,label,act,o={})=>town.spots.push({id,hit,at,label,act,...o}),talk=(fn)=>()=>UI.talk('',fn());
+function buildTown(){town.g=townGrid();town.spr=[];town.spots=[];const add=(id,hit,at,label,act,o={})=>town.spots.push({id,hit,at,label,act,...o}),talk=shown;
  for(const[k0,x,y]of DECO){const k=k0==='tower'&&S.part.dial?'tower2':k0==='lamppost'&&S.proj.lamps?'lampon':k0==='coach'&&S.proj.coach?'coach2':k0,[X,Y]=O(x,y);town.spr.push({k,x:X,y:Y,tall:TALLS.has(k),sway:/pine|tree/.test(k)})}
  nodesOf(town,add);const K=kit(town);SITE.town(K,town);
  for(const k of['shop','bakery','inn','post','forge']){const[x,y,w,h]=HOUSE[k],[X,Y]=O(x,y),[a,b]=O(...DOOR[k]);add(k,[X-8,Y-h,w+20,h+6],[a,b+12],'Go in: '+PLACE[k].replace(/^The /,'the '),()=>go(k),{door:[a,b],place:k})}
