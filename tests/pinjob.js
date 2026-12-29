@@ -1,0 +1,12 @@
+// A pinned job: it shows who it is for, and once you have everything it says to take it to them and points the way there.
+const H=require('./h.js'),fs=require('fs'),as=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
+(async()=>{const s={...JSON.parse(fs.readFileSync(__dirname+'/saves/dw.json')),t:Date.now()};Object.assign(s.q,{osk:'done',wheel:'done',loaf1:'done',chairs:1,gov:2});s.goal={...s.goal,gov:'x',chairs:'x'};s.met.osk=1;Object.assign(s.st,{wood:50,case:9});s.pin={id:'j:chairs',n:1,was:1,go:1};
+ const g=await H({noimg:1,save:s,w:375,h:553}),{X,d}=g,ev=X.evalIn,D=X.GAME.dbg,$=i=>d.getElementById(i),body=()=>g.text().replace(/\s+/g,' ');X.UI.fast=1;X.UI.shut();g.run(1,1/10);
+ as($('pinb').textContent.trim()==='Ready. Take it to Osk','the strip: '+$('pinb').textContent);as(!!$('pinb').querySelector('.face'),'with the face, not an envelope');
+ X.UI.pinned();as(/Take the 20 ash wood and the 4 cases to Osk\./.test(body()),body().slice(0,120));X.UI.shut();
+ for(const pl of['town','post','shop']){D.go(pl);for(let i=0;i<14&&(D.fadeTo||i<2);i++)g.run(.2,1/10);X.UI.shut();g.run(1,1/10);const G=ev('pinGoal()');as(G&&/Osk/.test(G.t)&&(G.p||G.spot)&&/Osk/.test($('goal').textContent),`from ${pl} it points: ${$('goal').textContent}`)}
+ ev("S.st.case=1;S.bag={}");g.run(1,1/10);as(!/Osk/.test($('pinb').textContent),'not while something is missing: '+$('pinb').textContent);ev('S.st.case=9');
+ ev("TALKTO('osk')");g.run(1,1/10);g.click([...d.querySelectorAll('button')].find(b=>/real chair/.test(b.textContent)));g.run(1,1/10);as(ev('S.q.chairs')==='done','Osk takes it');X.UI.shut();g.run(1,1/10);as(ev('S.pin')===null,'and the pin comes off');
+ // every job that asks for things, with all of it in hand: the pin never fails, and names somebody only when they will take it now
+ const bad=ev(`(()=>{const B=[];for(const id of ORDER)Q[id].s.forEach((x,i)=>{if(!i)return;const was=S.q[id];S.q[id]=i;try{const m=val(x.need)||{};for(const k in m)if(isGood(k))S.goods[k]=[0,0,0,99];else S.st[k]=999;const p=pinLook('j:'+id);if(p){S.pin={id:'j:'+id,n:1,was:p.was,go:1};const G=pinGoal(),t=[p.ready,p.say,p.ic(26),JSON.stringify(G)].join(' ');if(/undefined|NaN/.test(t))B.push(id+i+t);if(/^Ready/.test(p.ready)&&(Q[id].place||'')===(S.place||'')&&!asks(x.w).some(a=>a[0]===val(x.l)))B.push(id+i+' '+p.ready+' but not offered')}}catch(e){B.push(id+i+e)}S.q[id]=was});S.pin=null;return B.join('; ')})()`);as(!bad,'every job: '+bad);
+ as(!g.errs.length,'no errors '+g.errs.slice(0,2).join());process.exit()})();

@@ -20,6 +20,7 @@ These play the real game in a simulated page, with no browser. **They hold spoil
 | `clues.js` | the puzzles show the clues you've found and who is left to ask, on a save made halfway |
 | `taught.js` | what you can't make yet says who teaches it and what comes next, in every save, and nothing is out of reach |
 | `pin.js` | pinning a recipe, build or job: what's missing, folding, keeping it, and older games opening with nothing pinned |
+| `pinjob.js` | a pinned job shows who it is for, and with everything in hand says to take it to them and points the way, for every job there is |
 | `todo.js` | what there is to do while the jobs wait, a way to each thing on the list, and the pin on a mending job |
 | `news.js` | what is new is told once to a game from an older version, by where that game is, and every version says something in `news.js` |
 | `oldsaves.js` | games kept by twelve versions at up to 14 stages (`oldsaves/`): opened with nothing changed, played on with nothing lost |
